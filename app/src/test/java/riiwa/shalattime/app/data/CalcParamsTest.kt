@@ -69,8 +69,12 @@ class CalcParamsTest {
 
     @Test
     fun `time-based Isha is Maghrib plus the given minutes`() {
+        // Zero the offsets: the engine adds ishaOffset to Isha and
+        // maghribOffset to Maghrib after the Maghrib + minutes rule,
+        // so with the Sihat tune (isha +4, maghrib +3) the raw gap
+        // would be 91 minutes, not 90.
         val t = DayTimes.createCalculator(
-            sihatParams().copy(ishaMode = "time", ishaMinutes = 90)
+            sihatParams().copy(ishaMode = "time", ishaMinutes = 90, ishaOffset = 0, maghribOffset = 0)
         ).calculate(-7.02, 110.92, date())
         assertEquals(90 * 60_000L, t.isha - t.maghrib)
     }

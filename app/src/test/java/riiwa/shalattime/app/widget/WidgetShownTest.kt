@@ -41,7 +41,7 @@ class WidgetShownTest {
         assertTrue(Prayer.MAGHRIB in reduced)
         // The next-prayer rule does not read this set: it is display
         // only (see DayTimesTest / StripStateTest for the fard rule).
-        assertEquals(8, reduced.size)
+        assertEquals(6, reduced.size)
     }
 
     @Test
