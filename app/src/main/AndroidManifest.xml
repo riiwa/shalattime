@@ -53,6 +53,38 @@
             android:exported="false" />
 
         <activity
+            android:name=".MoreActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ZakatActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".QadaActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".JournalActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".FastingActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".MosquesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".QuranActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".QuranReaderActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".widget.WidgetPreviewActivity"
             android:exported="false" />
 

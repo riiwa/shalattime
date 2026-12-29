@@ -23,15 +23,21 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * Main strip widget: Hijri date + location on top, then one row of prayer
- * times (Fajr, Sunrise, Duha, Dhuhr, Asr, Maghrib, Isha) with the current
- * prayer highlighted in an inverted box — matching the user's reference
- * screenshot. Follows the chosen theme color/mode and the widget settings
- * (background, toggles, text size, 12h/24h).
+ * Main strip widget, restructured in 0.0.2 to match the user's reference
+ * screenshot: Hijri date (bold white) + pin + district/city on top, one
+ * row of times, a divider, then one row of labels. The current prayer
+ * gets the theme-colored inverted box on its time cell (verified to read
+ * clearly on the dark strip in the 0.0.1 preview — the reference's white
+ * box is the fallback if a theme ever hurts readability) and its label
+ * turns white; passed prayers are muted. Follows the chosen theme
+ * color/mode and the widget settings (background, toggles, text size,
+ * 12h/24h, label language ID/EN/system).
  *
  * Times come from the offline engine, or from the cached Aladhan response
  * when online times are enabled (widgets never do network themselves).
- * Not verifiable live in Tinydroid (no widget picker); the same
+ * Refresh: exact non-wakeup alarm at the next prayer/midnight + 1 s
+ * (WidgetRefresh), 15-min WorkManager safety net, tap top row to refresh
+ * now. Not verifiable live in Tinydroid (no widget picker); the same
  * RemoteViews are rendered in WidgetPreviewActivity for a real screenshot.
  */
 class StripWidget : AppWidgetProvider() {
@@ -74,22 +80,23 @@ class StripWidget : AppWidgetProvider() {
             // --- Top line: Hijri date + pin + location ---
             val showTop = prefs.widgetShowHijri || prefs.widgetShowLocation
             views.setViewVisibility(R.id.stripTopRow, if (showTop) View.VISIBLE else View.GONE)
-            views.setViewVisibility(R.id.stripDivider, if (showTop) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.tvStripHijri, if (prefs.widgetShowHijri) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.ivStripPin, if (prefs.widgetShowLocation) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.tvStripLocation, if (prefs.widgetShowLocation) View.VISIBLE else View.GONE)
             if (prefs.widgetShowHijri) {
                 views.setTextViewText(R.id.tvStripHijri, hijri)
-                views.setTextColor(R.id.tvStripHijri, colors.muted)
+                views.setTextColor(R.id.tvStripHijri, colors.text)
             }
             if (prefs.widgetShowLocation) {
+                // District-level label when the reverse-geocode found one
+                // (Geocoder: village/suburb/town + city + country code).
                 views.setTextViewText(R.id.tvStripLocation, loc.label)
                 views.setTextColor(R.id.tvStripLocation, colors.muted)
                 views.setInt(R.id.ivStripPin, "setColorFilter", colors.muted)
             }
-            views.setInt(R.id.stripDivider, "setBackgroundColor", colors.divider)
 
-            // --- Times row ---
+            // --- Times row + divider + labels row ---
+            views.setInt(R.id.stripDivider, "setBackgroundColor", colors.divider)
             val fmt = if (prefs.widgetClock24) {
                 SimpleDateFormat("HH:mm", Locale.getDefault())
             } else {
@@ -101,65 +108,53 @@ class StripWidget : AppWidgetProvider() {
                 else -> 10f to 13f
             }
             val list = times.list()
-            val next = times.nextIndex()
             val now = System.currentTimeMillis()
-            val visible = list.map { (prayer, _) ->
-                when (prayer) {
-                    Prayer.SUNRISE -> prefs.widgetShowSunrise
-                    Prayer.DUHA -> prefs.widgetShowDuha
-                    else -> true
-                }
-            }
-            val cells = listOf(
-                Triple(R.id.colFajr, R.id.tvTimeFajr, R.id.tvLabelFajr),
-                Triple(R.id.colSunrise, R.id.tvTimeSunrise, R.id.tvLabelSunrise),
-                Triple(R.id.colDuha, R.id.tvTimeDuha, R.id.tvLabelDuha),
-                Triple(R.id.colDhuhr, R.id.tvTimeDhuhr, R.id.tvLabelDhuhr),
-                Triple(R.id.colAsr, R.id.tvTimeAsr, R.id.tvLabelAsr),
-                Triple(R.id.colMaghrib, R.id.tvTimeMaghrib, R.id.tvLabelMaghrib),
-                Triple(R.id.colIsha, R.id.tvTimeIsha, R.id.tvLabelIsha)
+            val state = StripState.compute(list.map { it.time }, now)
+            val timeIds = listOf(
+                R.id.tvTimeFajr, R.id.tvTimeSunrise, R.id.tvTimeDuha, R.id.tvTimeDhuhr,
+                R.id.tvTimeAsr, R.id.tvTimeMaghrib, R.id.tvTimeIsha
             )
-            val dividers = listOf(
-                R.id.divStrip1, R.id.divStrip2, R.id.divStrip3,
-                R.id.divStrip4, R.id.divStrip5, R.id.divStrip6
+            val labelIds = listOf(
+                R.id.tvLabelFajr, R.id.tvLabelSunrise, R.id.tvLabelDuha, R.id.tvLabelDhuhr,
+                R.id.tvLabelAsr, R.id.tvLabelMaghrib, R.id.tvLabelIsha
             )
             for (i in list.indices) {
-                val (col, timeId, labelId) = cells[i]
                 val (prayer, time) = list[i]
-                if (!visible[i]) {
-                    views.setViewVisibility(col, View.GONE)
+                val timeId = timeIds[i]
+                val labelId = labelIds[i]
+                if (!StripState.isVisible(i, prefs.widgetShowSunrise, prefs.widgetShowDuha)) {
+                    views.setViewVisibility(timeId, View.INVISIBLE)
+                    views.setViewVisibility(labelId, View.INVISIBLE)
                     continue
                 }
-                views.setViewVisibility(col, View.VISIBLE)
+                views.setViewVisibility(timeId, View.VISIBLE)
+                views.setViewVisibility(labelId, View.VISIBLE)
                 views.setTextViewText(timeId, fmt.format(java.util.Date(time)))
-                views.setTextViewText(labelId, prayerLabel(context, prayer))
+                views.setTextViewText(labelId, prayerLabel(context, prefs, prayer))
                 views.setFloat(timeId, "setTextSize", timeSize)
                 views.setFloat(labelId, "setTextSize", labelSize)
-                if (i == next) {
-                    // Current prayer: inverted box (accent bg, on-accent text).
-                    views.setInt(col, "setBackgroundColor", colors.accent)
-                    views.setTextColor(timeId, colors.accentText)
-                    views.setTextColor(labelId, colors.accentText)
-                } else if (time < now) {
-                    // Passed prayers are muted (salah-app's rule).
-                    views.setInt(col, "setBackgroundColor", 0)
-                    views.setTextColor(timeId, colors.muted)
-                    views.setTextColor(labelId, colors.muted)
-                } else {
-                    views.setInt(col, "setBackgroundColor", 0)
-                    views.setTextColor(timeId, colors.text)
-                    views.setTextColor(labelId, colors.muted)
+                when (state.cells[i]) {
+                    StripState.Cell.HIGHLIGHT -> {
+                        // Current prayer: inverted box on the time cell.
+                        views.setInt(timeId, "setBackgroundColor", colors.accent)
+                        views.setTextColor(timeId, colors.accentText)
+                        views.setTextColor(labelId, colors.text)
+                    }
+                    StripState.Cell.PASSED -> {
+                        views.setInt(timeId, "setBackgroundColor", 0)
+                        views.setTextColor(timeId, colors.muted)
+                        views.setTextColor(labelId, colors.muted)
+                    }
+                    StripState.Cell.UPCOMING -> {
+                        views.setInt(timeId, "setBackgroundColor", 0)
+                        views.setTextColor(timeId, colors.text)
+                        views.setTextColor(labelId, colors.muted)
+                    }
                 }
-            }
-            // Dividers only between two visible cells.
-            for (i in dividers.indices) {
-                val show = visible[i] && visible[i + 1]
-                views.setViewVisibility(dividers[i], if (show) View.VISIBLE else View.GONE)
-                if (show) views.setInt(dividers[i], "setBackgroundColor", colors.divider)
             }
 
             // Tap the top row = refresh in place (jadwal-shalat-widget);
-            // tap the times row = open the app.
+            // tap any time or label = open the app (that day's times).
             val refreshIntent = Intent(context, WidgetUpdateReceiver::class.java).apply {
                 action = WidgetRefresh.ACTION_REFRESH
             }
@@ -174,7 +169,8 @@ class StripWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.stripTimes, pendingIntent)
-            WidgetRefresh.scheduleExactAlarm(context, list[next].time)
+            views.setOnClickPendingIntent(R.id.stripLabels, pendingIntent)
+            WidgetRefresh.scheduleExactAlarm(context, list[state.nextIndex].time)
             return views
         }
 
@@ -213,14 +209,41 @@ class StripWidget : AppWidgetProvider() {
             )
         }
 
-        private fun prayerLabel(context: Context, prayer: Prayer): String = when (prayer) {
-            Prayer.FAJR -> context.getString(R.string.prayer_fajr)
-            Prayer.SUNRISE -> context.getString(R.string.prayer_sunrise)
-            Prayer.DUHA -> context.getString(R.string.prayer_duha)
-            Prayer.DHUHR -> context.getString(R.string.prayer_dhuhr)
-            Prayer.ASR -> context.getString(R.string.prayer_asr)
-            Prayer.MAGHRIB -> context.getString(R.string.prayer_maghrib)
-            Prayer.ISHA -> context.getString(R.string.prayer_isha)
+        /**
+         * Prayer label in the widget's chosen language. "system" follows
+         * the device locale via the string resources; "id"/"en" use the
+         * reference screenshot's spellings (Subuh, Zuhur, Asar, Magrib…)
+         * and the English ones (Fajr, Dhuhr, Asr, Maghrib…).
+         */
+        private fun prayerLabel(context: Context, prefs: Prefs, prayer: Prayer): String {
+            val lang = when (prefs.widgetLabelLang) {
+                "id" -> "id"
+                "en" -> "en"
+                else -> if (Locale.getDefault().language.let { it == "in" || it == "id" }) "id" else "en"
+            }
+            return if (lang == "id") {
+                when (prayer) {
+                    Prayer.FAJR -> "Subuh"
+                    Prayer.SUNRISE -> "Terbit"
+                    Prayer.DUHA -> "Duha"
+                    Prayer.DHUHR -> "Zuhur"
+                    Prayer.ASR -> "Asar"
+                    Prayer.MAGHRIB -> "Magrib"
+                    Prayer.ISHA -> "Isya"
+                }
+            } else {
+                // Hardcoded: the point of the explicit setting is to
+                // override the device locale, so resources won't do.
+                when (prayer) {
+                    Prayer.FAJR -> "Fajr"
+                    Prayer.SUNRISE -> "Sunrise"
+                    Prayer.DUHA -> "Duha"
+                    Prayer.DHUHR -> "Dhuhr"
+                    Prayer.ASR -> "Asr"
+                    Prayer.MAGHRIB -> "Maghrib"
+                    Prayer.ISHA -> "Isha"
+                }
+            }
         }
     }
 }

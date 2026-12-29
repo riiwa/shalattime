@@ -43,6 +43,10 @@ class SettingsActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateBatteryStatus()
+        // Theme preset/mode and text size change in Settings (via recreate)
+        // also change what the widgets render — push them live without
+        // making the user remove and re-add any widget.
+        WidgetRefresh.updateAll(this)
     }
 
     // --- Location ---
@@ -334,6 +338,20 @@ class SettingsActivity : AppCompatActivity() {
         }
         findViewById<RadioGroup>(R.id.rgWidgetClock).setOnCheckedChangeListener { _, checkedId ->
             prefs.widgetClock24 = checkedId == R.id.rbClock24
+            WidgetRefresh.updateAll(this)
+        }
+
+        when (prefs.widgetLabelLang) {
+            "id" -> findViewById<RadioButton>(R.id.rbLabelId).isChecked = true
+            "en" -> findViewById<RadioButton>(R.id.rbLabelEn).isChecked = true
+            else -> findViewById<RadioButton>(R.id.rbLabelSystem).isChecked = true
+        }
+        findViewById<RadioGroup>(R.id.rgWidgetLabelLang).setOnCheckedChangeListener { _, checkedId ->
+            prefs.widgetLabelLang = when (checkedId) {
+                R.id.rbLabelId -> "id"
+                R.id.rbLabelEn -> "en"
+                else -> "system"
+            }
             WidgetRefresh.updateAll(this)
         }
 

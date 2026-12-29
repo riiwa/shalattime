@@ -86,7 +86,7 @@ class PrayerTimes(
         val isha = julianToMillis(ishaTime, tz) + config.ishaOffset * 60_000L
         
         // Asr (shadow factor)
-        val asr = calculateAsr(jd, latitude, longitude, transit) +
+        val asr = calculateAsr(jd, latitude, longitude, transit, tz) +
             config.asrOffset * 60_000L
         
         return Times(fajr, sunrise, dhuhr, asr, maghrib, isha)
@@ -154,7 +154,8 @@ class PrayerTimes(
         jd: Double,
         latitude: Double,
         longitude: Double,
-        transit: Double
+        transit: Double,
+        tz: TimeZone
     ): Long {
         val M = (357.5291 + 0.98560028 * (transit - 2451545.0)) % 360
         val C = 1.9148 * sin(M * PI / 180) +
@@ -164,25 +165,31 @@ class PrayerTimes(
         val lambda = (M + C + 180 + 102.9372) % 360
         val delta = asin(sin(lambda * PI / 180) * sin(23.44 * PI / 180)) * 180 / PI
         
-        // Shadow length = factor + tan(|lat - dec|)
+        // Shadow length = factor + tan(|lat - dec|); the Asr altitude is
+        // arccot of that (atan of its reciprocal), a positive angle.
+        // (0.0.2 fix: the old code subtracted 90° here, which put the sun
+        // below the horizon and pushed Asr after Maghrib.)
         val cotan = 1.0 / (config.asrFactor + tan(abs(latitude - delta) * PI / 180))
-        val asrAngle = atan(cotan) * 180 / PI - 90
+        val asrAngle = atan(cotan) * 180 / PI
         
         val cosH = (sin(asrAngle * PI / 180) - sin(latitude * PI / 180) * sin(delta * PI / 180)) /
                    (cos(latitude * PI / 180) * cos(delta * PI / 180))
         
         if (cosH > 1.0 || cosH < -1.0) {
-            return julianToMillis(transit, TimeZone.getDefault())
+            return julianToMillis(transit, tz)
         }
         
         val H = acos(cosH) * 180 / PI
         val asrTime = transit + H / 360.0
         
-        return julianToMillis(asrTime, TimeZone.getDefault())
+        return julianToMillis(asrTime, tz)
     }
 
     private fun julianToMillis(jd: Double, tz: TimeZone): Long {
         val unix = (jd - 2440587.5) * 86400.0
-        return (unix * 1000).toLong() - tz.getOffset(System.currentTimeMillis()).toLong()
+        // Same as PrayerCalculator.java: the JD is already an absolute
+        // instant; do NOT subtract the timezone offset (0.0.2 fix — the
+        // old subtraction shifted every time 7 h early for Jakarta).
+        return (unix * 1000).toLong()
     }
 }

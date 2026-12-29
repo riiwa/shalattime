@@ -48,7 +48,7 @@ object AladhanClient {
             val conn = (url.openConnection() as HttpURLConnection).apply {
                 connectTimeout = 8000
                 readTimeout = 8000
-                setRequestProperty("User-Agent", "ShalatTime/0.0.1 (Android prayer times app)")
+                setRequestProperty("User-Agent", "ShalatTime/0.0.2 (Android prayer times app)")
             }
             if (conn.responseCode != 200) return null
             val body = conn.inputStream.bufferedReader().use { it.readText() }

@@ -131,4 +131,137 @@
     <string name="dua_after_eating_text">Segala puji bagi Allah yang telah memberi kami makan dan minum, dan menjadikan kami orang-orang Islam.</string>
     <string name="dua_before_sleep_title">Sebelum tidur</string>
     <string name="dua_before_sleep_text">Dengan nama-Mu, ya Allah, aku mati dan aku hidup.</string>
+
+    <!-- More (0.0.2 hub) -->
+    <string name="more_title">Lainnya</string>
+    <string name="more">Lainnya</string>
+    <string name="refresh">Perbarui</string>
+
+    <!-- Zakat -->
+    <string name="zakat_title">Kalkulator zakat</string>
+    <string name="zakat_desc">Zakat mal adalah 2,5% dari harta yang dimiliki selama setahun, wajib ketika harta mencapai nisab (85 g emas, atau 595 g perak).</string>
+    <string name="zakat_wealth_label">Total harta (Rp)</string>
+    <string name="zakat_wealth_hint">cth. 100000000</string>
+    <string name="zakat_gold_price_label">Harga emas per gram (Rp)</string>
+    <string name="zakat_gold_price_hint">cth. 1500000</string>
+    <string name="zakat_silver_price_label">Harga perak per gram (Rp)</string>
+    <string name="zakat_silver_price_hint">cth. 20000</string>
+    <string name="zakat_gold_source">Harga emas: %s</string>
+    <string name="zakat_gold_source_none">Belum ada harga emas tersimpan — masukkan manual atau ketuk Perbarui untuk mengambil dari internet.</string>
+    <string name="zakat_gold_online">online, %1$s (spot $%2$s/oz, $1 = Rp%3$s)</string>
+    <string name="zakat_fetching">Mengambil harga emas…</string>
+    <string name="zakat_fetch_failed">Gagal mengambil harga emas — harga terakhir yang tersimpan tetap dipakai.</string>
+    <string name="zakat_calc_maal">Hitung zakat mal</string>
+    <string name="zakat_need_price">Masukkan harga emas atau perak dulu, atau ketuk Perbarui untuk mengambil harga emas.</string>
+    <string name="zakat_nisab_gold">Nisab (emas, 85 g): Rp%s</string>
+    <string name="zakat_nisab_silver">Nisab (perak, 595 g): Rp%s</string>
+    <string name="zakat_not_due">Belum wajib zakat — harta Rp%s masih di bawah nisab.</string>
+    <string name="zakat_due">Zakat yang wajib: Rp%1$s (2,5%% dari Rp%2$s).</string>
+    <string name="zakat_fitrah_title">Zakat fitrah</string>
+    <string name="zakat_fitrah_desc">Menurut konvensi MUI Indonesia: 2,5 kg beras (atau 3,5 liter) per jiwa, dibayarkan sebelum sholat Idul Fitri. Satu sha\' menurut Syafii ~2,5–2,7 kg; MUI memakai 2,5 kg.</string>
+    <string name="zakat_people_label">Jumlah jiwa</string>
+    <string name="zakat_rice_price_label">Harga beras per kg (Rp)</string>
+    <string name="zakat_rice_price_hint">cth. 15000</string>
+    <string name="zakat_calc_fitrah">Hitung zakat fitrah</string>
+    <string name="zakat_fitrah_need_people">Masukkan jumlah jiwa.</string>
+    <string name="zakat_fitrah_need_price">Masukkan harga beras per kg.</string>
+    <string name="zakat_fitrah_result">Fitrah untuk %1$d jiwa: %2$s kg beras × Rp%3$s = Rp%4$s.</string>
+    <string name="zakat_madhhab_label">Mazhab (aturan nisab)</string>
+    <string name="zakat_madhhab_shafii">Syafii (default Indonesia)</string>
+    <string name="zakat_madhhab_hanafi">Hanafi</string>
+    <string name="zakat_madhhab_maliki">Maliki</string>
+    <string name="zakat_madhhab_hanbali">Hanbali</string>
+    <string name="zakat_madhhab_used">Mazhab: %s</string>
+    <string name="zakat_price_stale">Harga emas sudah lebih dari 3 jam — ketuk Perbarui untuk memperbarui.</string>
+
+    <!-- Qada -->
+    <string name="qada_title">Penghitung qada</string>
+    <string name="qada_desc">Catat sholat yang terlewat, lalu tandai satu per satu saat sudah diganti. Jumlah tersimpan di perangkat ini.</string>
+    <string name="qada_total">Total yang masih terutang: %d</string>
+    <string name="qada_fast">Puasa (qada)</string>
+    <string name="qada_edit_title">Atur utang %s</string>
+    <string name="qada_set">Atur</string>
+    <string name="qada_last_change">Perubahan terakhir: %1$d → %2$d, %3$s</string>
+    <string name="time_just_now">baru saja</string>
+    <string name="time_minutes_ago">%d mnt lalu</string>
+    <string name="time_hours_ago">%d jam lalu</string>
+    <string name="time_days_ago">%d hari lalu</string>
+    <string name="qada_missed">+ Terlewat</string>
+    <string name="qada_repaid">− Sudah diganti</string>
+    <plurals name="qada_owed">
+        <item quantity="other">%d sholat terutang</item>
+    </plurals>
+
+    <!-- Journal -->
+    <string name="journal_title">Jurnal sholat</string>
+    <string name="journal_note_hint">Catatan hari ini (opsional)…</string>
+    <string name="save_note">Simpan catatan</string>
+    <string name="journal_note_saved">Catatan disimpan.</string>
+    <string name="journal_history">Hari-hari terakhir</string>
+    <string name="journal_empty">Belum ada entri — centang sholat hari ini di atas.</string>
+    <string name="journal_done_count">%d/5 sholat</string>
+    <plurals name="journal_streak">
+        <item quantity="other">Rangkaian %d hari (5 sholat lengkap)</item>
+    </plurals>
+
+    <!-- Fasting -->
+    <string name="fasting_title">Pelacak puasa</string>
+    <string name="fasting_times">Sahur berakhir (Subuh) %1$s • Buka (Maghrib) %2$s</string>
+    <string name="fasting_type_label">Jenis puasa</string>
+    <string name="fast_ramadan">Ramadan</string>
+    <string name="fast_monday">Senin</string>
+    <string name="fast_thursday">Kamis</string>
+    <string name="fast_ayyamul_bidh">Ayyamul Bidh (13–15 Hijriah)</string>
+    <string name="fast_is_ramadan">Ramadan</string>
+    <string name="fast_is_monday">Hari Senin — hari puasa sunnah</string>
+    <string name="fast_is_thursday">Hari Kamis — hari puasa sunnah</string>
+    <string name="fast_is_ayyamul_bidh">Ayyamul Bidh (13–15 Hijriah)</string>
+    <string name="fasting_log_today">Catat puasa hari ini</string>
+    <string name="fasting_logged">Puasa dicatat.</string>
+    <string name="fasting_already_logged">Puasa hari ini sudah dicatat.</string>
+    <string name="fasting_today_logged">Puasa hari ini sudah dicatat.</string>
+    <string name="fasting_totals">Total: %1$d puasa • Ramadan %2$d • Senin/Kamis %3$d • Ayyamul Bidh %4$d</string>
+    <string name="fasting_history">Riwayat</string>
+    <string name="fasting_empty">Belum ada puasa yang dicatat.</string>
+    <plurals name="fasting_streak">
+        <item quantity="other">Rangkaian puasa %d hari</item>
+    </plurals>
+
+    <!-- Mosques -->
+    <string name="mosques_title">Masjid terdekat</string>
+    <string name="mosques_fetching">Mencari di OpenStreetMap dekat %s…</string>
+    <string name="mosques_found">%1$d masjid dalam 5 km dari %2$s.</string>
+    <string name="mosques_cached">Menampilkan daftar terakhir yang tersimpan (%1$s) — %2$d masjid. Ketuk Perbarui untuk memperbarui.</string>
+    <string name="mosques_offline">Tidak ada jaringan dan tidak ada daftar tersimpan — tidak ada yang ditampilkan untuk %s. Ketuk Perbarui saat sudah online.</string>
+    <string name="mosques_refresh_failed">Pembaruan gagal — menampilkan daftar terakhir yang tersimpan.</string>
+    <string name="mosques_unnamed">Masjid tanpa nama</string>
+    <string name="mosques_meters">%d m</string>
+    <string name="mosques_km">%.1f km</string>
+    <string name="mosques_details">%1$s ke arah %2$s</string>
+    <string name="mosques_coords">%1$.5f, %2$.5f</string>
+    <string name="mosques_open_maps">Buka di Maps</string>
+    <string name="dir_n">Utara</string>
+    <string name="dir_ne">Timur Laut</string>
+    <string name="dir_e">Timur</string>
+    <string name="dir_se">Tenggara</string>
+    <string name="dir_s">Selatan</string>
+    <string name="dir_sw">Barat Daya</string>
+    <string name="dir_w">Barat</string>
+    <string name="dir_nw">Barat Laut</string>
+
+    <!-- Quran -->
+    <string name="quran_title">Pembaca Al-Quran</string>
+    <string name="quran_source_note">Teks Arab: Tanzil Quran Text (Uthmani v1.1), CC BY 3.0, tanzil.net — disalin apa adanya. Terjemahan: Kementerian Agama RI, via AlQuranCloud (id.indonesian) — ditampilkan apa adanya, untuk penggunaan non-komersial gratis.</string>
+    <string name="quran_bookmarks">Markah</string>
+    <string name="quran_no_bookmarks">Belum ada markah — ketuk ☆ pada ayat mana pun untuk menyimpannya di sini.</string>
+    <string name="quran_bookmark_item">%1$s : %2$d</string>
+    <string name="quran_surah_meta">%1$s • %2$d ayat • %3$s</string>
+    <string name="quran_reader_title">%1$d. %2$s (%3$d ayat)</string>
+    <string name="quran_ayah_number">Ayat %d</string>
+
+    <!-- Widget -->
+    <string name="widget_label_lang">Label sholat di widget</string>
+    <string name="widget_label_system">Ikuti bahasa sistem</string>
+    <string name="widget_label_id">Indonesia (Subuh, Zuhur…)</string>
+    <string name="widget_label_en">Inggris (Fajr, Dhuhr…)</string>
 </resources>

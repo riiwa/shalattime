@@ -466,6 +466,40 @@
 
         </RadioGroup>
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_label_lang"
+            android:textSize="16sp"
+            android:layout_marginTop="8dp" />
+
+        <RadioGroup
+            android:id="@+id/rgWidgetLabelLang"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="16dp">
+
+            <RadioButton
+                android:id="@+id/rbLabelSystem"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_label_system" />
+
+            <RadioButton
+                android:id="@+id/rbLabelId"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_label_id" />
+
+            <RadioButton
+                android:id="@+id/rbLabelEn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_label_en" />
+
+        </RadioGroup>
+
         <Button
             android:id="@+id/btnPreviewWidget"
             style="@style/Widget.Material3.Button.OutlinedButton"

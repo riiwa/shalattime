@@ -38,7 +38,7 @@ object Geocoder {
                 readTimeout = 8000
                 setRequestProperty(
                     "User-Agent",
-                    "ShalatTime/0.0.1 (riiwa.shalattime.app; Android prayer times app)"
+                    "ShalatTime/0.0.2 (riiwa.shalattime.app; Android prayer times app)"
                 )
             }
             if (conn.responseCode != 200) return null

@@ -186,6 +186,11 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean("widget_clock24", true)
         set(value) = prefs.edit().putBoolean("widget_clock24", value).apply()
 
+    /** system | id | en — prayer-name language on the strip widget. */
+    var widgetLabelLang: String
+        get() = prefs.getString("widget_label_lang", "system") ?: "system"
+        set(value) = prefs.edit().putString("widget_label_lang", value).apply()
+
     // --- Tasbih ---
     var tasbihDhikr: Int
         get() = prefs.getInt("tasbih_dhikr", 0)

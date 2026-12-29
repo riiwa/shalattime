@@ -47,6 +47,13 @@ object ThemeHelper {
         (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
 
+    /** Multiplier for the user's text-size setting (small 0.85 / medium 1.0 / large 1.2). */
+    fun sizeMultiplier(prefs: Prefs): Float = when (prefs.textSize) {
+        "small" -> 0.85f
+        "large" -> 1.2f
+        else -> 1.0f
+    }
+
     /** Primary color of a preset (night variant resolves via values-night). */
     fun presetPrimary(context: Context, preset: String): Int {
         val res = when (preset) {

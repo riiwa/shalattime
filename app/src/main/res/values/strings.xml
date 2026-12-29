@@ -131,4 +131,140 @@
     <string name="dua_after_eating_text">All praise is for Allah who fed us and gave us drink, and made us Muslims.</string>
     <string name="dua_before_sleep_title">Before sleep</string>
     <string name="dua_before_sleep_text">In Your name, O Allah, I die and I live.</string>
+
+    <!-- More (0.0.2 hub) -->
+    <string name="more_title">More</string>
+    <string name="more">More</string>
+    <string name="refresh">Refresh</string>
+
+    <!-- Zakat -->
+    <string name="zakat_title">Zakat calculator</string>
+    <string name="zakat_desc">Zakat maal is 2.5% of wealth held for a year, due once wealth reaches the nisab (85 g of gold, or 595 g of silver).</string>
+    <string name="zakat_wealth_label">Total wealth (IDR)</string>
+    <string name="zakat_wealth_hint">e.g. 100000000</string>
+    <string name="zakat_gold_price_label">Gold price per gram (IDR)</string>
+    <string name="zakat_gold_price_hint">e.g. 1500000</string>
+    <string name="zakat_silver_price_label">Silver price per gram (IDR)</string>
+    <string name="zakat_silver_price_hint">e.g. 20000</string>
+    <string name="zakat_gold_source">Gold price: %s</string>
+    <string name="zakat_gold_source_none">No saved gold price yet — enter one or tap Refresh to fetch it online.</string>
+    <string name="zakat_gold_online">online, %1$s (spot $%2$s/oz, $1 = Rp%3$s)</string>
+    <string name="zakat_fetching">Fetching gold price…</string>
+    <string name="zakat_fetch_failed">Could not fetch the gold price — kept the last saved price.</string>
+    <string name="zakat_calc_maal">Calculate zakat maal</string>
+    <string name="zakat_need_price">Enter a gold or silver price first, or tap Refresh to fetch the gold price.</string>
+    <string name="zakat_nisab_gold">Nisab (gold, 85 g): Rp%s</string>
+    <string name="zakat_nisab_silver">Nisab (silver, 595 g): Rp%s</string>
+    <string name="zakat_not_due">No zakat due — wealth Rp%s is below the nisab.</string>
+    <string name="zakat_due">Zakat due: Rp%1$s (2.5%% of Rp%2$s).</string>
+    <string name="zakat_fitrah_title">Zakat fitrah</string>
+    <string name="zakat_fitrah_desc">Per the Indonesian MUI convention: 2.5 kg of rice (or 3.5 litres) per person, paid before Eid al-Fitr prayer. The Shafii 1 sha\' is ~2.5–2.7 kg; MUI uses 2.5 kg.</string>
+    <string name="zakat_people_label">Number of people</string>
+    <string name="zakat_rice_price_label">Rice price per kg (IDR)</string>
+    <string name="zakat_rice_price_hint">e.g. 15000</string>
+    <string name="zakat_calc_fitrah">Calculate zakat fitrah</string>
+    <string name="zakat_fitrah_need_people">Enter the number of people.</string>
+    <string name="zakat_fitrah_need_price">Enter the rice price per kg.</string>
+    <string name="zakat_fitrah_result">Fitrah for %1$d people: %2$s kg of rice × Rp%3$s = Rp%4$s.</string>
+    <string name="zakat_madhhab_label">Madhhab (nisab rule)</string>
+    <string name="zakat_madhhab_shafii">Shafii (Indonesia default)</string>
+    <string name="zakat_madhhab_hanafi">Hanafi</string>
+    <string name="zakat_madhhab_maliki">Maliki</string>
+    <string name="zakat_madhhab_hanbali">Hanbali</string>
+    <string name="zakat_madhhab_used">Madhhab: %s</string>
+    <string name="zakat_price_stale">Gold price is over 3 hours old — tap Refresh to update it.</string>
+
+    <!-- Qada -->
+    <string name="qada_title">Qada counter</string>
+    <string name="qada_desc">Log prayers you missed, then mark them repaid one by one. Counts are saved on this device.</string>
+    <string name="qada_total">Total owed: %d</string>
+    <string name="qada_fast">Fasts (owed)</string>
+    <string name="qada_edit_title">Set owed %s</string>
+    <string name="qada_set">Set</string>
+    <string name="qada_last_change">Last change: %1$d → %2$d, %3$s</string>
+    <string name="time_just_now">just now</string>
+    <string name="time_minutes_ago">%d min ago</string>
+    <string name="time_hours_ago">%d h ago</string>
+    <string name="time_days_ago">%d days ago</string>
+    <string name="qada_missed">+ Missed</string>
+    <string name="qada_repaid">− Repaid</string>
+    <plurals name="qada_owed">
+        <item quantity="one">%d prayer owed</item>
+        <item quantity="other">%d prayers owed</item>
+    </plurals>
+
+    <!-- Journal -->
+    <string name="journal_title">Prayer journal</string>
+    <string name="journal_note_hint">Note for today (optional)…</string>
+    <string name="save_note">Save note</string>
+    <string name="journal_note_saved">Note saved.</string>
+    <string name="journal_history">Recent days</string>
+    <string name="journal_empty">No entries yet — tick today\'s prayers above.</string>
+    <string name="journal_done_count">%d/5 prayers</string>
+    <plurals name="journal_streak">
+        <item quantity="one">%d day streak (all 5 prayers)</item>
+        <item quantity="other">%d day streak (all 5 prayers)</item>
+    </plurals>
+
+    <!-- Fasting -->
+    <string name="fasting_title">Fasting tracker</string>
+    <string name="fasting_times">Suhoor ends (Fajr) %1$s • Iftar (Maghrib) %2$s</string>
+    <string name="fasting_type_label">Fast type</string>
+    <string name="fast_ramadan">Ramadan</string>
+    <string name="fast_monday">Monday (Senin)</string>
+    <string name="fast_thursday">Thursday (Kamis)</string>
+    <string name="fast_ayyamul_bidh">Ayyamul Bidh (13–15 Hijri)</string>
+    <string name="fast_is_ramadan">Ramadan</string>
+    <string name="fast_is_monday">Monday — sunnah fast day</string>
+    <string name="fast_is_thursday">Thursday — sunnah fast day</string>
+    <string name="fast_is_ayyamul_bidh">Ayyamul Bidh (13–15 Hijri)</string>
+    <string name="fasting_log_today">Log today\'s fast</string>
+    <string name="fasting_logged">Fast logged.</string>
+    <string name="fasting_already_logged">Today\'s fast is already logged.</string>
+    <string name="fasting_today_logged">Today\'s fast is logged.</string>
+    <string name="fasting_totals">Total: %1$d fasts • Ramadan %2$d • Mon/Thu %3$d • Ayyamul Bidh %4$d</string>
+    <string name="fasting_history">History</string>
+    <string name="fasting_empty">No fasts logged yet.</string>
+    <plurals name="fasting_streak">
+        <item quantity="one">%d day fasting streak</item>
+        <item quantity="other">%d day fasting streak</item>
+    </plurals>
+
+    <!-- Mosques -->
+    <string name="mosques_title">Nearby mosques</string>
+    <string name="mosques_fetching">Searching OpenStreetMap near %s…</string>
+    <string name="mosques_found">%1$d mosques within 5 km of %2$s.</string>
+    <string name="mosques_cached">Showing the last saved list (%1$s) — %2$d mosques. Tap Refresh to update.</string>
+    <string name="mosques_offline">No network and no saved list — showing nothing for %s. Tap Refresh when you are online.</string>
+    <string name="mosques_refresh_failed">Refresh failed — showing the last saved list.</string>
+    <string name="mosques_unnamed">Unnamed mosque</string>
+    <string name="mosques_meters">%d m</string>
+    <string name="mosques_km">%.1f km</string>
+    <string name="mosques_details">%1$s %2$s away</string>
+    <string name="mosques_coords">%1$.5f, %2$.5f</string>
+    <string name="mosques_open_maps">Open in Maps</string>
+    <string name="dir_n">North</string>
+    <string name="dir_ne">Northeast</string>
+    <string name="dir_e">East</string>
+    <string name="dir_se">Southeast</string>
+    <string name="dir_s">South</string>
+    <string name="dir_sw">Southwest</string>
+    <string name="dir_w">West</string>
+    <string name="dir_nw">Northwest</string>
+
+    <!-- Quran -->
+    <string name="quran_title">Quran reader</string>
+    <string name="quran_source_note">Arabic: Tanzil Quran Text (Uthmani v1.1), CC BY 3.0, tanzil.net — copied verbatim. Translation: Indonesian Ministry of Religious Affairs (Kementerian Agama RI), via AlQuranCloud (id.indonesian) — shown unchanged, free non-commercial use.</string>
+    <string name="quran_bookmarks">Bookmarks</string>
+    <string name="quran_no_bookmarks">No bookmarks yet — tap ☆ on any ayah to save it here.</string>
+    <string name="quran_bookmark_item">%1$s : %2$d</string>
+    <string name="quran_surah_meta">%1$s • %2$d ayahs • %3$s</string>
+    <string name="quran_reader_title">%1$d. %2$s (%3$d ayahs)</string>
+    <string name="quran_ayah_number">Ayah %d</string>
+
+    <!-- Widget -->
+    <string name="widget_label_lang">Widget prayer labels</string>
+    <string name="widget_label_system">Follow system language</string>
+    <string name="widget_label_id">Indonesian (Subuh, Zuhur…)</string>
+    <string name="widget_label_en">English (Fajr, Dhuhr…)</string>
 </resources>

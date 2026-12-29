@@ -98,6 +98,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnSettings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
+        findViewById<View>(R.id.btnMore).setOnClickListener {
+            startActivity(Intent(this, MoreActivity::class.java))
+        }
 
         updatePrayerTimes()
         maybeAskLocationPermission()

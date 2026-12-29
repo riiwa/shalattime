@@ -60,7 +60,7 @@ for c in "${COMPILED[@]}"; do LINK_ARGS+=(-R "$c"); done
   --java $OUT/gen \
   "${EXTRA_PKGS[@]}" \
   --min-sdk-version 21 --target-sdk-version 34 \
-  --version-code 1 --version-name "0.0.1"
+  --version-code 2 --version-name "0.0.2"
 echo "linked: $OUT/app-unsigned.apk"
 
 echo "== 4. compile Kotlin/Java =="
@@ -79,7 +79,7 @@ CP="$CP:/home/hatch/kotlinc/lib/kotlin-stdlib.jar:/home/hatch/kotlinc/lib/annota
 R_JAVA=$(find $OUT/gen -name 'R.java')
 SOURCES=$(find app/src/main/java -name '*.kt' -o -name '*.java')
 # shellcheck disable=SC2086
-if ! "$KOTLINC" -jvm-target 1.8 -cp "$CP" -d $OUT/classes $SOURCES $R_JAVA > $OUT/kotlinc.log 2>&1; then
+if ! "$KOTLINC" -J-Xmx2g -jvm-target 1.8 -cp "$CP" -d $OUT/classes $SOURCES $R_JAVA > $OUT/kotlinc.log 2>&1; then
   grep -v "^warning" $OUT/kotlinc.log | head -n 60
   echo "kotlinc FAILED (see $OUT/kotlinc.log)"
   exit 1

@@ -1,6 +1,6 @@
 # ShalatTime — Offline-first Prayer Times App
 
-**PRE-RELEASE 0.0.1** (versionCode 1) — brand-new app, not an update.
+**PRE-RELEASE 0.0.2** (versionCode 2) — the v1.2 feature set, plus the strip-widget rework.
 **Package**: `riiwa.shalattime.app`
 **MinSDK**: 21 (Android 5.0) · **TargetSDK**: 34 (Android 14)
 
@@ -103,6 +103,20 @@ no ads, no trackers, no analytics, no Firebase, no Play Services.
   declining changes nothing else. Not published on any store, so no
   Play policy gating.
 
+## v0.0.2 (what's new)
+
+All behind a **More** button on the main screen — the prayer list is untouched.
+
+- **Zakat calculator**: zakat maal 2.5% above the nisab (85 g gold / 595 g silver; gold price typed in or fetched online on tap from metals.live + open.er-api.com, offline fallback = last saved price, treated as stale after 3 h), plus zakat fitrah per the MUI convention (2.5 kg rice per person; the Shafii 1 sha' is ~2.5–2.7 kg). Pure-Kotlin engine (`ZakatEngine`, unit-tested) ported from mihrab-phone's `zakat_engine.dart` rules: data-driven madhhab table, Shafii + gold basis default for Indonesia, Hanafi tests pooled wealth against the lower of the two nisabs. Debts/hawl/karat rules need per-class inputs the UI does not collect, so they are not implemented. Pattern from choubari/Muslim-App (`ZakatCalculator`: nisab = gold × 85.05, zakat = wealth × 0.025) is the minimal baseline the engine supersedes; no code copied from either repo.
+- **Qada counter**: missed prayers per prayer (Fajr/Dhuhr/Asr/Maghrib/Isha) **plus missed fasts owed**, repay one by one. Model follows al-azan-compose's generic `Counter` list (six defaults incl. `fast`, one JSON value, decrement clamped at 0, `lastCount`/`lastModified` audit per row, long-press to set the count directly). No code copied.
+- **Prayer journal**: per-day 5-prayer checklist + short note, streaks of all-5 days.
+- **Fasting tracker**: Ramadan + sunnah (Monday/Thursday, Ayyamul Bidh 13–15 Hijri); suhoor end = Fajr, iftar = Maghrib from the user's location times; streaks + history.
+- **Nearby mosques**: OpenStreetMap via the Overpass API (free, no key, no Google Maps) — list with distance + compass direction, tap for details + open-in-maps intent. mihrabi's mosque flow was consulted but its Google Places source was NOT used. No map view in 0.0.2 (osmdroid too heavy for the manual build); list + direction + external-maps intent instead.
+- **Quran reader**: offline Arabic (Tanzil Uthmani v1.1, CC BY 3.0, verbatim) + Indonesian translation (Kementerian Agama RI, via AlQuranCloud `id.indonesian`, shown unchanged, free non-commercial use) — both bundled (`res/raw/quran_ar.txt` + `quran_id.txt`, ~2.5 MB raw). Surah list, ayah view, bookmarks. No audio. Structure follows Huda's offline-text record model (surah/verse/content, 6,236 ayahs) and mihrabi's Room shape (ayah/surah tables, 6,236 sentinel) — adapted to bundled pipe-format text + SharedPreferences/JSON because Room cannot be built by the manual pipeline; Huda's richer bookmark model (type/colour/note) was reviewed and simplified to plain bookmarks for 0.0.2.
+- **Persistence**: SharedPreferences + JSON (`TrackerStore`), not Room — Room is not declared in `app/build.gradle.kts` and the manual build has no annotation processor (no kapt/KSP), so Room's generated code cannot be produced there. Same data, no new dependency.
+- **Strip widget rework**: layout now matches the reference screenshot (times row, divider, labels row; no vertical dividers; proportional bold font — the 0.0.1 monospace clipped "04:15" to "04:1" at 4x1 width). Hijri in bold white, district-level location (Geocoder already returned village/suburb + city + country code), theme-colored highlight kept (reads clearly on the dark strip), per-prayer tap opens the app, new label-language setting (system/ID/EN). Widget state computation (`StripState`) is pure Kotlin with unit tests (`StripStateTest`); CI now runs `./gradlew testDebugUnitTest`.
+- **No new permissions.** INTERNET was already declared (Aladhan); the new online fetches (gold price, Overpass) reuse it, on demand only.
+
 ## Project structure
 
 ```
@@ -114,15 +128,25 @@ app/src/main/
 │   ├── CalendarActivity.kt        # Monthly timetable + Hijri month view
 │   ├── TasbihActivity.kt          # Dhikr counter
 │   ├── DuasActivity.kt / Duas.kt  # Daily duas (bundled text)
+│   ├── MoreActivity.kt            # 0.0.2 hub: Zakat/Qada/Journal/Fasting/
+│   │                              # Mosques/Quran (ZakatActivity, QadaActivity,
+│   │                              # JournalActivity, FastingActivity,
+│   │                              # MosquesActivity, QuranActivity,
+│   │                              # QuranReaderActivity)
 │   ├── WidgetPreviewActivity.kt   # Strip-widget preview render (debug)
 │   ├── ThemeHelper.kt             # Preset → colors, night mode, text size
 │   ├── data/                      # Prayer.kt (+DUHA), Prefs.kt, DayTimes.kt
+│   │                              # TrackerStore.kt (0.0.2: qada/journal/
+│   │                              # fasting/bookmarks/zakat/mosque cache),
+│   │                              # QuranData.kt (0.0.2: bundled text)
 │   ├── engine/                    # PrayerCalculator.java (Phase 2a, DO NOT MODIFY)
 │   │                              # HijriDate.kt (HijrahDate + tabular fallback)
 │   ├── location/                  # City.kt, LocationResolver.kt, Geocoder.kt
 │   ├── online/                    # AladhanClient.kt (HttpURLConnection, cached)
+│   │                              # GoldPriceClient.kt, OverpassClient.kt (0.0.2)
 │   ├── widget/                    # PrayerWidget, StripWidget, QiblaWidget,
-│   │                              # WidgetRefresh, WidgetUpdateWorker/Receiver
+│   │                              # WidgetRefresh, WidgetUpdateWorker/Receiver,
+│   │                              # StripState.kt (0.0.2: pure state, tested)
 │   ├── notification/              # PrayerAlarmManager/Receiver, BatteryHelper
 │   └── qibla/                     # Qibla.java, QiblaBearing.kt, CompassSensor.kt
 └── res/
@@ -132,6 +156,9 @@ app/src/main/
     ├── values-night/              # dark-theme colors
     ├── drawable/                  # compass needle, pin
     ├── raw/adhan.mp3              # CC0 adhan (see Attribution)
+    │                              # quran_ar.txt (Tanzil Uthmani, CC BY 3.0),
+    │                              # quran_id.txt (Kemenag RI, via AlQuranCloud),
+    │                              # surah_meta.txt (0.0.2)
     └── xml/                       # widget info, backup/data-extraction rules
 ```
 
@@ -227,6 +254,13 @@ midnight/tahajjud (out of scope).
   (Kemenag) for Jakarta 2026-12-29: Fajr 04:15, Sunrise 05:40/05:41,
   Dhuhr 11:54/11:55, Asr 15:21/15:22, Maghrib 18:09, Isha 19:25/19:26
   (online/offline — within 1 min).
+- **Quran text (0.0.2)**: Arabic — Tanzil Quran Text (Uthmani, v1.1),
+  Copyright (C) 2007–2026 Tanzil Project, CC BY 3.0, verbatim copies only,
+  source tanzil.net. Indonesian translation — Kementerian Agama RI
+  (Ministry of Religious Affairs of Indonesia), AlQuranCloud edition
+  `id.indonesian`, shown unchanged; translations remain the copyright of
+  their translators/publishers and are distributed for free,
+  non-commercial use. Full list: `THIRD_PARTY_NOTICES.md`.
 
 ## Known limitations / not verified live
 
@@ -247,10 +281,10 @@ midnight/tahajjud (out of scope).
 - **Polar regions** (>65° latitude): times may be undefined (solar-transit
   fallback). Algorithm precision ±1–2 min (fine for salat, not astronomy).
 
-## v1.2 candidates (NOT in 0.0.1)
+## v1.2 candidates — delivered in 0.0.2
 
-Zakat calculator, nearby mosques (needs maps), fasting tracker, qada
-counter, prayer journal, Quran reader.
+Zakat calculator, nearby mosques, fasting tracker, qada counter, prayer
+journal, Quran reader — all shipped in 0.0.2 (see above).
 
 ## License & legal
 
