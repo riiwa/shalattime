@@ -25,6 +25,37 @@ data class DayTimes(
     val imsak: Long = fajr - 10 * 60_000L,
     val isFriday: Boolean = false
 ) {
+    /**
+     * Pure calculation parameters (0.0.7, unit-testable): everything
+     * the engine needs, with no Android dependency. [createCalculator]
+     * maps [Prefs] onto this; the mapping (method defaults vs the
+     * user's advanced values) is the only prefs-aware part.
+     * A direct nested class of DayTimes (not inside the companion):
+     * a class nested in a companion object is NOT reachable as
+     * `DayTimes.CalcParams` — only `DayTimes.Companion.CalcParams`.
+     */
+    data class CalcParams(
+        val fajrAngle: Double,
+        val ishaAngle: Double,
+        val asrFactor: Int,
+        /** Maghrib: minutes after sunset when [maghribMode] is "time". */
+        val maghribMinutes: Int,
+        /** Maghrib: sun angle below the horizon when [maghribMode] is "angle". */
+        val maghribAngle: Double,
+        val maghribMode: String,
+        /** Isha: minutes after Maghrib when [ishaMode] is "time" (Makkah-style). */
+        val ishaMinutes: Int,
+        val ishaMode: String,
+        /** High-latitude adjustment: "none" | "middle" | "seventh" | "angle". */
+        val highLat: String,
+        val fajrOffset: Int,
+        val sunriseOffset: Int,
+        val dhuhrOffset: Int,
+        val asrOffset: Int,
+        val maghribOffset: Int,
+        val ishaOffset: Int
+    )
+
     /** Main-list rows: Imsak, Fajr, Sunrise, Duha, Dhuhr/Jumuah, Asr, Maghrib, Isha. */
     fun list(): List<PrayerTime> = listOf(
         PrayerTime(Prayer.IMSAK, imsak),
@@ -108,34 +139,6 @@ data class DayTimes(
                 isFriday = date.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
             )
         }
-
-        /**
-         * Pure calculation parameters (0.0.7, unit-testable): everything
-         * the engine needs, with no Android dependency. [createCalculator]
-         * maps [Prefs] onto this; the mapping (method defaults vs the
-         * user's advanced values) is the only prefs-aware part.
-         */
-        data class CalcParams(
-            val fajrAngle: Double,
-            val ishaAngle: Double,
-            val asrFactor: Int,
-            /** Maghrib: minutes after sunset when [maghribMode] is "time". */
-            val maghribMinutes: Int,
-            /** Maghrib: sun angle below the horizon when [maghribMode] is "angle". */
-            val maghribAngle: Double,
-            val maghribMode: String,
-            /** Isha: minutes after Maghrib when [ishaMode] is "time" (Makkah-style). */
-            val ishaMinutes: Int,
-            val ishaMode: String,
-            /** High-latitude adjustment: "none" | "middle" | "seventh" | "angle". */
-            val highLat: String,
-            val fajrOffset: Int,
-            val sunriseOffset: Int,
-            val dhuhrOffset: Int,
-            val asrOffset: Int,
-            val maghribOffset: Int,
-            val ishaOffset: Int
-        )
 
         /** Pure: parameters → engine. No prefs, no Android — unit-testable. */
         fun createCalculator(params: CalcParams): PrayerCalculator {
