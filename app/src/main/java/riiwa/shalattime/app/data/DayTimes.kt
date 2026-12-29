@@ -87,14 +87,14 @@ data class DayTimes(
 
         fun createCalculator(prefs: Prefs): PrayerCalculator {
             val asrFactor = if (prefs.asrJuristic == "hanafi") 2 else 1
-            return when (prefs.methodPreset) {
-                "sihat" -> PrayerCalculator(18.0, 18.0, asrFactor, 0,
-                    prefs.fajrOffset, prefs.sunriseOffset, prefs.dhuhrOffset,
-                    prefs.asrOffset, prefs.maghribOffset, prefs.ishaOffset)
-                else -> PrayerCalculator(prefs.fajrAngle.toDouble(), prefs.ishaAngle.toDouble(), asrFactor, 0,
-                    prefs.fajrOffset, prefs.sunriseOffset, prefs.dhuhrOffset,
-                    prefs.asrOffset, prefs.maghribOffset, prefs.ishaOffset)
-            }
+            val method = CalculationMethods.forKey(prefs.methodPreset)
+            // Custom keeps the user's own slider angles; every named
+            // method uses its table angles (0.0.5: single source).
+            val fajr = if (method.key == "custom") prefs.fajrAngle.toDouble() else method.fajrAngle
+            val isha = if (method.key == "custom") prefs.ishaAngle.toDouble() else method.ishaAngle
+            return PrayerCalculator(fajr, isha, asrFactor, 0,
+                prefs.fajrOffset, prefs.sunriseOffset, prefs.dhuhrOffset,
+                prefs.asrOffset, prefs.maghribOffset, prefs.ishaOffset)
         }
     }
 }

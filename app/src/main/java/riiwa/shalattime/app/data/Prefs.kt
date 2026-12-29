@@ -58,6 +58,36 @@ class Prefs(context: Context) {
         get() = prefs.getString("city", null)
         set(value) = prefs.edit().putString("city", value).apply()
 
+    /** Coordinates/timezone of the picked DB city (0.0.5) — the
+     * 10-city list only stores names, so a picked DB city needs its
+     * own coords. Null = resolve from Cities.ALL / the DB by name. */
+    var selectedCityLat: Double?
+        get() = if (prefs.contains("city_lat")) prefs.getFloat("city_lat", 0f).toDouble() else null
+        set(value) = if (value == null) prefs.edit().remove("city_lat").apply()
+            else prefs.edit().putFloat("city_lat", value.toFloat()).apply()
+
+    var selectedCityLon: Double?
+        get() = if (prefs.contains("city_lon")) prefs.getFloat("city_lon", 0f).toDouble() else null
+        set(value) = if (value == null) prefs.edit().remove("city_lon").apply()
+            else prefs.edit().putFloat("city_lon", value.toFloat()).apply()
+
+    var selectedCityTz: String?
+        get() = prefs.getString("city_tz", null)
+        set(value) = prefs.edit().putString("city_tz", value).apply()
+
+    var selectedCityCountry: String?
+        get() = prefs.getString("city_cc", null)
+        set(value) = prefs.edit().putString("city_cc", value).apply()
+
+    /** Store a picked DB city in one call (name + coords + tz + country). */
+    fun setSelectedDbCity(city: riiwa.shalattime.app.location.DbCity) {
+        selectedCity = city.name
+        selectedCityLat = city.lat
+        selectedCityLon = city.lon
+        selectedCityTz = city.tzId
+        selectedCityCountry = city.countryCode
+    }
+
     /** Auto location (GPS) on by default; off = manual city. */
     var autoLocation: Boolean
         get() = prefs.getBoolean("auto_location", true)
@@ -108,6 +138,17 @@ class Prefs(context: Context) {
     var textSize: String
         get() = prefs.getString("text_size", "medium") ?: "medium"
         set(value) = prefs.edit().putString("text_size", value).apply()
+
+    // --- Fonts (0.0.5; keys validated by AppFonts) ---
+    /** Quran Arabic font: amiri (default) | kfgqpc | scheherazade. */
+    var quranFont: String
+        get() = prefs.getString("quran_font", "amiri") ?: "amiri"
+        set(value) = prefs.edit().putString("quran_font", value).apply()
+
+    /** UI font: system (default, the device's own font) | noto_sans. */
+    var uiFont: String
+        get() = prefs.getString("ui_font", "system") ?: "system"
+        set(value) = prefs.edit().putString("ui_font", value).apply()
 
     // --- Online prayer times (Aladhan, opt-in) ---
     var onlineTimes: Boolean
@@ -246,6 +287,13 @@ class Prefs(context: Context) {
     var widgetColorArgb: Int
         get() = prefs.getInt("widget_color_argb", -1)
         set(value) = prefs.edit().putInt("widget_color_argb", value).apply()
+
+    /** App theme accent as ARGB int (0.0.5, from the custom color
+     * picker); -1 = follow the theme preset. Applied to the main hero
+     * card + next-prayer highlight; the widget uses widgetColorArgb. */
+    var customAccentArgb: Int
+        get() = prefs.getInt("custom_accent_argb", -1)
+        set(value) = prefs.edit().putInt("custom_accent_argb", value).apply()
 
     /** Custom widget color name, e.g. "Green_600" (original ColorMaterial Seal); "Default" = theme. */
     var widgetColorName: String

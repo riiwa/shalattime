@@ -14,9 +14,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.slider.Slider
+import riiwa.shalattime.app.data.CalculationMethods
 import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.Prefs
 import riiwa.shalattime.app.location.Cities
+import riiwa.shalattime.app.location.CityDatabase
 import riiwa.shalattime.app.notification.BatteryHelper
 import riiwa.shalattime.app.notification.OngoingNotification
 import riiwa.shalattime.app.notification.PrayerAlarmReceiver
@@ -33,11 +35,13 @@ class SettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
         prefs = Prefs(this)
+        FontManager.applyUiFont(findViewById(android.R.id.content), prefs)
 
         setupLocation()
         setupMethod()
         setupAsr()
         setupAppearance()
+        setupFonts()
         setupHijri()
         setupOnline()
         setupAlarmSound()
@@ -68,17 +72,58 @@ class SettingsActivity : AppCompatActivity() {
         btnSelectCity.text = city.name
 
         btnSelectCity.setOnClickListener {
-            val cities = Cities.ALL
-            val names = cities.map { it.name }.toTypedArray()
-            val current = cities.indexOfFirst { it.name == prefs.selectedCity }
-            AlertDialog.Builder(this)
+            // Searchable city picker (0.0.5): the bundled GeoNames DB
+            // (6,511 cities) with type-to-filter, not just the 10
+            // bundled Indonesian cities. Loads lazily off the UI thread
+            // the first time; the dialog shows the largest cities while
+            // the user types.
+            val dialogView = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(32, 16, 32, 16)
+            }
+            val search = android.widget.EditText(this).apply {
+                hint = getString(R.string.city_search_hint)
+            }
+            val list = android.widget.ListView(this)
+            dialogView.addView(search)
+            dialogView.addView(list)
+            val dialog = AlertDialog.Builder(this)
                 .setTitle(R.string.select_city)
-                .setSingleChoiceItems(names, current) { dialog, which ->
-                    prefs.selectedCity = cities[which].name
-                    btnSelectCity.text = cities[which].name
-                    dialog.dismiss()
-                }
+                .setView(dialogView)
                 .show()
+            Thread {
+                val all = CityDatabase.load(this, riiwa.shalattime.app.R.raw.cities)
+                runOnUiThread {
+                    fun refresh(query: String) {
+                        val hits = CityDatabase.search(all, query)
+                        val names = hits.map { it.displayName }.toTypedArray()
+                        if (hits.isEmpty()) {
+                            list.adapter = android.widget.ArrayAdapter(
+                                this, android.R.layout.simple_list_item_1,
+                                arrayOf(getString(R.string.no_city_found))
+                            )
+                            return
+                        }
+                        list.adapter = android.widget.ArrayAdapter(
+                            this, android.R.layout.simple_list_item_1, names
+                        )
+                        list.setOnItemClickListener { _, _, pos, _ ->
+                            val picked = hits[pos]
+                            prefs.setSelectedDbCity(picked)
+                            btnSelectCity.text = picked.name
+                            dialog.dismiss()
+                        }
+                    }
+                    refresh("")
+                    search.addTextChangedListener(object : android.text.TextWatcher {
+                        override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
+                        override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
+                        override fun afterTextChanged(s: android.text.Editable?) {
+                            refresh(s?.toString() ?: "")
+                        }
+                    })
+                }
+            }.start()
         }
 
         cbAutoLocation.setOnCheckedChangeListener { _, isChecked ->
@@ -91,6 +136,15 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // --- Calculation method ---
+    //
+    // 0.0.5 fix for the jump bug: the old code set the sliders
+    // programmatically when a preset was picked, and the slider
+    // listeners fired for those programmatic changes (they never
+    // checked `fromUser`), flipping the preset straight back to
+    // "custom" and checking rbCustom — the selector visibly jumped
+    // off the method just chosen. Now: slider listeners ignore
+    // programmatic changes (fromUser == false), and the preset's
+    // angles come from CalculationMethods, the single source of truth.
     private fun setupMethod() {
         val rgMethod = findViewById<RadioGroup>(R.id.rgMethod)
         val sliderFajr = findViewById<Slider>(R.id.sliderFajr)
@@ -98,41 +152,44 @@ class SettingsActivity : AppCompatActivity() {
         val sliderDuha = findViewById<Slider>(R.id.sliderDuha)
         val tvDuhaOffset = findViewById<TextView>(R.id.tvDuhaOffset)
 
-        sliderFajr.value = prefs.fajrAngle
-        sliderIsha.value = prefs.ishaAngle
+        val radioFor = mapOf(
+            "kemenag" to R.id.rbKemenag,
+            "sihat" to R.id.rbSihat,
+            "mwl" to R.id.rbMwl,
+            "isna" to R.id.rbIsna,
+            "egypt" to R.id.rbEgypt,
+            "karachi" to R.id.rbKarachi,
+            "muis" to R.id.rbMuis,
+            "custom" to R.id.rbCustom
+        )
+
+        fun syncSliders() {
+            val method = CalculationMethods.forKey(prefs.methodPreset)
+            // Custom keeps the user's own angles; named methods show
+            // their table angles. Programmatic sets (fromUser false)
+            // no longer flip the preset — that was the jump bug.
+            sliderFajr.value = if (method.key == "custom") prefs.fajrAngle else method.fajrAngle.toFloat()
+            sliderIsha.value = if (method.key == "custom") prefs.ishaAngle else method.ishaAngle.toFloat()
+        }
         sliderDuha.value = prefs.duhaOffsetMin.toFloat()
         tvDuhaOffset.text = getString(R.string.duha_offset_label, prefs.duhaOffsetMin)
-
-        when (prefs.methodPreset) {
-            "kemenag" -> findViewById<RadioButton>(R.id.rbKemenag).isChecked = true
-            "sihat" -> findViewById<RadioButton>(R.id.rbSihat).isChecked = true
-            "custom" -> findViewById<RadioButton>(R.id.rbCustom).isChecked = true
-        }
+        findViewById<RadioButton>(radioFor[prefs.methodPreset] ?: R.id.rbKemenag).isChecked = true
+        syncSliders()
 
         rgMethod.setOnCheckedChangeListener { _, checkedId ->
             prefs.methodExplicit = true
-            when (checkedId) {
-                R.id.rbKemenag -> {
-                    prefs.methodPreset = "kemenag"
-                    prefs.fajrAngle = 20f
-                    prefs.ishaAngle = 18f
-                    sliderFajr.value = 20f
-                    sliderIsha.value = 18f
-                }
-                R.id.rbSihat -> {
-                    prefs.methodPreset = "sihat"
-                    prefs.fajrAngle = 18f
-                    prefs.ishaAngle = 18f
-                    sliderFajr.value = 18f
-                    sliderIsha.value = 18f
-                }
-                R.id.rbCustom -> {
-                    prefs.methodPreset = "custom"
-                }
+            val key = radioFor.entries.find { it.value == checkedId }?.key ?: "kemenag"
+            prefs.methodPreset = key
+            val method = CalculationMethods.forKey(key)
+            if (method.key != "custom") {
+                prefs.fajrAngle = method.fajrAngle.toFloat()
+                prefs.ishaAngle = method.ishaAngle.toFloat()
             }
+            syncSliders()
         }
 
-        sliderFajr.addOnChangeListener { _, value, _ ->
+        sliderFajr.addOnChangeListener { _, value, fromUser ->
+            if (!fromUser) return@addOnChangeListener
             prefs.fajrAngle = value
             if (prefs.methodPreset != "custom") {
                 prefs.methodPreset = "custom"
@@ -141,7 +198,8 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
-        sliderIsha.addOnChangeListener { _, value, _ ->
+        sliderIsha.addOnChangeListener { _, value, fromUser ->
+            if (!fromUser) return@addOnChangeListener
             prefs.ishaAngle = value
             if (prefs.methodPreset != "custom") {
                 prefs.methodPreset = "custom"
@@ -206,6 +264,50 @@ class SettingsActivity : AppCompatActivity() {
                 else -> "medium"
             }
             recreate()
+        }
+    }
+
+    // --- Fonts (0.0.5; pattern: QuranyApp stable-key prefs + code-applied
+    // typefaces + a live preview of the chosen Quran font) ---
+    private fun setupFonts() {
+        val preview = findViewById<TextView>(R.id.tvQuranFontPreview)
+        preview.text = getString(R.string.font_preview_bismillah)
+        fun syncPreview() {
+            preview.typeface = FontManager.quranTypeface(this, prefs)
+        }
+        fun syncQuranRadios() {
+            val id = when (AppFonts.quranFontOrDefault(prefs.quranFont)) {
+                "kfgqpc" -> R.id.rbQuranKfgqpc
+                "scheherazade" -> R.id.rbQuranScheherazade
+                else -> R.id.rbQuranAmiri
+            }
+            findViewById<RadioButton>(id).isChecked = true
+        }
+        syncQuranRadios()
+        syncPreview()
+        // Each radio label previews its own font in the Bismillah line is
+        // the preview above; the labels stay Latin (font names).
+        findViewById<RadioGroup>(R.id.rgQuranFont).setOnCheckedChangeListener { _, checkedId ->
+            prefs.quranFont = when (checkedId) {
+                R.id.rbQuranKfgqpc -> "kfgqpc"
+                R.id.rbQuranScheherazade -> "scheherazade"
+                else -> "amiri"
+            }
+            syncPreview()
+        }
+        // UI font applies immediately: recreate this screen (Main applies
+        // it on return via its recreate check).
+        val uiId = when (AppFonts.uiFontOrDefault(prefs.uiFont)) {
+            "noto_sans" -> R.id.rbUiNotoSans
+            else -> R.id.rbUiSystem
+        }
+        findViewById<RadioButton>(uiId).isChecked = true
+        findViewById<RadioGroup>(R.id.rgUiFont).setOnCheckedChangeListener { _, checkedId ->
+            val next = if (checkedId == R.id.rbUiNotoSans) "noto_sans" else "system"
+            if (next != AppFonts.uiFontOrDefault(prefs.uiFont)) {
+                prefs.uiFont = next
+                recreate()
+            }
         }
     }
 

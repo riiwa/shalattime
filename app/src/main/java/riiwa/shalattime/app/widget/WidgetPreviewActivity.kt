@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.RadioButton
@@ -12,6 +13,7 @@ import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.R
 import riiwa.shalattime.app.ThemeHelper
@@ -62,6 +64,7 @@ class WidgetPreviewActivity : AppCompatActivity() {
         setupBackground()
         setupOpacity()
         setupColorPicker()
+        setupCustomColor()
         setupHighlight()
         setupDateFormat()
         setupToggles()
@@ -178,11 +181,88 @@ class WidgetPreviewActivity : AppCompatActivity() {
         })
         findViewById<Button>(R.id.btnColorDefault).setOnClickListener {
             prefs.widgetColorArgb = -1
+            prefs.customAccentArgb = -1
             prefs.widgetColorName = "Default"
             syncColorSummary()
             refreshPreview()
         }
         syncColorSummary()
+    }
+
+    /**
+     * Full custom color picker (0.0.5): HSV sliders + hex input,
+     * alongside the Material grid. The chosen color applies to the
+     * widget background/highlight (widgetColorArgb) AND the app theme
+     * accent (customAccentArgb), and both persist across restarts and
+     * widget re-adds because they live in prefs and are read back in
+     * onCreate/onUpdate. Reopening restores the HSV sliders + hex
+     * from the stored color — the old grid-only restore reset a
+     * custom color to Green.
+     */
+    private fun setupCustomColor() {
+        val sbHue = findViewById<SeekBar>(R.id.sbHue)
+        val sbSat = findViewById<SeekBar>(R.id.sbSat)
+        val sbVal = findViewById<SeekBar>(R.id.sbVal)
+        val etHex = findViewById<EditText>(R.id.etHex)
+        val preview = findViewById<View>(R.id.vwCustomPreview)
+
+        val stored = prefs.widgetColorArgb
+        if (stored != -1) {
+            val (h, s, v) = CustomColor.argbToHsv(stored)
+            sbHue.progress = h.toInt()
+            sbSat.progress = s.toInt()
+            sbVal.progress = v.toInt()
+            etHex.setText(CustomColor.formatHex(stored))
+            preview.setBackgroundColor(stored)
+        } else {
+            sbHue.progress = 140
+            sbSat.progress = 60
+            sbVal.progress = 55
+            val c = CustomColor.hsvToArgb(140f, 60f, 55f)
+            preview.setBackgroundColor(c)
+            etHex.setText(CustomColor.formatHex(c))
+        }
+
+        fun currentHsv() = CustomColor.hsvToArgb(
+            sbHue.progress.toFloat(), sbSat.progress.toFloat(), sbVal.progress.toFloat()
+        )
+        val listener = object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val c = currentHsv()
+                preview.setBackgroundColor(c)
+                etHex.setText(CustomColor.formatHex(c))
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar) {}
+        }
+        sbHue.setOnSeekBarChangeListener(listener)
+        sbSat.setOnSeekBarChangeListener(listener)
+        sbVal.setOnSeekBarChangeListener(listener)
+
+        findViewById<Button>(R.id.btnApplyCustomColor).setOnClickListener {
+            val typed = etHex.text.toString()
+            val fromHex = CustomColor.parseHex(typed)
+            when {
+                fromHex != null -> {
+                    val (h, s, v) = CustomColor.argbToHsv(fromHex)
+                    sbHue.progress = h.toInt()
+                    sbSat.progress = s.toInt()
+                    sbVal.progress = v.toInt()
+                    applyCustomColor(fromHex)
+                }
+                typed.isBlank() -> applyCustomColor(currentHsv())
+                else -> Toast.makeText(this, R.string.color_invalid_hex, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun applyCustomColor(color: Int) {
+        prefs.widgetColorArgb = color
+        prefs.customAccentArgb = color
+        prefs.widgetColorName = "Custom ${CustomColor.formatHex(color)}"
+        syncColorSummary()
+        refreshPreview()
     }
 
     private fun markSelectedSwatch(swatches: List<View>) {

@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import riiwa.shalattime.app.data.Prefs
 import riiwa.shalattime.app.data.QuranData
 import riiwa.shalattime.app.data.TrackerStore
 
@@ -20,6 +21,7 @@ import riiwa.shalattime.app.data.TrackerStore
 class QuranActivity : AppCompatActivity() {
 
     private lateinit var store: TrackerStore
+    private lateinit var prefs: Prefs
     private lateinit var tvBookmarks: TextView
     private var surahs = listOf<QuranData.Surah>()
 
@@ -28,6 +30,8 @@ class QuranActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_quran)
         store = TrackerStore(this)
+        prefs = Prefs(this)
+        FontManager.applyUiFont(findViewById(android.R.id.content), prefs)
         tvBookmarks = findViewById(R.id.tvBookmarks)
         surahs = QuranData.surahs(this)
 
@@ -88,6 +92,7 @@ class QuranActivity : AppCompatActivity() {
             val s = surahs[pos]
             h.number.text = s.number.toString()
             h.arabicName.text = s.arabicName
+            h.arabicName.typeface = FontManager.quranTypeface(h.itemView.context, prefs)
             h.meta.text = getString(
                 R.string.quran_surah_meta, s.englishName, s.ayahs, s.type
             )

@@ -1,6 +1,6 @@
 # Testing Guide
 
-All 77 unit tests pass (local manual run, 2026-12-29). Two methods to run them:
+All 113 unit tests pass (local manual run, 2026-12-29; 77 in 0.0.4 + 4 WidgetTapTargetsTest + 8 QiblaCompassStateTest + 6 AppFontsTest + 5 CalculationMethodsTest + 4 NetworkResultTest + 4 CityDatabaseTest + 4 CustomColorTest in 0.0.5). Two methods to run them:
 
 ## Method 1: Manual (kotlinc + javac + JUnit)
 
@@ -23,6 +23,13 @@ rm -rf /tmp/unittest && mkdir -p /tmp/unittest
   app/src/main/java/riiwa/shalattime/app/widget/WidgetDateFormat.kt \
   app/src/main/java/riiwa/shalattime/app/widget/MaterialColors.kt \
   app/src/main/java/riiwa/shalattime/app/widget/WidgetBackground.kt \
+  app/src/main/java/riiwa/shalattime/app/widget/WidgetTapTargets.kt \
+  app/src/main/java/riiwa/shalattime/app/qibla/QiblaCompassState.kt \
+  app/src/main/java/riiwa/shalattime/app/data/CalculationMethods.kt \
+  app/src/main/java/riiwa/shalattime/app/online/NetworkResult.kt \
+  app/src/main/java/riiwa/shalattime/app/location/CityDatabase.kt \
+  app/src/main/java/riiwa/shalattime/app/widget/CustomColor.kt \
+  app/src/main/java/riiwa/shalattime/app/AppFonts.kt \
   app/src/main/java/riiwa/shalattime/app/location/Geocoder.kt \
   app/src/main/java/riiwa/shalattime/app/location/LocationResolver.kt \
   app/src/main/java/riiwa/shalattime/app/location/City.kt \
@@ -33,6 +40,8 @@ rm -rf /tmp/unittest && mkdir -p /tmp/unittest
   app/src/main/java/riiwa/shalattime/app/engine/HijriDate.kt \
   app/src/main/java/riiwa/shalattime/app/ShareHelper.kt \
   app/src/main/java/riiwa/shalattime/app/online/OverpassClient.kt \
+  app/src/main/java/riiwa/shalattime/app/online/AladhanClient.kt \
+  app/src/main/java/riiwa/shalattime/app/online/GoldPriceClient.kt \
   app/src/test/java/riiwa/shalattime/app/engine/PrayerCalculatorTest.java \
   app/src/test/java/riiwa/shalattime/app/engine/PrayerTimesTest.kt \
   app/src/test/java/riiwa/shalattime/app/qibla/QiblaTest.java \
@@ -41,6 +50,13 @@ rm -rf /tmp/unittest && mkdir -p /tmp/unittest
   app/src/test/java/riiwa/shalattime/app/widget/WidgetDateFormatTest.kt \
   app/src/test/java/riiwa/shalattime/app/widget/MaterialColorsTest.kt \
   app/src/test/java/riiwa/shalattime/app/widget/WidgetBackgroundTest.kt \
+  app/src/test/java/riiwa/shalattime/app/widget/WidgetTapTargetsTest.kt \
+  app/src/test/java/riiwa/shalattime/app/qibla/QiblaCompassStateTest.kt \
+  app/src/test/java/riiwa/shalattime/app/AppFontsTest.kt \
+  app/src/test/java/riiwa/shalattime/app/data/CalculationMethodsTest.kt \
+  app/src/test/java/riiwa/shalattime/app/online/NetworkResultTest.kt \
+  app/src/test/java/riiwa/shalattime/app/location/CityDatabaseTest.kt \
+  app/src/test/java/riiwa/shalattime/app/widget/CustomColorTest.kt \
   app/src/test/java/riiwa/shalattime/app/location/GeocoderTest.kt \
   app/src/test/java/riiwa/shalattime/app/data/ZakatEngineTest.kt \
   app/src/test/java/riiwa/shalattime/app/data/DayTimesTest.kt \
@@ -68,6 +84,13 @@ java -cp "/tmp/unittest:test-libs/junit-4.13.2.jar:test-libs/hamcrest-core-1.3.j
   riiwa.shalattime.app.widget.WidgetDateFormatTest \
   riiwa.shalattime.app.widget.MaterialColorsTest \
   riiwa.shalattime.app.widget.WidgetBackgroundTest \
+  riiwa.shalattime.app.widget.WidgetTapTargetsTest \
+  riiwa.shalattime.app.qibla.QiblaCompassStateTest \
+  riiwa.shalattime.app.AppFontsTest \
+  riiwa.shalattime.app.data.CalculationMethodsTest \
+  riiwa.shalattime.app.online.NetworkResultTest \
+  riiwa.shalattime.app.location.CityDatabaseTest \
+  riiwa.shalattime.app.widget.CustomColorTest \
   riiwa.shalattime.app.location.GeocoderTest \
   riiwa.shalattime.app.data.ZakatEngineTest \
   riiwa.shalattime.app.data.DayTimesTest \
@@ -75,7 +98,7 @@ java -cp "/tmp/unittest:test-libs/junit-4.13.2.jar:test-libs/hamcrest-core-1.3.j
   riiwa.shalattime.app.online.OverpassClientTest
 ```
 
-**Result**: `OK (77 tests)`
+**Result**: `OK (113 tests)`
 
 ## Method 2: Gradle (CI runs this before the build)
 

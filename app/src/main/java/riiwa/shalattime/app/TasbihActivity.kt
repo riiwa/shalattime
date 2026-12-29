@@ -39,6 +39,7 @@ class TasbihActivity : AppCompatActivity() {
         prefs = Prefs(this)
 
         tvDhikrArabic = findViewById(R.id.tvDhikrArabic)
+        tvDhikrArabic.typeface = FontManager.quranTypeface(this, prefs)
         tvDhikrLatin = findViewById(R.id.tvDhikrLatin)
         tvCount = findViewById(R.id.tvCount)
         tvProgress = findViewById(R.id.tvProgress)

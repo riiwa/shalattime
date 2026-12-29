@@ -1,6 +1,6 @@
 # ShalatTime — Offline-first Prayer Times App
 
-**PRE-RELEASE 0.0.4** (versionCode 4) — strip-widget patch: navigation-arrow location icon, solid/translucent/transparent background modes (default transparent), district + city + postcode location label, highlight box connected to the divider.
+**PRE-RELEASE 0.0.5** (versionCode 5) — bug-fix + polish: network error states with retry (Aladhan, Overpass mirror, gold-price fallback), GPS refresh + 6,511-city GeoNames picker, HSV/hex custom color that sticks (widget + app accent), 8-method calculation table with the selector jump fixed, Qibla compass redesign, Quran fonts (Amiri/KFGQPC/Scheherazade) + font setting, system-font default with Noto fallbacks, widget top-line tap opens widget settings.
 **Package**: `riiwa.shalattime.app`
 **MinSDK**: 21 (Android 5.0) · **TargetSDK**: 34 (Android 14)
 
@@ -17,7 +17,8 @@ no ads, no trackers, no analytics, no Firebase, no Play Services.
 
 ### Core
 - **Prayer times**: astronomical engine (Kemenag Indonesia 20°/18° default,
-  Sihat 18°/18° preset, custom Fajr/Isha angles, per-prayer minute offsets).
+  8 methods: Kemenag, Sihat, MWL, ISNA, Egypt, Karachi, MUIS, Custom
+  Fajr/Isha angles, per-prayer minute offsets).
   Next-prayer hero card with live HH:MM:SS countdown.
 - **Duha**: sunrise + configurable offset (default 20 min), shown in the
   main list and the strip widget.
@@ -103,6 +104,19 @@ no ads, no trackers, no analytics, no Firebase, no Play Services.
   declining changes nothing else. Not published on any store, so no
   Play policy gating.
 
+## v0.0.5 (what's new)
+
+Bug-fix + polish across the five reported problems, plus the Qibla redesign and font work.
+
+- **Internet works for relevant data**: every network call now returns its failure reason (`NetworkResult`) instead of failing silently — the main screen shows "Online times unavailable (no network) — showing offline times. Tap to retry." (tap retries), mosques and zakat show the reason too, and the offline fallback still works. HTTPS-only via `network_security_config.xml`. Gold price: metals.live → gold-api.com fallback (metals.live is unreachable from some networks); Overpass: overpass-api.de → overpass.kumi.systems mirror (the first answers 406 to some egress IPs). Host-verified: Aladhan, er-api, gold-api all 200.
+- **Location**: GPS flow end to end — fresh-fix request (GPS + network providers, 15 s timeout, first fix wins) on launch (once) and on demand via a "Refresh location" button in the hero, with a visible "Updating location…" state and a failure note that keeps the previous location; permission is re-asked from the refresh button even after an earlier decline. Manual selection is now a bundled GeoNames `cities15000` database (6,511 cities, CC BY 4.0, `res/raw/cities.txt`) with type-to-filter search — any city, not just the old 10. Label format unchanged ("<district>, <city>, <postcode> <CC>"; DB cities render "<city>, <CC>" until a live geocode replaces it).
+- **Custom color**: full HSV picker (hue/saturation/brightness sliders) + hex input alongside the 19×14 Material grid in Widget options. The chosen color applies to the widget background/highlight AND the app theme accent (hero card + next-prayer highlight) and persists across restarts and widget re-adds — verified live with a purple #6B388C pick surviving a force-stop. "Use theme color" resets both.
+- **Calculation method**: 8 methods in one table (`CalculationMethods` — Kemenag 20°/18°, Sihat 18°/18°, MWL 18°/17°, ISNA 15°/15°, Egypt 19.5°/17.5°, Karachi 18°/18°, MUIS 20°/18°, Custom) with matching Aladhan ids; the jump bug is fixed (slider listeners now ignore programmatic changes via `fromUser`). Verified live: picking MWL moves the sliders to 18°/17° and Fajr 04:15 → 04:24, with no jump to Custom.
+- **Widget top-line tap**: tapping the strip widget's Hijri date + location row opens the widget settings (WidgetPreviewActivity); prayer taps still open that day's times, elsewhere still opens the main screen. Verified in the preview: tap opened a second settings instance.
+- **Qibla redesign**: clean circular compass (Canvas dial, Kaaba marker at the bearing, big degree readout, cardinal, distance, aligned < 2° state, calibration hint on unreliable sensor), adapted from hj-qibla-compass (Apache-2.0) sensor fallback + rotation math. The no-sensor case hides the needle and shows the bearing/distance as text — the old overlap bug is structurally gone. Verified live in Tinydroid (295° NW, 7920 km, no-sensor message).
+- **Fonts**: Quran reader Arabic in Amiri (default, SIL OFL 1.1), KFGQPC Uthmanic Hafs (KFGQPC EULA — free of cost, unmodified, no sale/modification; NOT OFL), or Scheherazade New (OFL 1.1), bundled offline; switchable in Settings (with live Bismillah preview) and via a "Quran font" button in the reader — applies immediately, persists across restarts. UI text defaults to the device's system font, with bundled Noto Sans + Noto Naskh Arabic (OFL) as fallback chain so no glyph goes missing (verified on a font-test screen: Latin, Indonesian, Quran/dua Arabic, Hijri numerals, symbols — no tofu). Duas and the surah list use the Quran font too.
+- **Tests**: 113 unit tests pass (was 77) — new: CalculationMethods, NetworkResult (canned Aladhan/gold/Overpass responses), CityDatabase, CustomColor, QiblaCompassState, AppFonts, WidgetTapTargets.
+
 ## v0.0.4 (what's new)
 
 Small focused patch on the strip widget; everything else is 0.0.3.
@@ -114,7 +128,7 @@ Small focused patch on the strip widget; everything else is 0.0.3.
 - **Tests**: 77 unit tests pass (was 57) — new: WidgetBackground (mode migration + alpha), Geocoder (label formatter on real Nominatim fixtures).
 - **Notes**: the Hijri date shows Rajab 20 on Dec 29 while the reference screenshot shows Rajab 19 — that is a calendar-convention difference, not a bug: this app uses Umm al-Qura (20 Rajab in Indonesia on Dec 29, 2026), the original app used the tabular calendar (19 Rajab). The Hijri shift option (±2 days) covers it.
 
-Deferred to the next release (checklist §15): tabbed main screen (D1), full country/city database (D2), per-prayer widget column picker (D3), custom azan file picker (D4), high-latitude selector (D5), notification glimpse/dismiss micro-options (D6), in-app help (D7), auto-scroll to highlight (D8).
+Deferred to the next release (checklist §15): tabbed main screen (D1), per-prayer widget column picker (D3), custom azan file picker (D4), high-latitude selector (D5), notification glimpse/dismiss micro-options (D6), in-app help (D7), auto-scroll to highlight (D8). D2 (full country/city database) is done in 0.0.5.
 
 ## v0.0.3 (what's new)
 

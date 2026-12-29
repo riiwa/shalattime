@@ -89,6 +89,14 @@
                 android:visibility="gone" />
 
             <TextView
+                android:id="@+id/tvOnlineError"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:textColor="#B00020"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/tvHijri"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -101,6 +109,17 @@
                 android:layout_height="wrap_content"
                 android:textSize="14sp"
                 android:textColor="?attr/colorOnPrimaryContainer" />
+
+            <Button
+                android:id="@+id/btnRefreshLocation"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/refresh_location"
+                android:textSize="12sp"
+                android:textColor="?attr/colorOnPrimaryContainer"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp" />
 
         </LinearLayout>
 

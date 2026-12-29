@@ -67,6 +67,36 @@
                 android:text="@string/sihat_kemenag" />
 
             <RadioButton
+                android:id="@+id/rbMwl"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/method_mwl" />
+
+            <RadioButton
+                android:id="@+id/rbIsna"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/method_isna" />
+
+            <RadioButton
+                android:id="@+id/rbEgypt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/method_egypt" />
+
+            <RadioButton
+                android:id="@+id/rbKarachi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/method_karachi" />
+
+            <RadioButton
+                android:id="@+id/rbMuis"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/method_muis" />
+
+            <RadioButton
                 android:id="@+id/rbCustom"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -262,6 +292,80 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/size_large" />
+
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/font_settings"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/quran_font"
+            android:textSize="16sp" />
+
+        <RadioGroup
+            android:id="@+id/rgQuranFont"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp">
+
+            <RadioButton
+                android:id="@+id/rbQuranAmiri"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Amiri" />
+
+            <RadioButton
+                android:id="@+id/rbQuranKfgqpc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="KFGQPC Uthmanic Hafs" />
+
+            <RadioButton
+                android:id="@+id/rbQuranScheherazade"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Scheherazade New" />
+
+        </RadioGroup>
+
+        <TextView
+            android:id="@+id/tvQuranFontPreview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="22sp"
+            android:textAlignment="viewEnd"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_font"
+            android:textSize="16sp" />
+
+        <RadioGroup
+            android:id="@+id/rgUiFont"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp">
+
+            <RadioButton
+                android:id="@+id/rbUiSystem"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/font_system" />
+
+            <RadioButton
+                android:id="@+id/rbUiNotoSans"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Noto Sans" />
 
         </RadioGroup>
 

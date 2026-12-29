@@ -17,7 +17,8 @@ import kotlin.math.sqrt
  * Query: nodes/ways/relations tagged amenity=place_of_worship +
  * religion=muslim within 5 km, up to 30 results. Results are cached in
  * TrackerStore so the list still shows (marked as cached) when the
- * network fails. No map view in 0.0.2: osmdroid would add a large AAR
+ * network fails. Endpoints (0.0.5): overpass-api.de, then the
+ * overpass.kumi.systems mirror when the first fails.
  * plus its own resource/asset tree to the manual aapt2 build, so the
  * screen ships list + distance + compass direction + an "open in maps"
  * intent instead.
@@ -41,28 +42,51 @@ object OverpassClient {
     }
 
     /** Raw Overpass JSON body (also what gets cached for the offline path). */
-    fun fetchRaw(lat: Double, lon: Double): String? {
+    fun fetchRaw(lat: Double, lon: Double): String? =
+        (fetchRawResult(lat, lon) as? NetworkResult.Success)?.value
+
+    /**
+     * Same fetch, with the failure reason (0.0.5). Tries the main
+     * endpoint, then the kumi.systems mirror — overpass-api.de answers
+     * 406 to some egress IPs (verified 2026-12-29 from this VM), so a
+     * single-endpoint fetch is not reliable everywhere.
+     */
+    fun fetchRawResult(lat: Double, lon: Double): NetworkResult<String> {
+        val query = "[out:json][timeout:25];" +
+            "(nwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"]" +
+            "(around:$RADIUS_M,$lat,$lon););out center $LIMIT;"
+        var lastReason = "network_error"
+        for (host in ENDPOINTS) {
+            val result = fetchFrom(host, query)
+            if (result is NetworkResult.Success) return result
+            lastReason = (result as NetworkResult.Failure).reason
+        }
+        return NetworkResult.Failure(lastReason)
+    }
+
+    private fun fetchFrom(host: String, query: String): NetworkResult<String> {
         return try {
-            val query = "[out:json][timeout:25];" +
-                "(nwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"]" +
-                "(around:$RADIUS_M,$lat,$lon););out center $LIMIT;"
             val url = URL(
-                "https://overpass-api.de/api/interpreter?data=" +
+                "https://$host/api/interpreter?data=" +
                     URLEncoder.encode(query, "UTF-8")
             )
             val conn = (url.openConnection() as HttpURLConnection).apply {
                 connectTimeout = 10000
                 readTimeout = 25000
-                setRequestProperty("User-Agent", "ShalatTime/0.0.2 (Android prayer app)")
+                setRequestProperty("User-Agent", "ShalatTime/0.0.5 (Android prayer app)")
             }
-            if (conn.responseCode != 200) return null
+            if (conn.responseCode != 200) {
+                return NetworkResult.Failure(networkReason(null, conn.responseCode))
+            }
             val body = conn.inputStream.bufferedReader().use { it.readText() }
             conn.disconnect()
-            body
+            NetworkResult.Success(body)
         } catch (e: Exception) {
-            null
+            NetworkResult.Failure(networkReason(e))
         }
     }
+
+    private val ENDPOINTS = listOf("overpass-api.de", "overpass.kumi.systems")
 
     /** Parse an Overpass JSON body (also used for the cached copy). */
     fun parse(body: String, lat: Double, lon: Double): List<Mosque>? {

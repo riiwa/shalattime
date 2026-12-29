@@ -56,6 +56,34 @@ object ThemeHelper {
         else -> 1.0f
     }
 
+    /** App accent (0.0.5): the custom color from the picker, else the
+     * preset primary. The widget's own accent stays [Prefs.widgetColorArgb]. */
+    fun accentColor(context: Context, prefs: Prefs): Int =
+        if (prefs.customAccentArgb != -1) prefs.customAccentArgb
+        else presetPrimary(context, prefs.themePreset)
+
+    /** Mix a color toward white (amount 0 = color, 1 = white). */
+    fun lighten(color: Int, amount: Float): Int {
+        val a = amount.coerceIn(0f, 1f)
+        return Color.argb(
+            Color.alpha(color),
+            (Color.red(color) + (255 - Color.red(color)) * a).toInt(),
+            (Color.green(color) + (255 - Color.green(color)) * a).toInt(),
+            (Color.blue(color) + (255 - Color.blue(color)) * a).toInt()
+        )
+    }
+
+    /** Mix a color toward black (amount 0 = color, 1 = black). */
+    fun darken(color: Int, amount: Float): Int {
+        val a = amount.coerceIn(0f, 1f)
+        return Color.argb(
+            Color.alpha(color),
+            (Color.red(color) * (1f - a)).toInt(),
+            (Color.green(color) * (1f - a)).toInt(),
+            (Color.blue(color) * (1f - a)).toInt()
+        )
+    }
+
     /** Primary color of a preset (night variant resolves via values-night). */
     fun presetPrimary(context: Context, preset: String): Int {
         val res = when (preset) {

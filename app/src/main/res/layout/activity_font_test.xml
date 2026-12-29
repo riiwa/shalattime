@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Font test screen (0.0.5, verification only — no UI entry point).
+     One labelled row per coverage area; screenshot it and check no
+     tofu boxes appear. -->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/font_test_title"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="16dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/font_test_latin_label" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestLatin" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/font_test_latin" android:textSize="16sp" android:layout_marginBottom="12dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/font_test_indonesian_label" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestIndonesian" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/font_test_indonesian" android:textSize="16sp" android:layout_marginBottom="12dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/font_test_quran_label" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestQuran" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/font_preview_bismillah" android:textSize="22sp" android:textAlignment="viewEnd" android:layout_marginBottom="12dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/font_test_dua_label" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestDua" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/font_test_dua" android:textSize="20sp" android:textAlignment="viewEnd" android:layout_marginBottom="12dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/font_test_hijri_label" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestHijri" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/font_test_hijri" android:textSize="20sp" android:layout_marginBottom="12dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/font_test_symbols_label" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestSymbols" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/font_test_symbols" android:textSize="20sp" android:layout_marginBottom="16dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Amiri" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestAmiri" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="22sp" android:textAlignment="viewEnd" android:layout_marginBottom="12dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="KFGQPC Uthmanic Hafs" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestKfgqpc" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="22sp" android:textAlignment="viewEnd" android:layout_marginBottom="12dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Scheherazade New" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestScheherazade" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="22sp" android:textAlignment="viewEnd" android:layout_marginBottom="12dp" />
+
+    </LinearLayout>
+
+</ScrollView>

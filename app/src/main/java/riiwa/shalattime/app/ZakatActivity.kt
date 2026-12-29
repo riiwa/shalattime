@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.TrackerStore
 import riiwa.shalattime.app.data.ZakatEngine
 import riiwa.shalattime.app.online.GoldPriceClient
+import riiwa.shalattime.app.online.NetworkResult
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -121,10 +122,12 @@ class ZakatActivity : AppCompatActivity() {
     private fun refreshGoldPrice() {
         tvGoldSource.text = getString(R.string.zakat_fetching)
         Thread {
-            val res = GoldPriceClient.fetch()
+            val result = GoldPriceClient.fetchResult()
             runOnUiThread {
+                val res = (result as? NetworkResult.Success)?.value
                 if (res == null) {
-                    Toast.makeText(this, R.string.zakat_fetch_failed, Toast.LENGTH_LONG).show()
+                    val reason = (result as? NetworkResult.Failure)?.reason ?: "network_error"
+                    Toast.makeText(this, getString(R.string.zakat_fetch_failed_reason, riiwa.shalattime.app.online.reasonLabel(reason)), Toast.LENGTH_LONG).show()
                     updateGoldSourceLabel()
                     return@runOnUiThread
                 }

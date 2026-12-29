@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
 import riiwa.shalattime.app.R
@@ -40,11 +39,14 @@ import java.util.TimeZone
  * Times come from the offline engine, or from the cached Aladhan response
  * when online times are enabled (widgets never do network themselves).
  * Refresh: exact non-wakeup alarm at the next prayer/midnight + 1 s
- * (WidgetRefresh), 15-min WorkManager safety net, tap top row to refresh
- * now, tap a prayer cell to open the wake popup for that prayer (the
- * original's WidgetActivity). Not verifiable live in Tinydroid (no widget
- * picker); the same RemoteViews are rendered in WidgetOptionsActivity
- * for a real screenshot.
+ * (WidgetRefresh), 15-min WorkManager safety net. Taps (0.0.5, see
+ * [WidgetTapTargets]): the top line (Hijri date + location icon +
+ * location label) opens the widget settings screen; a prayer time or
+ * label opens the wake popup for that prayer (the original's
+ * WidgetActivity); anywhere else on the widget opens the main screen.
+ * Not verifiable live in Tinydroid (no widget picker); the same
+ * RemoteViews are rendered in WidgetOptionsActivity for a real
+ * screenshot.
  */
 class StripWidget : AppWidgetProvider() {
 
@@ -171,24 +173,39 @@ class StripWidget : AppWidgetProvider() {
                 }
             }
 
-            // Tap the top row = refresh in place (jadwal-shalat-widget);
-            // tap any time or label = open the wake popup for that prayer
-            // (the original's WidgetActivity: name, time/countdown, Azan,
-            // Silent, Mosque, Qibla, Share).
-            val refreshIntent = Intent(context, WidgetUpdateReceiver::class.java).apply {
-                action = WidgetRefresh.ACTION_REFRESH
-            }
-            val refreshPending = PendingIntent.getBroadcast(
-                context, 0, refreshIntent,
+            // Tap targets (0.0.5, WidgetTapTargets — the constants ARE the
+            // wiring, built via Class.forName, so unit tests can assert the
+            // exact activity each region opens):
+            // - top line -> widget settings (WidgetPreviewActivity). The
+            //   row is match_parent wide and the same PendingIntent is
+            //   also set on each of its three children, so the full
+            //   top-line region is covered even if a child is clickable.
+            //   Refresh is automatic now (exact alarm + WorkManager), so
+            //   the top line no longer refreshes in place.
+            // - anywhere else on the widget -> main screen (root tap;
+            //   prayer cells below take precedence over it).
+            // - a time or label -> the wake popup for that prayer (the
+            //   original's WidgetActivity: name, time/countdown, Azan,
+            //   Silent, Mosque, Qibla, Share).
+            val settingsPending = PendingIntent.getActivity(
+                context, WidgetTapTargets.TOP_LINE_REQUEST_CODE,
+                WidgetTapTargets.topLineIntent(context),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            views.setOnClickPendingIntent(R.id.stripTopRow, refreshPending)
+            views.setOnClickPendingIntent(R.id.stripTopRow, settingsPending)
+            views.setOnClickPendingIntent(R.id.tvStripHijri, settingsPending)
+            views.setOnClickPendingIntent(R.id.ivStripLocationIcon, settingsPending)
+            views.setOnClickPendingIntent(R.id.tvStripLocation, settingsPending)
+            val mainPending = PendingIntent.getActivity(
+                context, WidgetTapTargets.MAIN_REQUEST_CODE,
+                WidgetTapTargets.mainIntent(context),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.stripRoot, mainPending)
             for (i in list.indices) {
-                val wakeIntent = Intent(context, riiwa.shalattime.app.WakeActivity::class.java).apply {
-                    putExtra("prayer", list[i].prayer.name)
-                }
                 val wakePending = PendingIntent.getActivity(
-                    context, 100 + i, wakeIntent,
+                    context, 100 + i,
+                    WidgetTapTargets.prayerIntent(context, list[i].prayer.name),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 val timeId = listOf(

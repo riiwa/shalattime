@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import riiwa.shalattime.app.data.Prefs
 import riiwa.shalattime.app.data.TrackerStore
 import riiwa.shalattime.app.location.LocationResolver
+import riiwa.shalattime.app.online.NetworkResult
 import riiwa.shalattime.app.online.OverpassClient
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -94,15 +95,18 @@ class MosquesActivity : AppCompatActivity() {
         fetching = true
         tvStatus.text = getString(R.string.mosques_fetching, label)
         Thread {
-            val body = OverpassClient.fetchRaw(lat, lon)
+            val result = OverpassClient.fetchRawResult(lat, lon)
+            val body = (result as? NetworkResult.Success)?.value
             val res = body?.let { OverpassClient.parse(it, lat, lon) }
             runOnUiThread {
                 fetching = false
                 if (res == null) {
+                    val reason = (result as? NetworkResult.Failure)?.reason ?: "network_error"
+                    val reasonText = riiwa.shalattime.app.online.reasonLabel(reason)
                     tvStatus.text = if (mosques.isEmpty()) {
-                        getString(R.string.mosques_offline, label)
+                        getString(R.string.mosques_fetch_failed_reason, label, reasonText)
                     } else {
-                        getString(R.string.mosques_refresh_failed)
+                        getString(R.string.mosques_refresh_failed_reason, reasonText)
                     }
                     return@runOnUiThread
                 }

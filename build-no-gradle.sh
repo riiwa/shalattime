@@ -60,7 +60,7 @@ for c in "${COMPILED[@]}"; do LINK_ARGS+=(-R "$c"); done
   --java $OUT/gen \
   "${EXTRA_PKGS[@]}" \
   --min-sdk-version 21 --target-sdk-version 34 \
-  --version-code 4 --version-name "0.0.4"
+  --version-code 5 --version-name "0.0.5"
 echo "linked: $OUT/app-unsigned.apk"
 
 echo "== 4. compile Kotlin/Java =="

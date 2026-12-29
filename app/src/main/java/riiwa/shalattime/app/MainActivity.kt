@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.snackbar.Snackbar
+import riiwa.shalattime.app.data.CalculationMethods
 import riiwa.shalattime.app.data.DayTimes
 import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.PrayerTime
@@ -41,6 +42,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var prefs: Prefs
     private lateinit var tvLocation: TextView
     private lateinit var tvLocationNote: TextView
+    private lateinit var tvOnlineError: TextView
     private lateinit var tvHijri: TextView
     private lateinit var tvDate: TextView
     private lateinit var tvNextName: TextView
@@ -53,9 +55,13 @@ class MainActivity : AppCompatActivity() {
     private var onlineHijri: HijriDate.Hijri? = null
     private var location: ResolvedLocation? = null
     private var onlineFetchRunning = false
+    /** Fresh GPS fix requested once per launch (0.0.5) — onResume must
+     * not re-request on every return from another screen. */
+    private var freshLocationRequested = false
     private var appliedPreset = ""
     private var appliedMode = ""
     private var appliedTextSize = ""
+    private var appliedUiFont = ""
 
     companion object {
         private const val REQ_LOCATION = 1001
@@ -73,14 +79,35 @@ class MainActivity : AppCompatActivity() {
         appliedPreset = prefs.themePreset
         appliedMode = prefs.themeMode
         appliedTextSize = prefs.textSize
+        appliedUiFont = AppFonts.uiFontOrDefault(prefs.uiFont)
+        FontManager.applyUiFont(findViewById(android.R.id.content), prefs)
 
         tvLocation = findViewById(R.id.tvLocation)
         tvLocationNote = findViewById(R.id.tvLocationNote)
+        tvOnlineError = findViewById(R.id.tvOnlineError)
+        tvOnlineError.setOnClickListener {
+            // Tap the error to retry the online fetch.
+            val loc = location
+            if (loc != null && prefs.onlineTimes) fetchOnline(loc, Calendar.getInstance(TimeZone.getTimeZone(loc.tzId)))
+        }
         tvHijri = findViewById(R.id.tvHijri)
         tvDate = findViewById(R.id.tvDate)
         tvNextName = findViewById(R.id.tvNextName)
         tvNextTime = findViewById(R.id.tvNextTime)
         tvNextCountdown = findViewById(R.id.tvNextCountdown)
+        // Custom accent (0.0.5): tint the hero card + next-prayer text
+        // with the picked color; without one the theme container stays.
+        if (prefs.customAccentArgb != -1) {
+            val accent = ThemeHelper.accentColor(this, prefs)
+            findViewById<MaterialCardView>(R.id.heroCard)
+                .setCardBackgroundColor(ThemeHelper.lighten(accent, 0.88f))
+            val dark = ThemeHelper.darken(accent, 0.35f)
+            tvNextName.setTextColor(dark)
+            tvNextTime.setTextColor(dark)
+            tvNextCountdown.setTextColor(dark)
+            tvLocation.setTextColor(dark)
+            tvLocationNote.setTextColor(dark)
+        }
         rvPrayers = findViewById(R.id.rvPrayers)
         rvPrayers.layoutManager = LinearLayoutManager(this)
 
@@ -108,6 +135,11 @@ class MainActivity : AppCompatActivity() {
         tvLocation.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
+        // Refresh location on demand (0.0.5): ask for a fresh GPS fix,
+        // show "updating…" while waiting, fall back with a reason.
+        findViewById<View>(R.id.btnRefreshLocation).setOnClickListener {
+            refreshLocation()
+        }
         tvNextCountdown.setOnClickListener {
             if (prayerTimes.isEmpty()) return@setOnClickListener
             val next = prayerTimes[dayTimes?.nextIndex() ?: 0]
@@ -121,14 +153,63 @@ class MainActivity : AppCompatActivity() {
         updatePrayerTimes()
         maybeAskLocationPermission()
         maybeAskBatteryExemption()
+        // Refresh on launch, once (0.0.5): a fresh GPS fix when auto
+        // location is on and permission is already granted.
+        if (!freshLocationRequested) {
+            freshLocationRequested = true
+            refreshLocation(silent = true)
+        }
         scheduleUpdates()
+    }
+
+    /**
+     * Ask for one fresh GPS fix (0.0.5). Shows "Updating location…"
+     * while waiting; on a fix, times recompute for the new position;
+     * on failure the note says why and the previous location stays.
+     * Silent mode (launch) only runs when permission is already
+     * granted and never shows the "updating" note on its own.
+     */
+    private fun refreshLocation(silent: Boolean = false) {
+        if (!prefs.autoLocation) {
+            if (!silent) {
+                Snackbar.make(
+                    findViewById(android.R.id.content),
+                    R.string.refresh_location_manual, Snackbar.LENGTH_SHORT
+                ).show()
+            }
+            return
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            // Refresh is an explicit user action, so ask for the
+            // permission now even if it was asked (and declined) before
+            // — the guarded maybeAsk... only asks once per install.
+            askLocationPermissionNow()
+            return
+        }
+        if (!silent) {
+            tvLocationNote.visibility = View.VISIBLE
+            tvLocationNote.text = getString(R.string.updating_location)
+        }
+        LocationResolver.requestFreshLocation(this, prefs) { fix, reason ->
+            runOnUiThread {
+                if (fix != null) {
+                    updatePrayerTimes()
+                } else if (!silent) {
+                    tvLocationNote.visibility = View.VISIBLE
+                    tvLocationNote.text = getString(R.string.location_refresh_failed, reason)
+                }
+            }
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        // Theme/text-size changes in Settings need a recreate to take effect.
+        // Theme/text-size/font changes in Settings need a recreate to take effect.
         if (prefs.themePreset != appliedPreset || prefs.themeMode != appliedMode ||
-            prefs.textSize != appliedTextSize
+            prefs.textSize != appliedTextSize ||
+            AppFonts.uiFontOrDefault(prefs.uiFont) != appliedUiFont
         ) {
             recreate()
             return
@@ -208,16 +289,39 @@ class MainActivity : AppCompatActivity() {
         if (onlineFetchRunning) return
         onlineFetchRunning = true
         Thread {
+            // Auto-detected method (by country) only while the user
+            // has never picked one themselves; otherwise the table id
+            // for the chosen preset (0.0.5: MWL/ISNA/Egypt/Karachi/MUIS
+            // added alongside Kemenag/Sihat/Custom).
+            val method = CalculationMethods.forKey(prefs.methodPreset)
             val methodId = if (!prefs.methodExplicit && prefs.detectedMethodId != 0) {
                 prefs.detectedMethodId
-            } else 20
-            val res = AladhanClient.fetch(loc.lat, loc.lon, today, loc.tzId, methodId)
+            } else method.aladhanId
+            val result = AladhanClient.fetchResult(loc.lat, loc.lon, today, loc.tzId, methodId)
             runOnUiThread {
                 onlineFetchRunning = false
-                if (res == null) return@runOnUiThread // silent offline fallback
+                val res = when (result) {
+                    is riiwa.shalattime.app.online.NetworkResult.Success -> {
+                        tvOnlineError.visibility = View.GONE
+                        result.value
+                    }
+                    is riiwa.shalattime.app.online.NetworkResult.Failure -> {
+                        // 0.0.5: no more silent fallback — the offline
+                        // times stay on screen, and the error says why
+                        // with a tap-to-retry. The offline fallback
+                        // itself still works (showTimes(offline) ran
+                        // before this fetch).
+                        tvOnlineError.visibility = View.VISIBLE
+                        tvOnlineError.text = getString(
+                            R.string.online_times_failed,
+                            riiwa.shalattime.app.online.reasonLabel(result.reason)
+                        )
+                        return@runOnUiThread
+                    }
+                }
                 var fajr = res.fajr
                 var isha = res.isha
-                if (prefs.methodPreset == "sihat" || prefs.methodPreset == "custom") {
+                if (CalculationMethods.usesOfflineDelta(prefs.methodPreset)) {
                     // Aladhan ignores custom angles (method 99 always returns
                     // 15°/15°), so apply the offline-engine delta between
                     // the user's angles and Kemenag on top of method 20.
@@ -258,6 +362,14 @@ class MainActivity : AppCompatActivity() {
             PackageManager.PERMISSION_GRANTED
         ) return
         if (prefs.locationPermissionAsked) return
+        askLocationPermissionNow()
+    }
+
+    /** Show the location-permission rationale dialog, unconditionally
+     * (used by the on-demand refresh as well as the once-per-install
+     * ask). Marks asked BEFORE showing so a double call cannot stack
+     * a duplicate dialog. */
+    private fun askLocationPermissionNow() {
         // Mark asked BEFORE showing: onCreate and onResume both call this,
         // and the second call would otherwise stack a duplicate dialog.
         prefs.locationPermissionAsked = true
@@ -360,10 +472,17 @@ class MainActivity : AppCompatActivity() {
         private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault()).apply {
             timeZone = TimeZone.getTimeZone(tzId)
         }
-        private val colorPrimary = resolveThemeColor(com.google.android.material.R.attr.colorPrimary)
+        private val colorPrimary = if (prefs.customAccentArgb != -1) {
+            ThemeHelper.accentColor(this@MainActivity, prefs)
+        } else {
+            resolveThemeColor(com.google.android.material.R.attr.colorPrimary)
+        }
         private val colorOnSurface = resolveThemeColor(com.google.android.material.R.attr.colorOnSurface)
-        private val colorPrimaryContainer =
+        private val colorPrimaryContainer = if (prefs.customAccentArgb != -1) {
+            ThemeHelper.lighten(ThemeHelper.accentColor(this@MainActivity, prefs), 0.85f)
+        } else {
             resolveThemeColor(com.google.android.material.R.attr.colorPrimaryContainer)
+        }
         private val colorSurface = resolveThemeColor(com.google.android.material.R.attr.colorSurface)
         private val textSizes = when (prefs.textSize) {
             "small" -> Triple(15f, 15f, 12f)
@@ -389,9 +508,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-            return ViewHolder(
-                LayoutInflater.from(parent.context).inflate(R.layout.item_prayer, parent, false)
-            )
+            val view = LayoutInflater.from(parent.context).inflate(R.layout.item_prayer, parent, false)
+            FontManager.applyUiFont(view, prefs)
+            return ViewHolder(view)
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
