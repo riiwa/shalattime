@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget options + live preview (0.0.3). The preview at the top renders
+     the strip widget's exact RemoteViews; every control below writes the
+     pref and re-renders the preview IN PLACE (same container, no activity
+     recreate, scroll position kept) and pushes the change to the real
+     widgets immediately — no remove/re-add. The preview container sits on
+     a mid-grey backdrop so the transparent background mode stays visible. -->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scrollOptions"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_options_title"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp" />
+
+        <FrameLayout
+            android:id="@+id/previewBackdrop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#808080"
+            android:padding="8dp"
+            android:layout_marginBottom="16dp">
+
+            <FrameLayout
+                android:id="@+id/previewContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_background"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <RadioGroup
+            android:id="@+id/rgOptBg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp">
+
+            <RadioButton android:id="@+id/rbOptDark" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_dark" />
+            <RadioButton android:id="@+id/rbOptLight" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_light" />
+            <RadioButton android:id="@+id/rbOptTransparent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_transparent" />
+            <RadioButton android:id="@+id/rbOptOpaque" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_opaque" />
+
+        </RadioGroup>
+
+        <TextView
+            android:id="@+id/tvOpacityLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_opacity"
+            android:textSize="14sp"
+            android:layout_marginBottom="4dp" />
+
+        <SeekBar
+            android:id="@+id/sbOpacity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_color"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:id="@+id/tvColorSummary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:layout_marginBottom="8dp" />
+
+        <GridLayout
+            android:id="@+id/gridColors"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="5"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_color_variant"
+            android:textSize="14sp"
+            android:layout_marginBottom="4dp" />
+
+        <SeekBar
+            android:id="@+id/sbVariant"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="13"
+            android:layout_marginBottom="4dp" />
+
+        <Button
+            android:id="@+id/btnColorDefault"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_color_default"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_highlight"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <RadioGroup
+            android:id="@+id/rgOptHighlight"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
+
+            <RadioButton android:id="@+id/rbHlgCurrent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_hlg_current" />
+            <RadioButton android:id="@+id/rbHlgNext" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_hlg_next" />
+
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_date_format"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <RadioGroup
+            android:id="@+id/rgOptDateFormat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="16dp">
+
+            <RadioButton android:id="@+id/rbDf0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_df_hijri" />
+            <RadioButton android:id="@+id/rbDf1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_df_weekday_hijri" />
+            <RadioButton android:id="@+id/rbDf2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_df_gregorian" />
+            <RadioButton android:id="@+id/rbDf3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_df_weekday_gregorian" />
+            <RadioButton android:id="@+id/rbDf4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_df_short_hijri" />
+            <RadioButton android:id="@+id/rbDf5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_df_short_weekday_hijri" />
+
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_show"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <CheckBox android:id="@+id/cbOptSunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/show_sunrise" />
+        <CheckBox android:id="@+id/cbOptDuha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/show_duha" />
+        <CheckBox android:id="@+id/cbOptHijri" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/show_hijri" />
+        <CheckBox
+            android:id="@+id/cbOptLocation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/show_location"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/text_size"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <RadioGroup
+            android:id="@+id/rgOptTextSize"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
+
+            <RadioButton android:id="@+id/rbSizeSmall" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/size_small" />
+            <RadioButton android:id="@+id/rbSizeMedium" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/size_medium" />
+            <RadioButton android:id="@+id/rbSizeLarge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/size_large" />
+
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/clock_format"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <RadioGroup
+            android:id="@+id/rgOptClock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
+
+            <RadioButton android:id="@+id/rbClock24" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/clock_24h" />
+            <RadioButton android:id="@+id/rbClock12" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/clock_12h" />
+
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_label_lang"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <RadioGroup
+            android:id="@+id/rgOptLabelLang"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
+
+            <RadioButton android:id="@+id/rbLabelSystem" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_label_system" />
+            <RadioButton android:id="@+id/rbLabelId" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_label_id" />
+            <RadioButton android:id="@+id/rbLabelEn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_label_en" />
+
+        </RadioGroup>
+
+    </LinearLayout>
+
+</ScrollView>

@@ -25,6 +25,7 @@ object WidgetRefresh {
         PrayerWidget.updateAllWidgets(context)
         QiblaWidget.updateAllWidgets(context)
         StripWidget.updateAllWidgets(context)
+        riiwa.shalattime.app.notification.OngoingNotification.update(context)
     }
 
     fun scheduleExactAlarm(context: Context, nextPrayerTime: Long) {

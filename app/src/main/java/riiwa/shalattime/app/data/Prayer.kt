@@ -1,7 +1,7 @@
 package riiwa.shalattime.app.data
 
 enum class Prayer {
-    FAJR, SUNRISE, DUHA, DHUHR, ASR, MAGHRIB, ISHA
+    IMSAK, FAJR, SUNRISE, DUHA, DHUHR, JUMUAH, ASR, MAGHRIB, ISHA
 }
 
 data class PrayerTime(

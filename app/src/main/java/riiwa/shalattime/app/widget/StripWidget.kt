@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
-import riiwa.shalattime.app.MainActivity
 import riiwa.shalattime.app.R
 import riiwa.shalattime.app.ThemeHelper
 import riiwa.shalattime.app.data.DayTimes
@@ -24,21 +23,25 @@ import java.util.TimeZone
 
 /**
  * Main strip widget, restructured in 0.0.2 to match the user's reference
- * screenshot: Hijri date (bold white) + pin + district/city on top, one
- * row of times, a divider, then one row of labels. The current prayer
- * gets the theme-colored inverted box on its time cell (verified to read
- * clearly on the dark strip in the 0.0.1 preview — the reference's white
- * box is the fallback if a theme ever hurts readability) and its label
- * turns white; passed prayers are muted. Follows the chosen theme
- * color/mode and the widget settings (background, toggles, text size,
- * 12h/24h, label language ID/EN/system).
+ * screenshot and reworked in 0.0.3 to match it exactly: Hijri date (bold
+ * white) + pin + district/city on ONE left-aligned top line, one row of
+ * times, a solid divider, then one row of labels. The current prayer
+ * gets the reference's inverted box (white box + black text on the dark
+ * strip; black box + white text on light) and its label turns white;
+ * passed prayers are muted. Follows the widget color (custom picker or
+ * theme preset), background mode + opacity, highlight current/next,
+ * date format, Terbit/Duha toggles, text size, 12h/24h, label language
+ * (ID: Subuh/Terbit/Duha/Zuhur/Asar/Magrib/Isya — Jumat on Friday;
+ * EN: Fajr/Sunrise/Duha/Dhuhr/Asr/Maghrib/Isha — Jumuah on Friday).
  *
  * Times come from the offline engine, or from the cached Aladhan response
  * when online times are enabled (widgets never do network themselves).
  * Refresh: exact non-wakeup alarm at the next prayer/midnight + 1 s
  * (WidgetRefresh), 15-min WorkManager safety net, tap top row to refresh
- * now. Not verifiable live in Tinydroid (no widget picker); the same
- * RemoteViews are rendered in WidgetPreviewActivity for a real screenshot.
+ * now, tap a prayer cell to open the wake popup for that prayer (the
+ * original's WidgetActivity). Not verifiable live in Tinydroid (no widget
+ * picker); the same RemoteViews are rendered in WidgetOptionsActivity
+ * for a real screenshot.
  */
 class StripWidget : AppWidgetProvider() {
 
@@ -66,9 +69,16 @@ class StripWidget : AppWidgetProvider() {
         }
 
         /** Builds the exact RemoteViews the widget shows (also used by the preview). */
-        fun buildRemoteViews(context: Context): RemoteViews {
+        /**
+         * @param forceBg overrides prefs.widgetBg for the color scheme
+         * (the ongoing notification uses it: with a transparent
+         * background the strip sits on the system's notification card,
+         * so its text must match the card — light text in night mode,
+         * dark text in day mode — or the upcoming times are invisible).
+         */
+        fun buildRemoteViews(context: Context, forceBg: String? = null): RemoteViews {
             val prefs = Prefs(context)
-            val colors = ThemeHelper.widgetColors(context, prefs)
+            val colors = ThemeHelper.widgetColors(context, prefs, forceBg)
             val loc = LocationResolver.resolveSync(context, prefs)
             val today = Calendar.getInstance(TimeZone.getTimeZone(loc.tzId))
             val times = loadTimes(context, prefs, loc, today)
@@ -77,12 +87,15 @@ class StripWidget : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_strip)
             views.setInt(R.id.stripRoot, "setBackgroundColor", colors.background)
 
-            // --- Top line: Hijri date + pin + location ---
+            // --- Top line: Hijri date + pin + location, left-aligned like
+            // the reference. Hidden items are INVISIBLE (not GONE) so the
+            // items that stay never shift position; the whole row is GONE
+            // only when both are off.
             val showTop = prefs.widgetShowHijri || prefs.widgetShowLocation
             views.setViewVisibility(R.id.stripTopRow, if (showTop) View.VISIBLE else View.GONE)
-            views.setViewVisibility(R.id.tvStripHijri, if (prefs.widgetShowHijri) View.VISIBLE else View.GONE)
-            views.setViewVisibility(R.id.ivStripPin, if (prefs.widgetShowLocation) View.VISIBLE else View.GONE)
-            views.setViewVisibility(R.id.tvStripLocation, if (prefs.widgetShowLocation) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.tvStripHijri, if (prefs.widgetShowHijri) View.VISIBLE else View.INVISIBLE)
+            views.setViewVisibility(R.id.ivStripPin, if (prefs.widgetShowLocation) View.VISIBLE else View.INVISIBLE)
+            views.setViewVisibility(R.id.tvStripLocation, if (prefs.widgetShowLocation) View.VISIBLE else View.INVISIBLE)
             if (prefs.widgetShowHijri) {
                 views.setTextViewText(R.id.tvStripHijri, hijri)
                 views.setTextColor(R.id.tvStripHijri, colors.text)
@@ -97,19 +110,21 @@ class StripWidget : AppWidgetProvider() {
 
             // --- Times row + divider + labels row ---
             views.setInt(R.id.stripDivider, "setBackgroundColor", colors.divider)
+            // 12h uses "h:mm" with no AM/PM marker (the original's widget
+            // format) so the text never clips the fixed-width columns.
             val fmt = if (prefs.widgetClock24) {
                 SimpleDateFormat("HH:mm", Locale.getDefault())
             } else {
-                SimpleDateFormat("h:mm a", Locale.getDefault())
+                SimpleDateFormat("h:mm", Locale.getDefault())
             }.apply { timeZone = TimeZone.getTimeZone(loc.tzId) }
             val (labelSize, timeSize) = when (prefs.textSize) {
                 "small" -> 9f to 12f
-                "large" -> 12f to 14f
-                else -> 10f to 13f
+                "large" -> 12f to 16f
+                else -> 11f to 14f
             }
-            val list = times.list()
+            val list = times.stripList()
             val now = System.currentTimeMillis()
-            val state = StripState.compute(list.map { it.time }, now)
+            val state = StripState.compute(list.map { it.time }, now, prefs.widgetHighlightNext)
             val timeIds = listOf(
                 R.id.tvTimeFajr, R.id.tvTimeSunrise, R.id.tvTimeDuha, R.id.tvTimeDhuhr,
                 R.id.tvTimeAsr, R.id.tvTimeMaghrib, R.id.tvTimeIsha
@@ -135,9 +150,9 @@ class StripWidget : AppWidgetProvider() {
                 views.setFloat(labelId, "setTextSize", labelSize)
                 when (state.cells[i]) {
                     StripState.Cell.HIGHLIGHT -> {
-                        // Current prayer: inverted box on the time cell.
-                        views.setInt(timeId, "setBackgroundColor", colors.accent)
-                        views.setTextColor(timeId, colors.accentText)
+                        // Current prayer: the reference's inverted box.
+                        views.setInt(timeId, "setBackgroundColor", colors.highlightBox)
+                        views.setTextColor(timeId, colors.highlightText)
                         views.setTextColor(labelId, colors.text)
                     }
                     StripState.Cell.PASSED -> {
@@ -154,7 +169,9 @@ class StripWidget : AppWidgetProvider() {
             }
 
             // Tap the top row = refresh in place (jadwal-shalat-widget);
-            // tap any time or label = open the app (that day's times).
+            // tap any time or label = open the wake popup for that prayer
+            // (the original's WidgetActivity: name, time/countdown, Azan,
+            // Silent, Mosque, Qibla, Share).
             val refreshIntent = Intent(context, WidgetUpdateReceiver::class.java).apply {
                 action = WidgetRefresh.ACTION_REFRESH
             }
@@ -163,13 +180,25 @@ class StripWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.stripTopRow, refreshPending)
-            val intent = Intent(context, MainActivity::class.java)
-            val pendingIntent = PendingIntent.getActivity(
-                context, 0, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            views.setOnClickPendingIntent(R.id.stripTimes, pendingIntent)
-            views.setOnClickPendingIntent(R.id.stripLabels, pendingIntent)
+            for (i in list.indices) {
+                val wakeIntent = Intent(context, riiwa.shalattime.app.WakeActivity::class.java).apply {
+                    putExtra("prayer", list[i].prayer.name)
+                }
+                val wakePending = PendingIntent.getActivity(
+                    context, 100 + i, wakeIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                val timeId = listOf(
+                    R.id.tvTimeFajr, R.id.tvTimeSunrise, R.id.tvTimeDuha, R.id.tvTimeDhuhr,
+                    R.id.tvTimeAsr, R.id.tvTimeMaghrib, R.id.tvTimeIsha
+                )[i]
+                val labelId = listOf(
+                    R.id.tvLabelFajr, R.id.tvLabelSunrise, R.id.tvLabelDuha, R.id.tvLabelDhuhr,
+                    R.id.tvLabelAsr, R.id.tvLabelMaghrib, R.id.tvLabelIsha
+                )[i]
+                views.setOnClickPendingIntent(timeId, wakePending)
+                views.setOnClickPendingIntent(labelId, wakePending)
+            }
             WidgetRefresh.scheduleExactAlarm(context, list[state.nextIndex].time)
             return views
         }
@@ -185,7 +214,8 @@ class StripWidget : AppWidgetProvider() {
                     fajr = prefs.cachedFajr, sunrise = prefs.cachedSunrise,
                     duha = prefs.cachedSunrise + prefs.duhaOffsetMin * 60_000L,
                     dhuhr = prefs.cachedDhuhr, asr = prefs.cachedAsr,
-                    maghrib = prefs.cachedMaghrib, isha = prefs.cachedIsha
+                    maghrib = prefs.cachedMaghrib, isha = prefs.cachedIsha,
+                    isFriday = today.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
                 )
             }
             return DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today)
@@ -203,10 +233,15 @@ class StripWidget : AppWidgetProvider() {
                 HijriDate.Hijri(prefs.cachedHijriYear, prefs.cachedHijriMonth, prefs.cachedHijriDay)
             } else null
             val indonesian = Locale.getDefault().language.let { it == "in" || it == "id" }
-            return HijriDate.displayHijri(
-                System.currentTimeMillis(), today.timeZone.id, times.maghrib,
-                prefs.hijriShift, online, indonesian
-            )
+            val now = System.currentTimeMillis()
+            val h = if (online != null) {
+                var base = online
+                if (now >= times.maghrib) base = HijriDate.nextDay(base)
+                HijriDate.shiftDays(base, prefs.hijriShift)
+            } else {
+                HijriDate.forMoment(now, today.timeZone.id, times.maghrib, prefs.hijriShift)
+            }
+            return WidgetDateFormat.format(h, today, prefs.widgetDateFormat, indonesian)
         }
 
         /**
@@ -223,10 +258,12 @@ class StripWidget : AppWidgetProvider() {
             }
             return if (lang == "id") {
                 when (prayer) {
+                    Prayer.IMSAK -> "Imsak"
                     Prayer.FAJR -> "Subuh"
                     Prayer.SUNRISE -> "Terbit"
                     Prayer.DUHA -> "Duha"
                     Prayer.DHUHR -> "Zuhur"
+                    Prayer.JUMUAH -> "Jumat"
                     Prayer.ASR -> "Asar"
                     Prayer.MAGHRIB -> "Magrib"
                     Prayer.ISHA -> "Isya"
@@ -235,10 +272,12 @@ class StripWidget : AppWidgetProvider() {
                 // Hardcoded: the point of the explicit setting is to
                 // override the device locale, so resources won't do.
                 when (prayer) {
+                    Prayer.IMSAK -> "Imsak"
                     Prayer.FAJR -> "Fajr"
                     Prayer.SUNRISE -> "Sunrise"
                     Prayer.DUHA -> "Duha"
                     Prayer.DHUHR -> "Dhuhr"
+                    Prayer.JUMUAH -> "Jumuah"
                     Prayer.ASR -> "Asr"
                     Prayer.MAGHRIB -> "Maghrib"
                     Prayer.ISHA -> "Isha"

@@ -62,4 +62,21 @@ class StripStateTest {
             assertTrue(StripState.isVisible(i, showSunrise = false, showDuha = false))
         }
     }
+
+    @Test
+    fun `highlightNext moves the highlight to the next prayer`() {
+        val r = StripState.compute(times, t(12, 30), highlightNext = true)
+        assertEquals(4, r.highlightIndex) // Asr (next), not Dhuhr (current)
+        assertEquals(4, r.nextIndex)
+        assertEquals(StripState.Cell.HIGHLIGHT, r.cells[4])
+        assertEquals(StripState.Cell.PASSED, r.cells[3]) // Dhuhr now passed
+    }
+
+    @Test
+    fun `highlightNext after Isha wraps the highlight to Fajr`() {
+        val r = StripState.compute(times, t(21, 0), highlightNext = true)
+        assertEquals(0, r.highlightIndex)
+        assertEquals(0, r.nextIndex)
+        assertEquals(StripState.Cell.HIGHLIGHT, r.cells[0])
+    }
 }

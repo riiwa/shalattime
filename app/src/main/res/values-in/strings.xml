@@ -264,4 +264,77 @@
     <string name="widget_label_system">Ikuti bahasa sistem</string>
     <string name="widget_label_id">Indonesia (Subuh, Zuhur…)</string>
     <string name="widget_label_en">Inggris (Fajr, Dhuhr…)</string>
+
+    <!-- 0.0.3: Imsak / Jumuah -->
+    <string name="prayer_imsak">Imsak</string>
+    <string name="prayer_jumuah">Jumat</string>
+
+    <!-- 0.0.3: widget options -->
+    <string name="widget_options_title">Opsi widget &amp; pratinjau</string>
+    <string name="widget_opaque">Penuh</string>
+    <string name="widget_opacity">Opasitas latar</string>
+    <string name="widget_opacity_value">Opasitas latar: %1$d%%</string>
+    <string name="widget_color">Warna widget</string>
+    <string name="widget_color_variant">Gradasi</string>
+    <string name="widget_color_default">Ikuti warna tema</string>
+    <string name="widget_color_default_summary">Warna tema (%1$s)</string>
+    <string name="widget_highlight">Penanda</string>
+    <string name="widget_hlg_current">Salat saat ini</string>
+    <string name="widget_hlg_next">Salat berikutnya</string>
+    <string name="widget_date_format">Format tanggal header</string>
+    <string name="widget_df_hijri">Hijriah saja (Rajab 19, 1448)</string>
+    <string name="widget_df_weekday_hijri">Hari + Hijriah</string>
+    <string name="widget_df_gregorian">Tanggal Masehi</string>
+    <string name="widget_df_weekday_gregorian">Hari + Masehi</string>
+    <string name="widget_df_short_hijri">Tanggal singkat + Hijriah</string>
+    <string name="widget_df_short_weekday_hijri">Hari singkat + tanggal + Hijriah</string>
+    <string name="widget_show">Tampilkan di widget</string>
+
+    <!-- 0.0.3: per-prayer settings -->
+    <string name="prayer_settings_title">Pengaturan salat</string>
+    <string name="prayer_offset">Pergeseran waktu</string>
+    <string name="prayer_offset_value">Pergeseran: %+d mnt</string>
+    <string name="use_defaults">Gunakan pengaturan bawaan</string>
+    <string name="alert_enable">Pengingat sebelum salat</string>
+    <string name="alert_minutes_value">Ingatkan %d mnt sebelumnya</string>
+    <string name="auto_silent">Heningkan ponsel saat salat</string>
+    <string name="silent_duration_value">Hening selama %d mnt</string>
+    <string name="auto_azan">Putar azan saat salat</string>
+    <string name="prayer_sound">Suara alarm</string>
+    <string name="default_settings">Bawaan pengingat / hening / azan</string>
+    <string name="default_alert_minutes">Pengingat bawaan (menit sebelumnya)</string>
+    <string name="default_silent_duration">Durasi hening bawaan (menit)</string>
+    <string name="default_auto_silent">Hening secara bawaan</string>
+    <string name="default_auto_azan">Azan secara bawaan</string>
+
+    <!-- 0.0.3: wake screen -->
+    <string name="wake_azan">Putar azan</string>
+    <string name="wake_stop_azan">Hentikan azan</string>
+    <string name="wake_silent">Hening %d mnt</string>
+    <string name="wake_restore">Kembalikan suara</string>
+    <string name="wake_mosque">Masjid terdekat</string>
+    <string name="wake_qibla">Kiblat</string>
+    <string name="wake_share">Bagikan</string>
+
+    <!-- 0.0.3: share / notification widget / misc -->
+    <string name="share_button">Bagikan</string>
+    <string name="share_day_title">Jadwal salat %1$s</string>
+    <string name="notif_widget_title">Widget notifikasi</string>
+    <string name="notif_widget_toggle">Tampilkan jadwal salat di notifikasi tetap</string>
+    <string name="notif_widget_bgr">Latar notifikasi</string>
+    <string name="notif_widget_inverse">Warna teks terbalik</string>
+    <string name="notif_widget_location">Tampilkan lokasi di notifikasi</string>
+    <string name="notif_widget_icon">Tampilkan ikon di notifikasi</string>
+    <string name="test_alert">Kirim pengingat uji</string>
+    <string name="test_alert_sent">Pengingat uji terkirim.</string>
+    <string name="dnd_title">Akses Jangan Ganggu</string>
+    <string name="dnd_desc">Hening otomatis saat salat membutuhkan akses Jangan Ganggu untuk mengheningkan ponsel, lalu mengembalikan suara setelahnya.</string>
+    <string name="dnd_granted">Akses Jangan Ganggu diberikan.</string>
+    <string name="dnd_not_granted">Akses Jangan Ganggu belum diberikan — hening otomatis akan memakai mode dering senyap.</string>
+    <string name="asr_juristic">Metode fikih Asar</string>
+    <string name="asr_shafi">Syafi\'i (bayangan ×1)</string>
+    <string name="asr_hanafi">Hanafi (bayangan ×2)</string>
+    <string name="hijri_shift_minus2">−2 hari</string>
+    <string name="hijri_shift_plus2">+2 hari</string>
+    <string name="dismiss">Tutup</string>
 </resources>

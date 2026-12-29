@@ -5,13 +5,17 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import riiwa.shalattime.app.data.DayTimes
-import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.Prefs
+import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.location.LocationResolver
 import java.util.*
 
 object PrayerAlarmManager {
-    
+
+    private val ALARM_PRAYERS = listOf(
+        Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA
+    )
+
     fun scheduleAllAlarms(context: Context) {
         val prefs = Prefs(context)
         val loc = LocationResolver.resolveSync(context, prefs)
@@ -27,24 +31,32 @@ object PrayerAlarmManager {
                 Prayer.MAGHRIB to times.maghrib,
                 Prayer.ISHA to times.isha
             )
-            
+
             val now = System.currentTimeMillis()
             prayers.forEachIndexed { index, (prayer, time) ->
-                if (time > now) {
-                    scheduleAlarm(context, prayer, time, index)
+                // Alert (minutes before the prayer, or at the time).
+                if (prefs.effectiveAlertEnabled(prayer)) {
+                    val at = time - prefs.effectiveAlertMinutes(prayer) * 60_000L
+                    if (at > now) scheduleAlarm(context, prayer, at, index)
+                }
+                // Auto-silent at the prayer time (restore is scheduled
+                // by SilentManager when silencing starts).
+                if (prefs.effectiveAutoSilent(prayer) && time > now) {
+                    scheduleSilentStart(context, prayer, time, index)
                 }
             }
         } catch (e: Exception) {
             // Silently fail
         }
     }
-    
+
     fun cancelAllAlarms(context: Context) {
-        Prayer.values().filter { it != Prayer.SUNRISE && it != Prayer.DUHA }.forEachIndexed { index, prayer ->
-            cancelAlarm(context, index)
+        ALARM_PRAYERS.forEachIndexed { index, _ -> cancelAlarm(context, index) }
+        ALARM_PRAYERS.forEachIndexed { index, prayer ->
+            cancelSilentStart(context, prayer, index)
         }
     }
-    
+
     private fun scheduleAlarm(context: Context, prayer: Prayer, time: Long, requestCode: Int) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, PrayerAlarmReceiver::class.java).apply {
@@ -56,7 +68,7 @@ object PrayerAlarmManager {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        
+
         try {
             alarmManager.setExactAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
@@ -68,7 +80,41 @@ object PrayerAlarmManager {
             alarmManager.set(AlarmManager.RTC_WAKEUP, time, pendingIntent)
         }
     }
-    
+
+    private fun scheduleSilentStart(context: Context, prayer: Prayer, time: Long, requestCode: Int) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, PrayerAlarmReceiver::class.java).apply {
+            action = PrayerAlarmReceiver.ACTION_SILENT_START
+            putExtra("prayer", prayer.name)
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            3000 + requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        try {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, pendingIntent)
+        } catch (e: SecurityException) {
+            alarmManager.set(AlarmManager.RTC_WAKEUP, time, pendingIntent)
+        }
+    }
+
+    private fun cancelSilentStart(context: Context, prayer: Prayer, requestCode: Int) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, PrayerAlarmReceiver::class.java).apply {
+            action = PrayerAlarmReceiver.ACTION_SILENT_START
+            putExtra("prayer", prayer.name)
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            3000 + requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        alarmManager.cancel(pendingIntent)
+    }
+
     private fun cancelAlarm(context: Context, requestCode: Int) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, PrayerAlarmReceiver::class.java)

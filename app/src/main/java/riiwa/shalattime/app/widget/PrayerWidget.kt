@@ -109,17 +109,20 @@ class PrayerWidget : AppWidgetProvider() {
                     fajr = prefs.cachedFajr, sunrise = prefs.cachedSunrise,
                     duha = prefs.cachedSunrise + prefs.duhaOffsetMin * 60_000L,
                     dhuhr = prefs.cachedDhuhr, asr = prefs.cachedAsr,
-                    maghrib = prefs.cachedMaghrib, isha = prefs.cachedIsha
+                    maghrib = prefs.cachedMaghrib, isha = prefs.cachedIsha,
+                    isFriday = today.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
                 )
             }
             return DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today)
         }
 
         private fun getPrayerName(context: Context, prayer: Prayer): String = when (prayer) {
+            Prayer.IMSAK -> context.getString(R.string.prayer_imsak)
             Prayer.FAJR -> context.getString(R.string.prayer_fajr)
             Prayer.SUNRISE -> context.getString(R.string.prayer_sunrise)
             Prayer.DUHA -> context.getString(R.string.prayer_duha)
             Prayer.DHUHR -> context.getString(R.string.prayer_dhuhr)
+            Prayer.JUMUAH -> context.getString(R.string.prayer_jumuah)
             Prayer.ASR -> context.getString(R.string.prayer_asr)
             Prayer.MAGHRIB -> context.getString(R.string.prayer_maghrib)
             Prayer.ISHA -> context.getString(R.string.prayer_isha)

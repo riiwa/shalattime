@@ -134,4 +134,22 @@ public class PrayerCalculatorTest {
                 times.asr < times.maghrib &&
                 times.maghrib < times.isha);
     }
+
+    @Test
+    public void testAsrHanafiIsLaterThanShafi() {
+        Calendar date = Calendar.getInstance(TimeZone.getTimeZone("Asia/Jakarta"));
+        date.set(2026, Calendar.DECEMBER, 29, 0, 0, 0);
+        date.set(Calendar.MILLISECOND, 0);
+
+        PrayerCalculator shafi = new PrayerCalculator(20.0, 18.0, 1, 0, 0, 0, 0, 0, 0, 0);
+        PrayerCalculator hanafi = new PrayerCalculator(20.0, 18.0, 2, 0, 0, 0, 0, 0, 0, 0);
+        long asrShafi = shafi.calculate(-6.2088, 106.8456, date).asr;
+        long asrHanafi = hanafi.calculate(-6.2088, 106.8456, date).asr;
+
+        assertTrue("Hanafi Asr is later than Shafi Asr", asrHanafi > asrShafi);
+        // The gap is roughly an hour at this latitude, not minutes or hours off.
+        long gapMinutes = (asrHanafi - asrShafi) / 60_000L;
+        assertTrue("Hanafi-Shafi gap is 30-90 minutes, was " + gapMinutes,
+                gapMinutes >= 30 && gapMinutes <= 90);
+    }
 }

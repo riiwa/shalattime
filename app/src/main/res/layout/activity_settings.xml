@@ -286,6 +286,12 @@
             android:orientation="horizontal">
 
             <RadioButton
+                android:id="@+id/rbShiftMinus2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/hijri_shift_minus2" />
+
+            <RadioButton
                 android:id="@+id/rbShiftMinus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -302,6 +308,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/hijri_shift_plus" />
+
+            <RadioButton
+                android:id="@+id/rbShiftPlus2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/hijri_shift_plus2" />
 
         </RadioGroup>
 
@@ -349,6 +361,35 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:layout_marginBottom="24dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/asr_juristic"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <RadioGroup
+            android:id="@+id/rgAsr"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="24dp">
+
+            <RadioButton
+                android:id="@+id/rbAsrShafi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/asr_shafi" />
+
+            <RadioButton
+                android:id="@+id/rbAsrHanafi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/asr_hanafi" />
+
+        </RadioGroup>
 
         <TextView
             android:layout_width="wrap_content"
@@ -505,8 +546,127 @@
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/preview_widget"
-            android:visibility="gone" />
+            android:text="@string/preview_widget" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/default_settings"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tvDefaultAlertMinutes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/btnDefaultAlertMinutes"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/default_alert_minutes"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tvDefaultSilentDuration"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/btnDefaultSilentDuration"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/default_silent_duration"
+            android:layout_marginBottom="8dp" />
+
+        <CheckBox
+            android:id="@+id/cbDefaultAutoSilent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/default_auto_silent" />
+
+        <CheckBox
+            android:id="@+id/cbDefaultAutoAzan"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/default_auto_azan"
+            android:layout_marginBottom="24dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/notif_widget_title"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <CheckBox
+            android:id="@+id/cbNotifWidget"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/notif_widget_toggle" />
+
+        <CheckBox
+            android:id="@+id/cbNotifWidgetBg"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/notif_widget_bgr" />
+
+        <CheckBox
+            android:id="@+id/cbNotifWidgetInverse"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/notif_widget_inverse" />
+
+        <CheckBox
+            android:id="@+id/cbNotifWidgetLocation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/notif_widget_location" />
+
+        <CheckBox
+            android:id="@+id/cbNotifWidgetIcon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/notif_widget_icon"
+            android:layout_marginBottom="24dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/dnd_title"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tvDndStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnDnd"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/dnd_title"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnTestAlert"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/test_alert"
+            android:layout_marginBottom="24dp" />
 
     </LinearLayout>
 

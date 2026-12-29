@@ -1,6 +1,6 @@
 # Testing Guide
 
-All 34 unit tests pass (local manual run, 2026-12-29). Two methods to run them:
+All 57 unit tests pass (local manual run, 2026-12-29). Two methods to run them:
 
 ## Method 1: Manual (kotlinc + javac + JUnit)
 
@@ -14,20 +14,31 @@ rm -rf /tmp/unittest && mkdir -p /tmp/unittest
 # Kotlin sources (main + test) — kotlinc emits no .class for .java files,
 # so the Java sources get a separate javac step below.
 /home/hatch/kotlinc/bin/kotlinc -J-Xmx2g -jvm-target 1.8 \
-  -cp "test-libs/junit-4.13.2.jar:test-libs/hamcrest-core-1.3.jar:test-libs/json-20240303.jar" -d /tmp/unittest \
+  -cp "test-libs/junit-4.13.2.jar:test-libs/hamcrest-core-1.3.jar:test-libs/json-20240303.jar:/home/hatch/android-sdk/platforms/android-34/android.jar" -d /tmp/unittest \
   app/src/main/java/riiwa/shalattime/app/engine/PrayerCalculator.java \
   app/src/main/java/riiwa/shalattime/app/engine/PrayerTimes.kt \
   app/src/main/java/riiwa/shalattime/app/qibla/Qibla.java \
   app/src/main/java/riiwa/shalattime/app/qibla/QiblaBearing.kt \
   app/src/main/java/riiwa/shalattime/app/widget/StripState.kt \
+  app/src/main/java/riiwa/shalattime/app/widget/WidgetDateFormat.kt \
+  app/src/main/java/riiwa/shalattime/app/widget/MaterialColors.kt \
+  app/src/main/java/riiwa/shalattime/app/data/Prayer.kt \
+  app/src/main/java/riiwa/shalattime/app/data/Prefs.kt \
+  app/src/main/java/riiwa/shalattime/app/data/DayTimes.kt \
   app/src/main/java/riiwa/shalattime/app/data/ZakatEngine.kt \
+  app/src/main/java/riiwa/shalattime/app/engine/HijriDate.kt \
+  app/src/main/java/riiwa/shalattime/app/ShareHelper.kt \
   app/src/main/java/riiwa/shalattime/app/online/OverpassClient.kt \
   app/src/test/java/riiwa/shalattime/app/engine/PrayerCalculatorTest.java \
   app/src/test/java/riiwa/shalattime/app/engine/PrayerTimesTest.kt \
   app/src/test/java/riiwa/shalattime/app/qibla/QiblaTest.java \
   app/src/test/java/riiwa/shalattime/app/qibla/QiblaBearingTest.kt \
   app/src/test/java/riiwa/shalattime/app/widget/StripStateTest.kt \
+  app/src/test/java/riiwa/shalattime/app/widget/WidgetDateFormatTest.kt \
+  app/src/test/java/riiwa/shalattime/app/widget/MaterialColorsTest.kt \
   app/src/test/java/riiwa/shalattime/app/data/ZakatEngineTest.kt \
+  app/src/test/java/riiwa/shalattime/app/data/DayTimesTest.kt \
+  app/src/test/java/riiwa/shalattime/app/ShareHelperTest.kt \
   app/src/test/java/riiwa/shalattime/app/online/OverpassClientTest.kt
 
 # Java sources (kotlinc resolves but does not emit them)
@@ -48,11 +59,15 @@ java -cp "/tmp/unittest:test-libs/junit-4.13.2.jar:test-libs/hamcrest-core-1.3.j
   riiwa.shalattime.app.qibla.QiblaTest \
   riiwa.shalattime.app.qibla.QiblaBearingTest \
   riiwa.shalattime.app.widget.StripStateTest \
+  riiwa.shalattime.app.widget.WidgetDateFormatTest \
+  riiwa.shalattime.app.widget.MaterialColorsTest \
   riiwa.shalattime.app.data.ZakatEngineTest \
+  riiwa.shalattime.app.data.DayTimesTest \
+  riiwa.shalattime.app.ShareHelperTest \
   riiwa.shalattime.app.online.OverpassClientTest
 ```
 
-**Result**: `OK (34 tests)`
+**Result**: `OK (57 tests)`
 
 ## Method 2: Gradle (CI runs this before the build)
 

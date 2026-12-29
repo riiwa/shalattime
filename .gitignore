@@ -14,7 +14,8 @@ keystore.properties
 /build-deps-extracted
 /tinydroid-data
 /test-out
-/references
+/references/*
+!/references/ORIGINAL-FEATURE-CHECKLIST.md
 /re
 /tinydroid-data-v001
 /tinydroid-data*

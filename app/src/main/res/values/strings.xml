@@ -267,4 +267,77 @@
     <string name="widget_label_system">Follow system language</string>
     <string name="widget_label_id">Indonesian (Subuh, Zuhur…)</string>
     <string name="widget_label_en">English (Fajr, Dhuhr…)</string>
+
+    <!-- 0.0.3: Imsak / Jumuah -->
+    <string name="prayer_imsak">Imsak</string>
+    <string name="prayer_jumuah">Jumuah</string>
+
+    <!-- 0.0.3: widget options -->
+    <string name="widget_options_title">Widget options &amp; preview</string>
+    <string name="widget_opaque">Opaque</string>
+    <string name="widget_opacity">Background opacity</string>
+    <string name="widget_opacity_value">Background opacity: %1$d%%</string>
+    <string name="widget_color">Widget color</string>
+    <string name="widget_color_variant">Shade</string>
+    <string name="widget_color_default">Use theme color</string>
+    <string name="widget_color_default_summary">Theme color (%1$s)</string>
+    <string name="widget_highlight">Highlight</string>
+    <string name="widget_hlg_current">Current prayer</string>
+    <string name="widget_hlg_next">Next prayer</string>
+    <string name="widget_date_format">Header date format</string>
+    <string name="widget_df_hijri">Hijri only (Rajab 19, 1448)</string>
+    <string name="widget_df_weekday_hijri">Weekday + Hijri</string>
+    <string name="widget_df_gregorian">Gregorian date</string>
+    <string name="widget_df_weekday_gregorian">Weekday + Gregorian</string>
+    <string name="widget_df_short_hijri">Short date + Hijri</string>
+    <string name="widget_df_short_weekday_hijri">Short weekday + date + Hijri</string>
+    <string name="widget_show">Show on widget</string>
+
+    <!-- 0.0.3: per-prayer settings -->
+    <string name="prayer_settings_title">Prayer settings</string>
+    <string name="prayer_offset">Time offset</string>
+    <string name="prayer_offset_value">Offset: %+d min</string>
+    <string name="use_defaults">Use default settings</string>
+    <string name="alert_enable">Alert before prayer</string>
+    <string name="alert_minutes_value">Alert %d min before</string>
+    <string name="auto_silent">Silence phone at prayer time</string>
+    <string name="silent_duration_value">Silent for %d min</string>
+    <string name="auto_azan">Play azan at prayer time</string>
+    <string name="prayer_sound">Alarm sound</string>
+    <string name="default_settings">Default alert / silent / azan</string>
+    <string name="default_alert_minutes">Default alert (minutes before)</string>
+    <string name="default_silent_duration">Default silent duration (minutes)</string>
+    <string name="default_auto_silent">Silent by default</string>
+    <string name="default_auto_azan">Azan by default</string>
+
+    <!-- 0.0.3: wake screen -->
+    <string name="wake_azan">Play azan</string>
+    <string name="wake_stop_azan">Stop azan</string>
+    <string name="wake_silent">Silent %d min</string>
+    <string name="wake_restore">Restore sound</string>
+    <string name="wake_mosque">Nearby mosque</string>
+    <string name="wake_qibla">Qibla</string>
+    <string name="wake_share">Share</string>
+
+    <!-- 0.0.3: share / notification widget / misc -->
+    <string name="share_button">Share</string>
+    <string name="share_day_title">Prayer times for %1$s</string>
+    <string name="notif_widget_title">Notification widget</string>
+    <string name="notif_widget_toggle">Show prayer times in a persistent notification</string>
+    <string name="notif_widget_bgr">Notification background</string>
+    <string name="notif_widget_inverse">Inverse text color</string>
+    <string name="notif_widget_location">Show location in notification</string>
+    <string name="notif_widget_icon">Show icon in notification</string>
+    <string name="test_alert">Send test alert</string>
+    <string name="test_alert_sent">Test alert sent.</string>
+    <string name="dnd_title">Do Not Disturb access</string>
+    <string name="dnd_desc">Auto-silent during prayer needs Do Not Disturb access to silence the phone, then restores sound afterwards.</string>
+    <string name="dnd_granted">Do Not Disturb access granted.</string>
+    <string name="dnd_not_granted">Do Not Disturb access not granted — auto-silent will use silent ringer mode instead.</string>
+    <string name="asr_juristic">Asr juristic method</string>
+    <string name="asr_shafi">Shafi (shadow ×1)</string>
+    <string name="asr_hanafi">Hanafi (shadow ×2)</string>
+    <string name="hijri_shift_minus2">−2 days</string>
+    <string name="hijri_shift_plus2">+2 days</string>
+    <string name="dismiss">Dismiss</string>
 </resources>

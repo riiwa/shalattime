@@ -10,7 +10,6 @@ import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import riiwa.shalattime.app.MainActivity
 import riiwa.shalattime.app.R
 import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.Prefs
@@ -24,15 +23,33 @@ import riiwa.shalattime.app.data.Prefs
  * by Adam-synagda, Wikimedia Commons, CC0 1.0), or "silent" (vibration
  * only). Each choice has its own notification channel, because a
  * channel's sound is immutable once created.
+ *
+ * 0.0.3: the notification carries a full-screen intent to WakeActivity
+ * (the original's alarm screen: Azan / Silent / Mosque / Qibla / Share),
+ * the azan only plays when the prayer's auto-azan is on, and the receiver
+ * also handles the auto-silent start/restore broadcasts.
  */
 class PrayerAlarmReceiver : BroadcastReceiver() {
+    companion object {
+        const val ACTION_SILENT_START = "riiwa.shalattime.app.SILENT_START"
+        const val ACTION_SILENT_RESTORE = "riiwa.shalattime.app.SILENT_RESTORE"
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
-        val prayerName = intent.getStringExtra("prayer") ?: return
-        val prayer = try {
-            Prayer.valueOf(prayerName)
-        } catch (e: Exception) {
-            return
+        when (intent.action) {
+            ACTION_SILENT_START -> {
+                val prayer = prayerFrom(intent) ?: return
+                SilentManager.setSilent(
+                    context, Prefs(context).effectiveSilentDuration(prayer)
+                )
+                return
+            }
+            ACTION_SILENT_RESTORE -> {
+                SilentManager.restore(context)
+                return
+            }
         }
+        val prayer = prayerFrom(intent) ?: return
 
         showNotification(context, prayer)
 
@@ -40,9 +57,19 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         PrayerAlarmManager.scheduleAllAlarms(context)
     }
 
+    private fun prayerFrom(intent: Intent): Prayer? {
+        val prayerName = intent.getStringExtra("prayer") ?: return null
+        return try {
+            Prayer.valueOf(prayerName)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun showNotification(context: Context, prayer: Prayer) {
         val prefs = Prefs(context)
-        val sound = prefs.alarmSound(prayer)
+        // Azan off for this prayer → no sound at all.
+        val sound = if (!prefs.effectiveAutoAzan(prayer)) "silent" else prefs.alarmSound(prayer)
         val channelId = when (sound) {
             "adhan" -> "prayer_adhan"
             "silent" -> "prayer_silent"
@@ -83,11 +110,15 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         }
 
         val prayerTitle = getPrayerName(context, prayer)
-        val intent = Intent(context, MainActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(
+        // Full-screen wake popup (the original's WidgetActivity): the
+        // notification also opens it on tap.
+        val wakeIntent = Intent(context, riiwa.shalattime.app.WakeActivity::class.java).apply {
+            putExtra("prayer", prayer.name)
+        }
+        val wakePending = PendingIntent.getActivity(
             context,
-            0,
-            intent,
+            5000 + prayer.ordinal,
+            wakeIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -96,18 +127,22 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             .setContentTitle(prayerTitle)
             .setContentText(context.getString(R.string.prayer_time_now))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setAutoCancel(true)
-            .setContentIntent(pendingIntent)
+            .setContentIntent(wakePending)
+            .setFullScreenIntent(wakePending, true)
             .build()
 
         notificationManager.notify(prayer.ordinal, notification)
     }
 
     private fun getPrayerName(context: Context, prayer: Prayer): String = when (prayer) {
+        Prayer.IMSAK -> context.getString(R.string.prayer_imsak)
         Prayer.FAJR -> context.getString(R.string.prayer_fajr)
         Prayer.SUNRISE -> context.getString(R.string.prayer_sunrise)
         Prayer.DUHA -> context.getString(R.string.prayer_duha)
         Prayer.DHUHR -> context.getString(R.string.prayer_dhuhr)
+        Prayer.JUMUAH -> context.getString(R.string.prayer_jumuah)
         Prayer.ASR -> context.getString(R.string.prayer_asr)
         Prayer.MAGHRIB -> context.getString(R.string.prayer_maghrib)
         Prayer.ISHA -> context.getString(R.string.prayer_isha)

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wake / prayer-tap popup (0.0.3, port of the original WidgetActivity):
+     prayer name + time/countdown, Azan play/stop, Silent/Restore,
+     Nearby mosque (geo intent), Qibla, Share. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:background="?attr/colorSurface">
+
+    <TextView
+        android:id="@+id/tvWakeName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="28sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvWakeInfo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="20dp" />
+
+    <Button
+        android:id="@+id/btnWakeAzan"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/wake_azan"
+        android:layout_marginBottom="8dp" />
+
+    <Button
+        android:id="@+id/btnWakeSilent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/wake_silent"
+        android:layout_marginBottom="8dp" />
+
+    <Button
+        android:id="@+id/btnWakeMosque"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/wake_mosque"
+        android:layout_marginBottom="8dp" />
+
+    <Button
+        android:id="@+id/btnWakeQibla"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/wake_qibla"
+        android:layout_marginBottom="8dp" />
+
+    <Button
+        android:id="@+id/btnWakeShare"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/wake_share"
+        android:layout_marginBottom="8dp" />
+
+    <Button
+        android:id="@+id/btnWakeClose"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/dismiss" />
+
+</LinearLayout>

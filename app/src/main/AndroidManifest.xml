@@ -11,6 +11,10 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- 0.0.3: auto-silent changes Do Not Disturb (user-granted in Settings) -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- 0.0.3: full-screen alarm popup (WakeActivity) -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <application
         android:allowBackup="true"
@@ -87,6 +91,16 @@
         <activity
             android:name=".widget.WidgetPreviewActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".PrayerSettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".WakeActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
 
         <!-- Next-prayer widget -->
         <receiver

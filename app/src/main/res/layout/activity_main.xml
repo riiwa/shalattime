@@ -201,6 +201,18 @@
             android:maxLines="1"
             android:paddingHorizontal="8dp" />
 
+        <Button
+            android:id="@+id/btnShare"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_margin="4dp"
+            android:text="@string/share_button"
+            android:textSize="13sp"
+            android:maxLines="1"
+            android:paddingHorizontal="8dp" />
+
     </LinearLayout>
 
 </LinearLayout>

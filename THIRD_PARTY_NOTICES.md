@@ -121,6 +121,15 @@ Full code comparison: `references/COMPARISON.md`.
 | `rafeeq` — teamsazen/rafeeq (MIT, per brief) | MIT | **Not cloned, not used.** The directory contains only a `.git` folder with no checked-out source files, so nothing could be read. The Quran reader was built from the brief + Huda/mihrabi. |
 | `al-azan` — https://github.com/meypod/al-azan | AGPL-3.0 (per `REFERENCE-PATTERNS-0.0.2.md`; license not independently verified) | Cloned alongside al-azan-compose; qada store is in JS (`src/store/counter.ts`). Pattern only; not used for any 0.0.2 feature beyond the qada model above. |
 
+### 3.3 0.0.3 references
+
+| Repo | License | What was taken |
+|---|---|---|
+| `jadwal-shalat-widget` — https://github.com/kitsuneeesan/jadwal-shalat-widget | No license found | Widget SizeF layout map (which layout to inflate per widget size bucket). Pattern only, consulted for the strip widget's fixed-column layout; no code copied. |
+| `al-azan-compose` — https://github.com/meypod/al-azan-compose (AGPL-3.0) | AGPL-3.0 | Exact-alarm-at-next-transition pattern for widget/alarm updates (schedule the next exact alarm instead of polling). Pattern only; reimplemented with the app's own `PrayerAlarmManager`/`WidgetUpdateWorker`; no code copied. |
+| Original APK `Prayer Times & Qibla 2.5.3` (package `prayer.alert.nine`) — **NOT open source** | Proprietary | **Behavior port only, by re-implementation; no decompiled code copied verbatim.** Audited from the decompile (`re/`, `references/ORIGINAL-FEATURE-CHECKLIST.md`): 3-tab main screen, 9-slot prayer list with Imsak/Jumuah, per-prayer settings (offset/alert/auto-silent/auto-azan), ongoing notification widget, wake/alarm popup, color-picker grid (19 Material groups × 14 variants, `Group_Variant` seal) + opacity, Hijri date formats, Asr Shafi/Hanafi, Hijri shift ±2, share text. Ported in 0.0.3: strip-widget rework (inverted-box highlight, reference-screenshot layout, flat global widget options), per-prayer settings, auto-silent, Imsak/Jumuah rows, wake screen, ongoing notification widget, Asr juristic, Hijri shift ±2, share. **Not ported, deliberately:** AdMob, Firebase Analytics/Crashlytics, Play Billing + StoreActivity, GDPR ConsentActivity, Google Maps/Play Services, FanManager, RemoteCfg. No original branding, name, icon, or signing key is used. |
+| Launcher icon — app-original artwork | App-original, no license issue | `icon/media-generation-shalattime-icon-0-4ac24a53-b061-44be-aa6e-e4294d343c88.webp` (cream crescent + star on solid deep green `#065435`), generated for this app. Integrated as adaptive icon (foreground PNG 432×432 in `mipmap-xxxhdpi`, background solid `#065435` as `@color/launcher_bg`) + legacy PNGs 48/72/96/144/192. No crop/redesign — the artwork's crescent already sits inside the 66dp safe zone at full-bleed scale (measured: cream bbox 29.8–70.0% x, 30.2–71.2% y of the 1600×1600 source); flattened onto solid green only because the source has no alpha. |
+
 ---
 
 ## 4. Libraries (shipped in the APK)
@@ -166,4 +175,10 @@ no ads, no analytics, no Firebase, no Play Services.
 No ads, no analytics, no tracking SDKs, no Firebase, no Google Play
 Services, no Google Maps/Places, no Facebook/Meta SDKs. The 0.0.1
 original app's AdMob/Firebase wiring was documented in `re/RE-REPORT.md`
-and deliberately left out.
+and deliberately left out. 0.0.3 adds: the original's Play Billing +
+StoreActivity, GDPR ConsentActivity, FanManager, and RemoteCfg were
+audited and deliberately **not** ported — nothing to buy, nothing to
+consent to. Two permissions were added in 0.0.3, both with a genuine
+feature behind them: `ACCESS_NOTIFICATION_POLICY` (auto-silent changes
+Do Not Disturb; granted by the user in Settings) and
+`USE_FULL_SCREEN_INTENT` (the wake/alarm popup).

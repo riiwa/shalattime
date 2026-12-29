@@ -84,4 +84,5 @@
     <color name="preset_rose_on_secondary">#FFFFFF</color>
     <color name="preset_rose_secondary_container">#F48FB1</color>
     <color name="preset_rose_on_secondary_container">#880E4F</color>
+    <color name="launcher_bg">#065435</color>
 </resources>

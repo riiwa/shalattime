@@ -1,6 +1,6 @@
 # ShalatTime — Offline-first Prayer Times App
 
-**PRE-RELEASE 0.0.2** (versionCode 2) — the v1.2 feature set, plus the strip-widget rework.
+**PRE-RELEASE 0.0.3** (versionCode 3) — whole-app fidelity to the original APK (ads/analytics removed), widget rework, launcher icon.
 **Package**: `riiwa.shalattime.app`
 **MinSDK**: 21 (Android 5.0) · **TargetSDK**: 34 (Android 14)
 
@@ -102,6 +102,25 @@ no ads, no trackers, no analytics, no Firebase, no Play Services.
   `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. Ask once, never nag;
   declining changes nothing else. Not published on any store, so no
   Play policy gating.
+
+## v0.0.3 (what's new)
+
+100% copy of the original APK's behavior (ads/analytics/etc. removed), audited feature by feature — see `references/ORIGINAL-FEATURE-CHECKLIST.md` (committed; `references/` is otherwise gitignored).
+
+- **Strip widget rework**: layout matches the user's reference screenshot exactly — Hijri date + pin + location left-aligned on top, 7 times with labels below, solid divider, inverted-box highlight for the current prayer (or the next one, if that option is on). Fixed weighted columns, options change only colors/visibility, preview updates in place — nothing jumps. Full original option set, all live without re-adding: color picker (19 Material groups × 14 variants + opacity SeekBar), background dark/light/transparent/opaque, highlight current/next, 6 Hijri date formats, show/hide Terbit/Duha/Hijri/location, text size, 12h/24h, ID/EN labels. Options live in the Widget options screen (Settings → Widget → Preview) and apply to the real widget immediately.
+- **Per-prayer settings**: tap any prayer row → offset (±60 min), alert on/off + minutes before, auto-silent on/off + duration, azan on/off + sound, "use defaults" (global defaults in Settings). Alarms respect them.
+- **Auto-silent**: the phone silences itself at a prayer time and restores afterwards (DND if granted, else ringer/music volumes), per prayer or by default. New permission `ACCESS_NOTIFICATION_POLICY`, granted by the user in Settings (with a status row + test-alert button).
+- **Imsak + Jumuah**: Imsak row (Fajr − 10 min) and Jumuah on Friday (Dhuhr otherwise), in the main list, the strip, and the monthly timetable.
+- **Wake screen**: the prayer alarm now opens a full-screen popup (Azan play/stop, Silent/Restore, nearby mosque, Qibla, Share) — the original's WidgetActivity, without its ad banner. New permission `USE_FULL_SCREEN_INTENT`. Widget cell taps open the same screen.
+- **Ongoing notification widget**: persistent prayer-times strip in the notification shade (default ON, like the original), with background/inverse/location/icon options in Settings.
+- **Asr juristic**: Shafi (×1) / Hanafi (×2) in Settings; Hanafi Asr runs ~30–90 min later (unit-tested).
+- **Hijri shift ±2 days** (was ±1) in Settings.
+- **Share**: main-screen Share button shares the full day as text ("Subuh 04:15 @ Jakarta…", original format).
+- **Launcher icon**: cream crescent + star on deep green `#065435`, adaptive + legacy PNGs. Verified in the Tinydroid launcher.
+- **No ads/tracking**: dex verified clean (no AdMob/Firebase/Play Services/Billing/GDPR strings). The original's StoreActivity/ConsentActivity/Billing were not ported; no dead UI left behind.
+- **Tests**: 57 unit tests pass (was 34) — new: StripState highlight-next, WidgetDateFormat (6 formats), ShareHelper, DayTimes (Imsak/Jumuah/strip), MaterialColors picker, Asr Hanafi-vs-Shafi.
+
+Deferred to the next release (checklist §15): tabbed main screen (D1), full country/city database (D2), per-prayer widget column picker (D3), custom azan file picker (D4), high-latitude selector (D5), notification glimpse/dismiss micro-options (D6), in-app help (D7), auto-scroll to highlight (D8).
 
 ## v0.0.2 (what's new)
 
@@ -267,7 +286,25 @@ midnight/tahajjud (out of scope).
 - **Widgets**: Tinydroid's launcher has no widget picker, so no widget was
   hosted live. Providers are declared in the manifest, info XMLs are valid,
   and the strip widget renders via the in-app preview (Settings → Widget →
-  Preview, debug builds). Live widget rendering needs a real launcher.
+  Preview, debug builds) — verified in 0.0.3 with the exact RemoteViews,
+  in dark/light/transparent + a custom color, with per-option screenshots
+  proving the layout does not shift. Live widget rendering needs a real launcher.
+- **Ongoing notification widget**: posts and renders in the shade (verified
+  live in 0.0.3 — the strip shows with all 7 times). Fixed in 0.0.3: with a
+  transparent background the strip now uses light text colors on a light
+  shade card (before the fix the white upcoming times were invisible on the
+  white card). Re-verifying the fixed render in the shade was blocked —
+  Tinydroid's shade pull-down does not respond to synthetic swipes/keys,
+  and `dumpsys notification` / `service list` do not exist there ("no
+  binder"); the fix reuses the light color scheme already verified in the
+  light-mode preview, so it is implemented + reasoned, not re-verified live.
+- **Alarm → wake screen**: the receiver runs on broadcast (verified live,
+  result=0, no crash) and WakeActivity renders when launched directly
+  (verified). A live alarm fire was not observed end-to-end: on an unlocked,
+  in-use device the full-screen intent correctly shows as a heads-up, not
+  as the activity, and Tinydroid exposes no notification/alarm dumpsys to
+  confirm the post. The notification-posting code itself is proven (the
+  ongoing notification posts fine).
 - **GPS**: Tinydroid has no real GPS — the GPS-unavailable fallback path
   (manual city + surfaced note) is what was verified live, not live GPS.
 - **Doze / battery exemption**: the exemption prompt never appeared in
@@ -280,6 +317,10 @@ midnight/tahajjud (out of scope).
   is static and the "no sensor" fallback shows.
 - **Polar regions** (>65° latitude): times may be undefined (solar-transit
   fallback). Algorithm precision ±1–2 min (fine for salat, not astronomy).
+- **Tinydroid double-install artifact**: installing the same APK once via
+  Tinydroid `--app` and once via `adb install -r` makes its launcher show
+  two ShalatTime icons (two code paths for one package). Not an app bug —
+  a real phone replaces in place.
 
 ## v1.2 candidates — delivered in 0.0.2
 

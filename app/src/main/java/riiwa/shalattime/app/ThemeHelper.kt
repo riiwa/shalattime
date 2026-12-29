@@ -86,41 +86,89 @@ object ThemeHelper {
         val muted: Int,
         val accent: Int,
         val accentText: Int,
-        val divider: Int
+        val divider: Int,
+        /** Inverted-box highlight (reference screenshot): box + text on it. */
+        val highlightBox: Int,
+        val highlightText: Int
     )
 
     /**
      * Explicit colors for RemoteViews, which cannot resolve theme attributes.
      * bgStyle: dark | light | transparent (from prefs).
+     *
+     * 0.0.3: the accent is the custom widget color when one is picked
+     * (Prefs.widgetColorArgb, -1 = follow the theme preset); the background
+     * alpha comes from prefs.widgetBgOpacity (0–100); the highlight is the
+     * reference's inverted box (box = text color, text = background color)
+     * instead of the theme-colored box; the divider is solid text color.
      */
-    fun widgetColors(context: Context, prefs: Prefs): WidgetColors {
+    fun widgetColors(context: Context, prefs: Prefs, bgOverride: String? = null): WidgetColors {
         val night = isNight(context)
-        val accent = presetPrimary(context, prefs.themePreset)
-        val accentText = presetOnPrimary(context, prefs.themePreset)
-        return when (prefs.widgetBg) {
-            "light" -> WidgetColors(
-                background = Color.WHITE,
-                text = Color.parseColor("#1A1A1A"),
-                muted = Color.parseColor("#666666"),
-                accent = presetPrimaryLight(context, prefs.themePreset),
-                accentText = Color.WHITE,
-                divider = Color.parseColor("#33000000")
+        val custom = prefs.widgetColorArgb
+        val accent = if (custom != -1) custom else presetPrimary(context, prefs.themePreset)
+        val accentText = if (custom != -1) {
+            riiwa.shalattime.app.widget.MaterialColors.onColor(custom)
+        } else {
+            presetOnPrimary(context, prefs.themePreset)
+        }
+        val opacity = prefs.widgetBgOpacity.coerceIn(0, 100)
+        fun withAlpha(color: Int, alphaPct: Int): Int {
+            val a = (255 * alphaPct / 100).coerceIn(0, 255)
+            return android.graphics.Color.argb(
+                a,
+                android.graphics.Color.red(color),
+                android.graphics.Color.green(color),
+                android.graphics.Color.blue(color)
             )
-            "transparent" -> if (night) {
-                WidgetColors(Color.TRANSPARENT, Color.WHITE, Color.parseColor("#B0B0B0"),
-                    accent, accentText, Color.parseColor("#33FFFFFF"))
-            } else {
-                WidgetColors(Color.TRANSPARENT, Color.parseColor("#1A1A1A"), Color.parseColor("#666666"),
-                    presetPrimaryLight(context, prefs.themePreset), Color.WHITE, Color.parseColor("#33000000"))
+        }
+        return when (bgOverride ?: prefs.widgetBg) {
+            "light" -> {
+                val bg = withAlpha(Color.WHITE, opacity)
+                WidgetColors(
+                    background = bg,
+                    text = Color.parseColor("#1A1A1A"),
+                    muted = Color.parseColor("#666666"),
+                    accent = accent,
+                    accentText = accentText,
+                    divider = Color.parseColor("#1A1A1A"),
+                    // Inverted box on light: black box, white text.
+                    highlightBox = Color.parseColor("#1A1A1A"),
+                    highlightText = Color.WHITE
+                )
             }
-            else -> WidgetColors( // dark (default, matches the reference strip)
-                background = Color.parseColor("#E61F1F1F"),
-                text = Color.WHITE,
-                muted = Color.parseColor("#B0B0B0"),
-                accent = accent,
-                accentText = accentText,
-                divider = Color.parseColor("#33FFFFFF")
-            )
+            "transparent" -> if (night) {
+                val bg = withAlpha(Color.parseColor("#1F1F1F"), opacity)
+                WidgetColors(
+                    background = bg,
+                    text = Color.WHITE, muted = Color.parseColor("#B0B0B0"),
+                    accent = accent, accentText = accentText,
+                    divider = Color.WHITE,
+                    highlightBox = Color.WHITE, highlightText = Color.parseColor("#1F1F1F")
+                )
+            } else {
+                val bg = withAlpha(Color.WHITE, opacity)
+                WidgetColors(
+                    background = bg,
+                    text = Color.parseColor("#1A1A1A"), muted = Color.parseColor("#666666"),
+                    accent = accent, accentText = accentText,
+                    divider = Color.parseColor("#1A1A1A"),
+                    highlightBox = Color.parseColor("#1A1A1A"), highlightText = Color.WHITE
+                )
+            }
+            else -> { // dark (default, matches the reference strip)
+                val bg = withAlpha(Color.parseColor("#1F1F1F"), opacity)
+                WidgetColors(
+                    background = bg,
+                    text = Color.WHITE,
+                    muted = Color.parseColor("#B0B0B0"),
+                    accent = accent,
+                    accentText = accentText,
+                    divider = Color.WHITE,
+                    // Reference inverted box: white box, black text.
+                    highlightBox = Color.WHITE,
+                    highlightText = Color.parseColor("#1F1F1F")
+                )
+            }
         }
     }
 

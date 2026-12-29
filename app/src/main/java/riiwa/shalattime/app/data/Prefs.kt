@@ -160,6 +160,34 @@ class Prefs(context: Context) {
     fun setAlarmSound(prayer: Prayer, sound: String) =
         prefs.edit().putString("sound_${prayer.name.lowercase()}", sound).apply()
 
+    /**
+     * Per-prayer minute offset, mapped onto the existing offset prefs
+     * (the original's `prayer_offset_N` IS the per-prayer offset).
+     * Imsak derives from Fajr so it shares Fajr's offset; Duha has no
+     * offset of its own (it is sunrise + duhaOffsetMin).
+     */
+    fun prayerOffset(prayer: Prayer): Int = when (prayer) {
+        Prayer.FAJR, Prayer.IMSAK -> fajrOffset
+        Prayer.SUNRISE -> sunriseOffset
+        Prayer.DHUHR, Prayer.JUMUAH -> dhuhrOffset
+        Prayer.ASR -> asrOffset
+        Prayer.MAGHRIB -> maghribOffset
+        Prayer.ISHA -> ishaOffset
+        else -> 0
+    }
+
+    fun setPrayerOffset(prayer: Prayer, value: Int) {
+        when (prayer) {
+            Prayer.FAJR, Prayer.IMSAK -> fajrOffset = value
+            Prayer.SUNRISE -> sunriseOffset = value
+            Prayer.DHUHR, Prayer.JUMUAH -> dhuhrOffset = value
+            Prayer.ASR -> asrOffset = value
+            Prayer.MAGHRIB -> maghribOffset = value
+            Prayer.ISHA -> ishaOffset = value
+            else -> Unit
+        }
+    }
+
     // --- Strip widget ---
     /** dark | light | transparent */
     var widgetBg: String
@@ -190,6 +218,137 @@ class Prefs(context: Context) {
     var widgetLabelLang: String
         get() = prefs.getString("widget_label_lang", "system") ?: "system"
         set(value) = prefs.edit().putString("widget_label_lang", value).apply()
+
+    // --- Strip widget, 0.0.3 (original-apk options) ---
+    /** Highlight the NEXT prayer instead of the current one (original hlg_next). */
+    var widgetHighlightNext: Boolean
+        get() = prefs.getBoolean("widget_hlg_next", false)
+        set(value) = prefs.edit().putBoolean("widget_hlg_next", value).apply()
+
+    /** Custom widget color as ARGB int; -1 = follow the theme preset. */
+    var widgetColorArgb: Int
+        get() = prefs.getInt("widget_color_argb", -1)
+        set(value) = prefs.edit().putInt("widget_color_argb", value).apply()
+
+    /** Custom widget color name, e.g. "Green_600" (original ColorMaterial Seal); "Default" = theme. */
+    var widgetColorName: String
+        get() = prefs.getString("widget_color_name", "Default") ?: "Default"
+        set(value) = prefs.edit().putString("widget_color_name", value).apply()
+
+    /** Widget background opacity 0–100 (original: opaque/translucent/transparent + SeekBar). */
+    var widgetBgOpacity: Int
+        get() = prefs.getInt("widget_opacity", 90)
+        set(value) = prefs.edit().putInt("widget_opacity", value).apply()
+
+    /** Widget header date format 0–5 (original date_format): 0 Hijri only (reference),
+     * 1 weekday + Hijri, 2 Gregorian, 3 weekday + Gregorian, 4 short Gregorian + Hijri,
+     * 5 short weekday + Gregorian + Hijri. */
+    var widgetDateFormat: Int
+        get() = prefs.getInt("widget_date_format", 0)
+        set(value) = prefs.edit().putInt("widget_date_format", value).apply()
+
+    // --- Calculation: Asr juristic (original asr_juristic) ---
+    /** "shafi" (shadow factor 1) | "hanafi" (factor 2). */
+    var asrJuristic: String
+        get() = prefs.getString("asr_juristic", "shafi") ?: "shafi"
+        set(value) = prefs.edit().putString("asr_juristic", value).apply()
+
+    // --- Per-prayer settings (original PrayerPrefFragment keys, own storage) ---
+    // Only the five obligatory prayers have alarms; Jumuah shares Dhuhr's
+    // settings (Friday's Dhuhr alarm IS the Jumuah alarm).
+    private fun alarmPrayer(prayer: Prayer): Prayer =
+        if (prayer == Prayer.JUMUAH) Prayer.DHUHR else prayer
+
+    fun prayerUseDefaults(prayer: Prayer): Boolean =
+        prefs.getBoolean("prayer_default_${alarmPrayer(prayer).name.lowercase()}", true)
+
+    fun setPrayerUseDefaults(prayer: Prayer, value: Boolean) =
+        prefs.edit().putBoolean("prayer_default_${alarmPrayer(prayer).name.lowercase()}", value).apply()
+
+    fun prayerAlertEnabled(prayer: Prayer): Boolean =
+        prefs.getBoolean("prayer_alert_${alarmPrayer(prayer).name.lowercase()}", true)
+
+    fun setPrayerAlertEnabled(prayer: Prayer, value: Boolean) =
+        prefs.edit().putBoolean("prayer_alert_${alarmPrayer(prayer).name.lowercase()}", value).apply()
+
+    /** Minutes before the prayer time the alert fires (0 = at the time). */
+    fun prayerAlertMinutes(prayer: Prayer): Int =
+        prefs.getInt("alert_time_${alarmPrayer(prayer).name.lowercase()}", 0)
+
+    fun setPrayerAlertMinutes(prayer: Prayer, value: Int) =
+        prefs.edit().putInt("alert_time_${alarmPrayer(prayer).name.lowercase()}", value).apply()
+
+    fun prayerAutoSilent(prayer: Prayer): Boolean =
+        prefs.getBoolean("auto_silent_${alarmPrayer(prayer).name.lowercase()}", false)
+
+    fun setPrayerAutoSilent(prayer: Prayer, value: Boolean) =
+        prefs.edit().putBoolean("auto_silent_${alarmPrayer(prayer).name.lowercase()}", value).apply()
+
+    fun prayerSilentDuration(prayer: Prayer): Int =
+        prefs.getInt("silent_duration_${alarmPrayer(prayer).name.lowercase()}", 20)
+
+    fun setPrayerSilentDuration(prayer: Prayer, value: Int) =
+        prefs.edit().putInt("silent_duration_${alarmPrayer(prayer).name.lowercase()}", value).apply()
+
+    fun prayerAutoAzan(prayer: Prayer): Boolean =
+        prefs.getBoolean("auto_azan_${alarmPrayer(prayer).name.lowercase()}", true)
+
+    fun setPrayerAutoAzan(prayer: Prayer, value: Boolean) =
+        prefs.edit().putBoolean("auto_azan_${alarmPrayer(prayer).name.lowercase()}", value).apply()
+
+    // --- Global defaults for per-prayer settings (original DefaultPrefFragment) ---
+    var defaultAlertMinutes: Int
+        get() = prefs.getInt("default_alert_time", 0)
+        set(value) = prefs.edit().putInt("default_alert_time", value).apply()
+
+    var defaultSilentDuration: Int
+        get() = prefs.getInt("default_silent_duration", 20)
+        set(value) = prefs.edit().putInt("default_silent_duration", value).apply()
+
+    var defaultAutoSilent: Boolean
+        get() = prefs.getBoolean("default_auto_silent", false)
+        set(value) = prefs.edit().putBoolean("default_auto_silent", value).apply()
+
+    var defaultAutoAzan: Boolean
+        get() = prefs.getBoolean("default_auto_azan", true)
+        set(value) = prefs.edit().putBoolean("default_auto_azan", value).apply()
+
+    /** Effective values: per-prayer setting, or the global default when "use defaults" is on. */
+    fun effectiveAlertEnabled(prayer: Prayer): Boolean =
+        if (prayerUseDefaults(prayer)) true else prayerAlertEnabled(prayer)
+
+    fun effectiveAlertMinutes(prayer: Prayer): Int =
+        if (prayerUseDefaults(prayer)) defaultAlertMinutes else prayerAlertMinutes(prayer)
+
+    fun effectiveAutoSilent(prayer: Prayer): Boolean =
+        if (prayerUseDefaults(prayer)) defaultAutoSilent else prayerAutoSilent(prayer)
+
+    fun effectiveSilentDuration(prayer: Prayer): Int =
+        if (prayerUseDefaults(prayer)) defaultSilentDuration else prayerSilentDuration(prayer)
+
+    fun effectiveAutoAzan(prayer: Prayer): Boolean =
+        if (prayerUseDefaults(prayer)) defaultAutoAzan else prayerAutoAzan(prayer)
+
+    // --- Ongoing notification widget (original pref_notify: widget_notification + options) ---
+    var notifWidget: Boolean
+        get() = prefs.getBoolean("notif_widget", true)
+        set(value) = prefs.edit().putBoolean("notif_widget", value).apply()
+
+    var notifWidgetBg: Boolean
+        get() = prefs.getBoolean("notif_widget_bgr", false)
+        set(value) = prefs.edit().putBoolean("notif_widget_bgr", value).apply()
+
+    var notifWidgetInverse: Boolean
+        get() = prefs.getBoolean("notif_widget_inverse", false)
+        set(value) = prefs.edit().putBoolean("notif_widget_inverse", value).apply()
+
+    var notifWidgetLocation: Boolean
+        get() = prefs.getBoolean("notif_widget_location", false)
+        set(value) = prefs.edit().putBoolean("notif_widget_location", value).apply()
+
+    var notifWidgetIcon: Boolean
+        get() = prefs.getBoolean("notif_widget_icon", false)
+        set(value) = prefs.edit().putBoolean("notif_widget_icon", value).apply()
 
     // --- Tasbih ---
     var tasbihDhikr: Int

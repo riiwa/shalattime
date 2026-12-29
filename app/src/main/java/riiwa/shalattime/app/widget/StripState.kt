@@ -12,6 +12,8 @@ package riiwa.shalattime.app.widget
  * (the upcoming one); after Isha it stays on Isha until midnight.
  * nextIndex is the first future prayer (DayTimes.nextIndex's rule, with
  * the same wrap to Fajr after Isha) and drives the exact refresh alarm.
+ * With highlightNext (the original's `hlg_next` option) the highlight
+ * sits on the NEXT prayer instead of the current one.
  */
 object StripState {
 
@@ -19,10 +21,12 @@ object StripState {
 
     data class Result(val highlightIndex: Int, val nextIndex: Int, val cells: List<Cell>)
 
-    fun compute(times: List<Long>, now: Long): Result {
+    fun compute(times: List<Long>, now: Long, highlightNext: Boolean = false): Result {
         val next = times.indexOfFirst { it > now }.let { if (it == -1) 0 else it }
         // Last prayer whose time has started (<= now); before Fajr, 0.
-        val highlight = times.indexOfLast { it <= now }.let { if (it == -1) 0 else it }
+        // With highlightNext, the highlight is the next prayer instead.
+        val highlight = if (highlightNext) next
+        else times.indexOfLast { it <= now }.let { if (it == -1) 0 else it }
         val cells = times.mapIndexed { i, t ->
             when {
                 i == highlight -> Cell.HIGHLIGHT

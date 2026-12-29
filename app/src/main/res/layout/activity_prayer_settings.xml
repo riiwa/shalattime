@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Per-prayer settings (0.0.3, port of the original PrayerPrefFragment):
+     time offset, alert on/off + minutes before, auto-silent + duration,
+     azan on/off + sound, use-defaults. -->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tvPrayerSettingsTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="16dp" />
+
+        <CheckBox
+            android:id="@+id/cbUseDefaults"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/use_defaults"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/prayer_offset"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/rowOffset"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="16dp">
+
+            <Button android:id="@+id/btnOffsetMinus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="−" />
+            <TextView
+                android:id="@+id/tvOffsetValue"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:textSize="16sp" />
+            <Button android:id="@+id/btnOffsetPlus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+" />
+
+        </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/cbAlert"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/alert_enable" />
+
+        <LinearLayout
+            android:id="@+id/rowAlertMinutes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="16dp">
+
+            <Button android:id="@+id/btnAlertMinus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="−" />
+            <TextView
+                android:id="@+id/tvAlertValue"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:textSize="16sp" />
+            <Button android:id="@+id/btnAlertPlus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+" />
+
+        </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/cbAutoSilent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/auto_silent" />
+
+        <LinearLayout
+            android:id="@+id/rowSilentDuration"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="16dp">
+
+            <Button android:id="@+id/btnSilentMinus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="−" />
+            <TextView
+                android:id="@+id/tvSilentValue"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:textSize="16sp" />
+            <Button android:id="@+id/btnSilentPlus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+" />
+
+        </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/cbAutoAzan"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/auto_azan"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/prayer_sound"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <Button
+            android:id="@+id/btnSound"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sound_default" />
+
+    </LinearLayout>
+
+</ScrollView>

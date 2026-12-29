@@ -20,6 +20,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.snackbar.Snackbar
 import riiwa.shalattime.app.data.DayTimes
 import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.PrayerTime
@@ -100,6 +101,21 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.btnMore).setOnClickListener {
             startActivity(Intent(this, MoreActivity::class.java))
+        }
+        findViewById<View>(R.id.btnShare).setOnClickListener { shareDay() }
+        // Tap the location → Settings (city picker); tap the countdown →
+        // a Snackbar with the next prayer + countdown (original ClockFragment).
+        tvLocation.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        tvNextCountdown.setOnClickListener {
+            if (prayerTimes.isEmpty()) return@setOnClickListener
+            val next = prayerTimes[dayTimes?.nextIndex() ?: 0]
+            Snackbar.make(
+                findViewById(android.R.id.content),
+                "${getPrayerName(next.prayer)} ${formatCountdownHMS(next.time - System.currentTimeMillis())}",
+                Snackbar.LENGTH_SHORT
+            ).show()
         }
 
         updatePrayerTimes()
@@ -213,7 +229,8 @@ class MainActivity : AppCompatActivity() {
                 val online = DayTimes(
                     fajr = fajr, sunrise = res.sunrise,
                     duha = res.sunrise + prefs.duhaOffsetMin * 60_000L,
-                    dhuhr = res.dhuhr, asr = res.asr, maghrib = res.maghrib, isha = isha
+                    dhuhr = res.dhuhr, asr = res.asr, maghrib = res.maghrib, isha = isha,
+                    isFriday = today.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
                 )
                 val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
                     timeZone = TimeZone.getTimeZone(loc.tzId)
@@ -241,18 +258,18 @@ class MainActivity : AppCompatActivity() {
             PackageManager.PERMISSION_GRANTED
         ) return
         if (prefs.locationPermissionAsked) return
+        // Mark asked BEFORE showing: onCreate and onResume both call this,
+        // and the second call would otherwise stack a duplicate dialog.
+        prefs.locationPermissionAsked = true
         AlertDialog.Builder(this)
             .setTitle(R.string.location_permission_title)
             .setMessage(R.string.location_permission_rationale)
             .setPositiveButton(R.string.allow) { _, _ ->
-                prefs.locationPermissionAsked = true
                 ActivityCompat.requestPermissions(
                     this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), REQ_LOCATION
                 )
             }
-            .setNegativeButton(R.string.not_now) { _, _ ->
-                prefs.locationPermissionAsked = true
-            }
+            .setNegativeButton(R.string.not_now) { _, _ -> }
             .setCancelable(false)
             .show()
     }
@@ -298,11 +315,28 @@ class MainActivity : AppCompatActivity() {
         handler.removeCallbacksAndMessages(null)
     }
 
+    /** Share today's times as text (original ShareUtils, full-day share). */
+    private fun shareDay() {
+        if (prayerTimes.isEmpty()) return
+        val tzId = location?.tzId ?: "Asia/Jakarta"
+        val fmt = SimpleDateFormat("HH:mm", Locale.getDefault()).apply {
+            timeZone = TimeZone.getTimeZone(tzId)
+        }
+        val rows = prayerTimes.map { getPrayerName(it.prayer) to fmt.format(Date(it.time)) }
+        val title = getString(R.string.share_day_title, location?.label ?: "")
+        ShareHelper.shareText(
+            this,
+            ShareHelper.dayText(title, tvHijri.text.toString(), location?.label ?: "", rows)
+        )
+    }
+
     private fun getPrayerName(prayer: Prayer): String = when (prayer) {
+        Prayer.IMSAK -> getString(R.string.prayer_imsak)
         Prayer.FAJR -> getString(R.string.prayer_fajr)
         Prayer.SUNRISE -> getString(R.string.prayer_sunrise)
         Prayer.DUHA -> getString(R.string.prayer_duha)
         Prayer.DHUHR -> getString(R.string.prayer_dhuhr)
+        Prayer.JUMUAH -> getString(R.string.prayer_jumuah)
         Prayer.ASR -> getString(R.string.prayer_asr)
         Prayer.MAGHRIB -> getString(R.string.prayer_maghrib)
         Prayer.ISHA -> getString(R.string.prayer_isha)
@@ -351,6 +385,7 @@ class MainActivity : AppCompatActivity() {
             val name: TextView = view.findViewById(R.id.tvPrayerName)
             val time: TextView = view.findViewById(R.id.tvPrayerTime)
             val countdown: TextView = view.findViewById(R.id.tvCountdown)
+            val tags: TextView = view.findViewById(R.id.tvTags)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -369,6 +404,36 @@ class MainActivity : AppCompatActivity() {
 
             val now = System.currentTimeMillis()
             nextIndex = dayTimes?.nextIndex(now) ?: 0
+
+            // Per-prayer tags (original show_tag): only the five
+            // alarmable prayers have alert/azan/silent settings.
+            val alarmable = item.prayer in listOf(
+                Prayer.FAJR, Prayer.DHUHR, Prayer.JUMUAH,
+                Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA
+            )
+            if (alarmable) {
+                val parts = mutableListOf<String>()
+                if (prefs.effectiveAlertEnabled(item.prayer)) parts.add("Alert")
+                if (prefs.effectiveAutoAzan(item.prayer)) parts.add("Azan")
+                if (prefs.effectiveAutoSilent(item.prayer)) parts.add("Silent")
+                if (parts.isNotEmpty()) {
+                    holder.tags.visibility = View.VISIBLE
+                    holder.tags.text = parts.joinToString(" · ")
+                } else {
+                    holder.tags.visibility = View.GONE
+                }
+            } else {
+                holder.tags.visibility = View.GONE
+            }
+
+            // Tap a row → per-prayer settings (original PrayerPrefFragment).
+            holder.card.setOnClickListener {
+                startActivity(
+                    Intent(this@MainActivity, PrayerSettingsActivity::class.java).apply {
+                        putExtra("prayer", item.prayer.name)
+                    }
+                )
+            }
 
             if (position == nextIndex) {
                 holder.name.setTextColor(colorPrimary)
