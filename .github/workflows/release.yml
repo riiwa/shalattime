@@ -51,11 +51,19 @@ jobs:
       - name: Build signed release APK
         run: ./gradlew assembleRelease --stacktrace
 
+      - name: Rename APK to riiwa.shalattime.app.v<version>.apk
+        # Version comes from app/build.gradle.kts versionName (single
+        # source of truth); the release asset carries it in the filename.
+        run: |
+          VERSION=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | cut -d'"' -f2)
+          cp app/build/outputs/apk/release/app-release.apk "riiwa.shalattime.app.v${VERSION}.apk"
+          ls -la riiwa.shalattime.app.v*.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shalattime-0.0.5
-          path: app/build/outputs/apk/release/app-release.apk
+          name: shalattime-apk
+          path: riiwa.shalattime.app.v*.apk
           if-no-files-found: error
 
   release:
@@ -68,12 +76,12 @@ jobs:
       - name: Download APK artifact
         uses: actions/download-artifact@v4
         with:
-          name: shalattime-0.0.5
+          name: shalattime-apk
           path: .
 
       - name: Publish pre-release
         uses: softprops/action-gh-release@v2
         with:
-          files: app-release.apk
+          files: riiwa.shalattime.app.v*.apk
           prerelease: true
           generate_release_notes: true

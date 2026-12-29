@@ -20,7 +20,10 @@ KOTLINC=/home/hatch/kotlinc/bin/kotlinc
 # DEBUG=1 builds a debuggable APK (for Tinydroid --script taps) named
 # salattime-debug.apk; default is the release APK.
 OUT=build-manual
-APK_NAME=shalattime-release.apk
+# Release APKs are named riiwa.shalattime.app.v<version>.apk, version read
+# from app/build.gradle.kts (single source of truth, same as CI).
+VERSION=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | cut -d'"' -f2)
+APK_NAME=riiwa.shalattime.app.v${VERSION}.apk
 MANIFEST_MODE=""
 if [ "${DEBUG:-0}" = "1" ]; then
   APK_NAME=shalattime-debug.apk
