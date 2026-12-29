@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Default: green (original app's Green600 #43A047 family). -->
+    <style name="Theme.ShalatTime" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/preset_green_primary</item>
+        <item name="colorOnPrimary">@color/preset_green_on_primary</item>
+        <item name="colorPrimaryContainer">@color/preset_green_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/preset_green_on_primary_container</item>
+        <item name="colorSecondary">@color/preset_green_secondary</item>
+        <item name="colorOnSecondary">@color/preset_green_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/preset_green_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/preset_green_on_secondary_container</item>
+        <item name="colorError">@color/md_theme_error</item>
+        <item name="colorOnError">@color/md_theme_onError</item>
+        <item name="colorErrorContainer">@color/md_theme_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/md_theme_onErrorContainer</item>
+        <item name="android:colorBackground">@color/md_theme_background</item>
+        <item name="colorOnBackground">@color/md_theme_onBackground</item>
+        <item name="colorSurface">@color/md_theme_surface</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
+    </style>
+
+    <style name="Theme.ShalatTime.Teal" parent="Theme.ShalatTime">
+        <item name="colorPrimary">@color/preset_teal_primary</item>
+        <item name="colorOnPrimary">@color/preset_teal_on_primary</item>
+        <item name="colorPrimaryContainer">@color/preset_teal_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/preset_teal_on_primary_container</item>
+        <item name="colorSecondary">@color/preset_teal_secondary</item>
+        <item name="colorOnSecondary">@color/preset_teal_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/preset_teal_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/preset_teal_on_secondary_container</item>
+    </style>
+
+    <style name="Theme.ShalatTime.Blue" parent="Theme.ShalatTime">
+        <item name="colorPrimary">@color/preset_blue_primary</item>
+        <item name="colorOnPrimary">@color/preset_blue_on_primary</item>
+        <item name="colorPrimaryContainer">@color/preset_blue_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/preset_blue_on_primary_container</item>
+        <item name="colorSecondary">@color/preset_blue_secondary</item>
+        <item name="colorOnSecondary">@color/preset_blue_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/preset_blue_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/preset_blue_on_secondary_container</item>
+    </style>
+
+    <style name="Theme.ShalatTime.Amber" parent="Theme.ShalatTime">
+        <item name="colorPrimary">@color/preset_amber_primary</item>
+        <item name="colorOnPrimary">@color/preset_amber_on_primary</item>
+        <item name="colorPrimaryContainer">@color/preset_amber_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/preset_amber_on_primary_container</item>
+        <item name="colorSecondary">@color/preset_amber_secondary</item>
+        <item name="colorOnSecondary">@color/preset_amber_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/preset_amber_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/preset_amber_on_secondary_container</item>
+    </style>
+
+    <style name="Theme.ShalatTime.Purple" parent="Theme.ShalatTime">
+        <item name="colorPrimary">@color/preset_purple_primary</item>
+        <item name="colorOnPrimary">@color/preset_purple_on_primary</item>
+        <item name="colorPrimaryContainer">@color/preset_purple_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/preset_purple_on_primary_container</item>
+        <item name="colorSecondary">@color/preset_purple_secondary</item>
+        <item name="colorOnSecondary">@color/preset_purple_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/preset_purple_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/preset_purple_on_secondary_container</item>
+    </style>
+
+    <style name="Theme.ShalatTime.Rose" parent="Theme.ShalatTime">
+        <item name="colorPrimary">@color/preset_rose_primary</item>
+        <item name="colorOnPrimary">@color/preset_rose_on_primary</item>
+        <item name="colorPrimaryContainer">@color/preset_rose_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/preset_rose_on_primary_container</item>
+        <item name="colorSecondary">@color/preset_rose_secondary</item>
+        <item name="colorOnSecondary">@color/preset_rose_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/preset_rose_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/preset_rose_on_secondary_container</item>
+    </style>
+</resources>

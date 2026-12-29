@@ -1,0 +1,260 @@
+# ShalatTime — Offline-first Prayer Times App
+
+**PRE-RELEASE 0.0.1** (versionCode 1) — brand-new app, not an update.
+**Package**: `riiwa.shalattime.app`
+**MinSDK**: 21 (Android 5.0) · **TargetSDK**: 34 (Android 14)
+
+> **Separate install warning:** the earlier v1.0 app (`org.salattime.app`,
+> version 1.0) is a *different* app. Installing 0.0.1 does **not** update it,
+> and it will not replace it — both can sit side by side. That is intended.
+
+ShalatTime is a clean-room rebuild of an abandoned prayer-times app:
+prayer times, qibla, widgets, alarms, monthly timetable, Hijri calendar,
+tasbih counter, adhan sound, and daily duas. Simple, offline-first,
+no ads, no trackers, no analytics, no Firebase, no Play Services.
+
+## Features
+
+### Core
+- **Prayer times**: astronomical engine (Kemenag Indonesia 20°/18° default,
+  Sihat 18°/18° preset, custom Fajr/Isha angles, per-prayer minute offsets).
+  Next-prayer hero card with live HH:MM:SS countdown.
+- **Duha**: sunrise + configurable offset (default 20 min), shown in the
+  main list and the strip widget.
+- **Qibla compass**: live compass (rotation sensor), bearing and distance
+  to the Kaaba.
+- **Monthly prayer timetable**: offline month view, swipe between months,
+  today highlighted, tap a day for its times.
+- **Hijri calendar month view**: Hijri month grid mapped to Gregorian
+  dates, today highlighted, Hijri month/year navigation.
+- **Tasbih counter**: big tap area, SubhanAllah / Alhamdulillah /
+  Allahu Akbar presets (33×), counts persist, optional vibration.
+- **Daily duas**: morning, evening, before/after eating, before sleep —
+  Arabic + transliteration + Indonesian translation, bundled offline.
+- **Adhan sound per prayer**: notification sound by default, or a freely
+  licensed adhan recording (see Attribution).
+
+### Online (opt-in, OFF by default)
+- **Online prayer times** (Settings toggle): fetches Aladhan
+  (`api.aladhan.com/v1/timings`, free, no key) with the method matching the
+  user's selected calculation method (Kemenag = 20). Method 99 custom angles
+  are ignored by Aladhan, so for custom methods the app takes the method-20
+  base and applies the offline-engine delta (user angles − Kemenag).
+  Any network failure falls back to the offline engine **silently**; the
+  last good online response is cached so a brief outage never blanks the
+  list. Plain `HttpURLConnection`, no networking library.
+- **Hijri date** under the city name: from the Aladhan response when
+  online; offline from `java.time.chrono.HijrahDate` (Umm al-Qura, API 26+)
+  with a tabular fallback (API 21–25). Hijri dates are **calculated civil
+  dates (±1 day vs Kemenag rukyat)** — the app says so in Settings.
+
+### Location
+- **Auto location** (ON by default): GPS on launch with a runtime-permission
+  rationale dialog first; deny → quiet fallback to the manual city, no
+  nagging (re-asked only if Auto location is toggled back on in Settings).
+  Reverse-geocode via platform `Geocoder` first, Nominatim fallback
+  (identifying User-Agent, cached); failure shows coordinates or
+  "Current location", never blank, never crash.
+- **Auto method by country** (only if the user hasn't explicitly picked a
+  method): Indonesia → Kemenag 20, Malaysia → JAKIM, Singapore → MUIS.
+- Manual city: 10 bundled Indonesian cities + last known location stored
+  for cold start. GPS mode uses the device timezone; per-city mode uses the
+  city's timezone.
+- **Indonesia row verified** (prayer-time-plus-kotlin's +2 min offsets NOT
+  adopted): Aladhan method 20 has zero offsets and matches the offline
+  engine within 1 minute for Jakarta.
+
+### Appearance
+- **Theme color**: 6 presets — original green default
+  (Green600 `#43A047` / LightGreenA700 `#64DD17`) + teal, blue, amber,
+  purple, rose — applied app-wide including widgets. Stored in
+  SharedPreferences, applied at launch (`recreate()` on change).
+- **Theme mode**: Light / Dark / System. **Text size**: Small / Medium /
+  Large for the prayer list.
+- The v1.0 purple bug is fixed: the manifest applied stock
+  `Theme.Material3.DayNight` (primary `#6750A4`) and never the green theme,
+  there was no `values-night/`, and MainActivity hardcoded purple
+  (`design_default_color_primary` `#6200EE`) for the next-prayer highlight.
+  The app now uses `Theme.SalatTime` everywhere.
+
+### Widgets
+- **Strip widget** (main): wide strip — top line Hijri date + pin +
+  district/city/country; one row of 7 times with labels under a divider;
+  current prayer highlighted with an inverted box. Customizable in
+  Settings → Widget: background dark/light/transparent, highlight follows
+  the theme color, Terbit/Duha toggles, show/hide Hijri/location,
+  text size, 12h/24h, labels follow app language
+  (ID: Subuh/Terbit/Duha/Zuhur/Asar/Magrib/Isya;
+  EN: Fajr/Sunrise/Duha/Dhuhr/Asr/Maghrib/Isha).
+  Update: exact non-wakeup alarm at the earliest next transition
+  (next prayer / midnight) + 1 s buffer, WorkManager 15-min safety net,
+  tap-to-refresh. A preview render is available in Settings (debug builds).
+- **Next-prayer widget** (second option): next prayer + countdown.
+- **Qibla widget**: static bearing + distance (AppWidget cannot access
+  live sensors).
+
+### Background & battery
+- WorkManager 15-min updates, exact alarms per prayer (inexact fallback
+  when `SCHEDULE_EXACT_ALARM` denied), boot rescheduling, `WAKE_LOCK`,
+  `FOREGROUND_SERVICE`, `SCHEDULE_EXACT_ALARM`.
+- **Battery-optimization exemption**: `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`
+  in the manifest; offered in Settings and once at first run via
+  `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. Ask once, never nag;
+  declining changes nothing else. Not published on any store, so no
+  Play policy gating.
+
+## Project structure
+
+```
+app/src/main/
+├── java/riiwa/shalattime/app/
+│   ├── MainActivity.kt            # Hero card + prayer list + countdown
+│   ├── QiblaActivity.kt           # Live qibla compass
+│   ├── SettingsActivity.kt        # Location / method / appearance / widget / battery
+│   ├── CalendarActivity.kt        # Monthly timetable + Hijri month view
+│   ├── TasbihActivity.kt          # Dhikr counter
+│   ├── DuasActivity.kt / Duas.kt  # Daily duas (bundled text)
+│   ├── WidgetPreviewActivity.kt   # Strip-widget preview render (debug)
+│   ├── ThemeHelper.kt             # Preset → colors, night mode, text size
+│   ├── data/                      # Prayer.kt (+DUHA), Prefs.kt, DayTimes.kt
+│   ├── engine/                    # PrayerCalculator.java (Phase 2a, DO NOT MODIFY)
+│   │                              # HijriDate.kt (HijrahDate + tabular fallback)
+│   ├── location/                  # City.kt, LocationResolver.kt, Geocoder.kt
+│   ├── online/                    # AladhanClient.kt (HttpURLConnection, cached)
+│   ├── widget/                    # PrayerWidget, StripWidget, QiblaWidget,
+│   │                              # WidgetRefresh, WidgetUpdateWorker/Receiver
+│   ├── notification/              # PrayerAlarmManager/Receiver, BatteryHelper
+│   └── qibla/                     # Qibla.java, QiblaBearing.kt, CompassSensor.kt
+└── res/
+    ├── layout/                    # activity_main/qibla/settings/calendar/
+    │                              # tasbih/duas, widget_strip/prayer/qibla
+    ├── values/ + values-in/       # strings (EN + ID), colors, themes
+    ├── values-night/              # dark-theme colors
+    ├── drawable/                  # compass needle, pin
+    ├── raw/adhan.mp3              # CC0 adhan (see Attribution)
+    └── xml/                       # widget info, backup/data-extraction rules
+```
+
+## Build — GitHub Actions is PRIMARY
+
+Private repo: **https://github.com/riiwa/shalattime**
+Workflow `.github/workflows/release.yml` runs `./gradlew assembleRelease`
+on ubuntu-latest (JDK 17, `android-actions/setup-android`), signs with the
+keystore from GitHub Actions secrets (`ANDROID_KEYSTORE_BASE64`,
+`KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` — set via `gh secret set`,
+values never printed or logged), uploads the signed APK as a workflow
+artifact. On a `v*` tag the release job publishes a **pre-release**
+(`prerelease: true`) with the APK attached. The APK is **not** distributed
+anywhere public — private repo + workflow artifact only.
+
+```bash
+gh repo create riiwa/shalattime --private   # already done
+git push origin main
+git tag v0.0.1 && git push origin v0.0.1    # triggers the pre-release
+gh run list --repo riiwa/shalattime
+```
+
+### Local fallback: manual, no Gradle (`build-no-gradle.sh`)
+Gradle **cannot run in this sandbox**: the Gradle daemon protocol needs
+cross-process TCP on loopback, which the sandbox blocks. So the local build
+uses the raw tools directly:
+
+```bash
+./build-no-gradle.sh          # signed release APK
+DEBUG=1 ./build-no-gradle.sh  # debuggable APK (for Tinydroid --script taps)
+```
+
+What it does: `aapt2 compile/link` → `kotlinc` → `javac --release 8`
+(Java sources **and** generated `R.java` — kotlinc emits no `.class` for
+`.java` sources) → `d8` → `zipalign` → `apksigner` (keystore
+`app/keystore.jks`, passwords from `keystore.properties`, never printed).
+Outputs: `build-manual/shalattime-release.apk` /
+`build-manual/shalattime-debug.apk`. Dependencies live pre-resolved in
+`build-deps/` + `build-deps-extracted/`; `tools/build-manifest.py` adds
+what Gradle's manifest merger would pull in from the WorkManager AAR.
+
+Prerequisites (already set up on this VM): JDK 21 at
+`/home/hatch/.local/share/jdk-21`, Android SDK at `/home/hatch/android-sdk`
+(platform 34 + build-tools 34.0.0), kotlinc 1.9.22 at `/home/hatch/kotlinc`.
+
+**Signing**: same keystore as v1.0 (`app/keystore.jks`, gitignored via
+`keystore.properties` + `*.jks` — never committed, never printed). Note the
+keystore is new, not the original app's key — do not publish as an update
+to the original app.
+
+### Verify an APK
+```bash
+$ANDROID_HOME/build-tools/34.0.0/aapt2 dump badging build-manual/shalattime-release.apk | grep -E "package:|sdkVersion:|uses-permission"
+$ANDROID_HOME/build-tools/34.0.0/apksigner verify --verbose build-manual/shalattime-release.apk
+```
+Expected: `package: name='riiwa.shalattime.app' versionCode='1'
+versionName='0.0.1'`, `sdkVersion:'21'`, `targetSdkVersion:'34'`,
+`INTERNET` present, and **no** gms/admob/firebase in the dex
+(`dexdump` grep).
+
+## Reference research (design/behavior only, clean-room)
+
+Studied as reference, no code copied: kitsuneeesan/jadwal-shalat-widget
+(no license — ideas only), meypod/al-azan(-compose) (AGPL-3.0 — ideas
+only), metinkale38/prayer-times-android, abbasahamed/salah-app,
+abdulwahed-s/prayer-time-plus-kotlin (all Apache-2.0), Mihrab,
+cdjalel/Bilal, dzikirqu (GPL-3.0 — ideas only).
+Full write-up: `references/COMPARISON.md` (not shipped in the repo —
+`references/` and the original-APK decompile `re/` are gitignored).
+Adopted: strip-widget exact non-wakeup alarm + render cache, tap-to-refresh,
+cache → Aladhan → offline waterfall, last-known-first GPS freshness,
+platform Geocoder + Nominatim, Hijri day-shift + maghrib day-start,
+per-widget options keyed by widget id (global prefs in this build —
+per-widget-id options were not done), monthly timetable / Hijri month view /
+tasbih patterns. **Not** adopted: salah-app's documented-but-absent
+AlarmManager/WorkManager scheduling (its countdown goes stale — trap
+avoided), jadwal's SizeF responsive map (single strip layout, minSdk 21),
+midnight/tahajjud (out of scope).
+
+## Attribution
+
+- **Adhan recording**: "Beautiful adhan" by Adam-synagda, CC0 1.0,
+  Wikimedia Commons
+  (`commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg`), bundled in
+  full as `res/raw/adhan.mp3` (154 s, 64 kbps). No other audio is bundled.
+- **Duas**: Arabic text is classical hadith (public domain);
+  transliteration and the English/Indonesian translations are original.
+  Hisnul Muslim was **not** used (license unclear).
+- **Hijri dates**: `java.time.chrono.HijrahDate` (Umm al-Qura) cross-checked
+  against Aladhan (HJCoSA): 2026-12-29 → 20 Rajab 1448 (exact on all
+  6 test dates; tabular fallback within 1 day).
+- **Prayer times**: offline engine verified against Aladhan method 20
+  (Kemenag) for Jakarta 2026-12-29: Fajr 04:15, Sunrise 05:40/05:41,
+  Dhuhr 11:54/11:55, Asr 15:21/15:22, Maghrib 18:09, Isha 19:25/19:26
+  (online/offline — within 1 min).
+
+## Known limitations / not verified live
+
+- **Widgets**: Tinydroid's launcher has no widget picker, so no widget was
+  hosted live. Providers are declared in the manifest, info XMLs are valid,
+  and the strip widget renders via the in-app preview (Settings → Widget →
+  Preview, debug builds). Live widget rendering needs a real launcher.
+- **GPS**: Tinydroid has no real GPS — the GPS-unavailable fallback path
+  (manual city + surfaced note) is what was verified live, not live GPS.
+- **Doze / battery exemption**: the exemption prompt never appeared in
+  Tinydroid (the VM reports the app already exempt); Settings item fires
+  the intent without crashing. Real Doze behavior unobserved.
+- **minSdk 21 on old Android**: Tinydroid is API 30 only.
+- **Exact-alarm permission** (Android 12+): code path uses
+  `setExactAndAllowWhileIdle` with inexact fallback; not tested live.
+- **Qibla compass**: Tinydroid has no rotation-vector sensor; the needle
+  is static and the "no sensor" fallback shows.
+- **Polar regions** (>65° latitude): times may be undefined (solar-transit
+  fallback). Algorithm precision ±1–2 min (fine for salat, not astronomy).
+
+## v1.2 candidates (NOT in 0.0.1)
+
+Zakat calculator, nearby mosques (needs maps), fasting tracker, qada
+counter, prayer journal, Quran reader.
+
+## License & legal
+
+Clean-room implementation — no original-app code copied, no GPL/AGPL code
+copied, no original-APK assets/branding. Algorithm: standard astronomical
+formulas (public domain). Android SDK / AndroidX: Apache 2.0. Adhan audio:
+CC0 (see Attribution). Do not publish as an update to the original app.

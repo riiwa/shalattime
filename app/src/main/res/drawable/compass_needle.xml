@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="250dp"
+    android:height="250dp"
+    android:viewportWidth="250"
+    android:viewportHeight="250">
+    
+    <!-- Circle background -->
+    <path
+        android:fillColor="#E0E0E0"
+        android:pathData="M125,25 A100,100 0 1,1 125,225 A100,100 0 1,1 125,25" />
+    
+    <!-- Needle pointing up (north) -->
+    <path
+        android:fillColor="#D32F2F"
+        android:pathData="M125,40 L135,125 L125,120 L115,125 Z" />
+    
+    <!-- Center dot (circle drawn as path; VectorDrawable has no <circle>) -->
+    <path
+        android:fillColor="#424242"
+        android:pathData="M125,117 A8,8 0 1,1 125,133 A8,8 0 1,1 125,117 Z" />
+
+</vector>

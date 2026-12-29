@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ShalatTime</string>
+
+    <!-- Prayer names -->
+    <string name="prayer_fajr">Subuh</string>
+    <string name="prayer_sunrise">Terbit</string>
+    <string name="prayer_duha">Duha</string>
+    <string name="prayer_dhuhr">Dhuhur</string>
+    <string name="prayer_asr">Ashar</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isya</string>
+
+    <!-- UI -->
+    <string name="next_prayer">Sholat berikutnya</string>
+    <string name="prayer_time_now">Waktunya sholat</string>
+    <string name="time_until">dalam %s</string>
+    <string name="settings">Pengaturan</string>
+    <string name="qibla">Kiblat</string>
+    <string name="calendar">Kalender</string>
+    <string name="tasbih">Tasbih</string>
+    <string name="duas">Doa</string>
+    <string name="location">Lokasi</string>
+    <string name="select_city">Pilih kota</string>
+    <string name="use_gps">Gunakan GPS</string>
+    <string name="calculation_method">Metode perhitungan</string>
+    <string name="kemenag_indonesia">Kemenag Indonesia (20°/18°)</string>
+    <string name="sihat_kemenag">Sihat Kemenag (18°/18°)</string>
+    <string name="custom">Kustom</string>
+    <string name="fajr_angle">Sudut Subuh</string>
+    <string name="isha_angle">Sudut Isya</string>
+    <string name="minute_offsets">Koreksi menit</string>
+    <string name="qibla_direction">Arah kiblat</string>
+    <string name="degrees">%d°</string>
+    <string name="distance_to_kaaba">%d km ke Ka\'bah</string>
+    <string name="no_compass">Tidak ada sensor kompas</string>
+    <string name="past">lewat</string>
+    <string name="permission_denied">Izin lokasi ditolak</string>
+
+    <!-- Location -->
+    <string name="auto_location">Lokasi otomatis</string>
+    <string name="auto_location_desc">Gunakan GPS untuk menampilkan waktu sholat sesuai lokasi Anda. Jika GPS tidak tersedia, kembali ke kota di bawah ini.</string>
+    <string name="current_location">Lokasi saat ini</string>
+    <string name="gps_unavailable">GPS tidak tersedia — menampilkan %s</string>
+    <string name="location_permission_off">Izin lokasi mati — menampilkan %s</string>
+    <string name="location_permission_title">Gunakan lokasi Anda?</string>
+    <string name="location_permission_rationale">ShalatTime memakai lokasi Anda hanya untuk menghitung waktu sholat dan arah kiblat di tempat Anda berada. Tidak ada data yang diunggah ke mana pun.</string>
+    <string name="allow">Izinkan</string>
+    <string name="not_now">Nanti saja</string>
+
+    <!-- Duha -->
+    <string name="duha_offset">Jeda Duha</string>
+    <string name="duha_offset_label">Duha (terbit + %d mnt)</string>
+
+    <!-- Appearance -->
+    <string name="appearance">Tampilan</string>
+    <string name="theme_color">Warna tema</string>
+    <string name="theme_mode">Mode tema</string>
+    <string name="mode_system">Sistem</string>
+    <string name="mode_light">Terang</string>
+    <string name="mode_dark">Gelap</string>
+    <string name="text_size">Ukuran teks</string>
+    <string name="size_small">Kecil</string>
+    <string name="size_medium">Sedang</string>
+    <string name="size_large">Besar</string>
+
+    <!-- Hijri -->
+    <string name="hijri_date">Tanggal Hijriah</string>
+    <string name="hijri">Hijriah</string>
+    <string name="gregorian">Masehi</string>
+    <string name="today">Hari ini</string>
+    <string name="hijri_shift">Penyesuaian tanggal Hijriah</string>
+    <string name="hijri_shift_minus">−1 hari</string>
+    <string name="hijri_shift_0">Tanpa geser</string>
+    <string name="hijri_shift_plus">+1 hari</string>
+    <string name="hijri_calculated_note">Tanggal Hijriah dihitung (hisab); bisa berbeda ±1 hari dari tanggal rukyat.</string>
+
+    <!-- Online times -->
+    <string name="online_times">Waktu sholat online</string>
+    <string name="online_times_toggle">Waktu sholat online (Aladhan)</string>
+    <string name="online_times_desc">Ambil waktu dari API Aladhan gratis saat online. Jika mati, atau jaringan gagal, perhitungan offline yang dipakai — daftar tidak pernah kosong.</string>
+
+    <!-- Alarm sound -->
+    <string name="alarm_sound">Suara alarm</string>
+    <string name="sound_default">Suara notifikasi</string>
+    <string name="sound_adhan">Adzan</string>
+    <string name="sound_silent">Hening (getar saja)</string>
+
+    <!-- Battery -->
+    <string name="battery_optimization">Optimasi baterai</string>
+    <string name="battery_title">Biarkan alarm tetap jalan di latar belakang?</string>
+    <string name="battery_rationale">Penghemat baterai bisa menunda alarm sholat dan pembaruan widget. Izinkan ShalatTime berjalan tanpa batas di latar belakang agar alarm tetap tepat waktu.</string>
+    <string name="battery_exempt">Dikecualikan — alarm tidak akan ditunda penghemat baterai.</string>
+    <string name="battery_not_exempt">Belum dikecualikan — penghemat baterai bisa menunda alarm.</string>
+
+    <!-- Widget -->
+    <string name="widget_settings">Widget</string>
+    <string name="widget_background">Latar widget</string>
+    <string name="widget_dark">Gelap</string>
+    <string name="widget_light">Terang</string>
+    <string name="widget_transparent">Transparan</string>
+    <string name="show_sunrise">Tampilkan Terbit</string>
+    <string name="show_duha">Tampilkan Duha</string>
+    <string name="show_hijri">Tampilkan tanggal Hijriah</string>
+    <string name="show_location">Tampilkan lokasi</string>
+    <string name="clock_format">Format jam</string>
+    <string name="clock_24h">24 jam</string>
+    <string name="clock_12h">12 jam</string>
+    <string name="preview_widget">Pratinjau widget strip</string>
+    <string name="strip_widget_desc">Strip waktu sholat</string>
+
+    <!-- Tasbih -->
+    <string name="tap_to_count">Ketuk untuk menghitung</string>
+    <string name="reset">Atur ulang</string>
+    <string name="vibrate_on_tap">Getar saat ketuk</string>
+    <string name="tasbih_progress">%1$d / %2$d</string>
+    <string name="tasbih_progress_cycle">%1$d / %2$d • Putaran %3$d</string>
+    <string name="dhikr_subhanallah_meaning">Maha Suci Allah</string>
+    <string name="dhikr_alhamdulillah_meaning">Segala puji bagi Allah</string>
+    <string name="dhikr_allahuakbar_meaning">Allah Maha Besar</string>
+
+    <!-- Duas -->
+    <string name="duas_source_note">Teks Arab dari hadis klasik (domain publik); terjemahan ditulis khusus untuk aplikasi ini.</string>
+    <string name="dua_morning_title">Pagi</string>
+    <string name="dua_morning_text">Kami memasuki pagi, dan seluruh kerajaan milik Allah. Segala puji bagi Allah. Tiada tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan milik-Nya segala puji, dan Dia Mahakuasa atas segala sesuatu.</string>
+    <string name="dua_evening_title">Sore</string>
+    <string name="dua_evening_text">Kami memasuki sore, dan seluruh kerajaan milik Allah. Segala puji bagi Allah. Tiada tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan milik-Nya segala puji, dan Dia Mahakuasa atas segala sesuatu.</string>
+    <string name="dua_before_eating_title">Sebelum makan</string>
+    <string name="dua_before_eating_text">Ya Allah, berkahilah rezeki yang Engkau berikan kepada kami, dan lindungilah kami dari siksa api neraka.</string>
+    <string name="dua_after_eating_title">Sesudah makan</string>
+    <string name="dua_after_eating_text">Segala puji bagi Allah yang telah memberi kami makan dan minum, dan menjadikan kami orang-orang Islam.</string>
+    <string name="dua_before_sleep_title">Sebelum tidur</string>
+    <string name="dua_before_sleep_text">Dengan nama-Mu, ya Allah, aku mati dan aku hidup.</string>
+</resources>

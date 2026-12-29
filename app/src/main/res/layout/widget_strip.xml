@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Main strip widget: Hijri + location on top, prayer-times row below.
+     Colors are set in code (StripWidget) so the widget follows the theme. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/stripRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="8dp"
+    android:background="#1F1F1F">
+
+    <LinearLayout
+        android:id="@+id/stripTopRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/tvStripHijri"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="12sp"
+            android:textColor="#B0B0B0" />
+
+        <ImageView
+            android:id="@+id/ivStripPin"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:src="@drawable/ic_pin"
+            android:contentDescription="@string/location" />
+
+        <TextView
+            android:id="@+id/tvStripLocation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="2dp"
+            android:textSize="12sp"
+            android:textColor="#B0B0B0" />
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/stripDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="6dp"
+        android:background="#33FFFFFF" />
+
+    <LinearLayout
+        android:id="@+id/stripTimes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="6dp">
+
+        <LinearLayout
+            android:id="@+id/colFajr"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingVertical="4dp">
+            <TextView android:id="@+id/tvTimeFajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:fontFamily="monospace" android:maxLines="1" />
+            <TextView android:id="@+id/tvLabelFajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#B0B0B0" android:maxLines="1" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/divStrip1" android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginVertical="8dp" android:background="#33FFFFFF" />
+
+        <LinearLayout
+            android:id="@+id/colSunrise"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingVertical="4dp">
+            <TextView android:id="@+id/tvTimeSunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:fontFamily="monospace" android:maxLines="1" />
+            <TextView android:id="@+id/tvLabelSunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#B0B0B0" android:maxLines="1" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/divStrip2" android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginVertical="8dp" android:background="#33FFFFFF" />
+
+        <LinearLayout
+            android:id="@+id/colDuha"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingVertical="4dp">
+            <TextView android:id="@+id/tvTimeDuha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:fontFamily="monospace" android:maxLines="1" />
+            <TextView android:id="@+id/tvLabelDuha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#B0B0B0" android:maxLines="1" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/divStrip3" android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginVertical="8dp" android:background="#33FFFFFF" />
+
+        <LinearLayout
+            android:id="@+id/colDhuhr"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingVertical="4dp">
+            <TextView android:id="@+id/tvTimeDhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:fontFamily="monospace" android:maxLines="1" />
+            <TextView android:id="@+id/tvLabelDhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#B0B0B0" android:maxLines="1" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/divStrip4" android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginVertical="8dp" android:background="#33FFFFFF" />
+
+        <LinearLayout
+            android:id="@+id/colAsr"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingVertical="4dp">
+            <TextView android:id="@+id/tvTimeAsr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:fontFamily="monospace" android:maxLines="1" />
+            <TextView android:id="@+id/tvLabelAsr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#B0B0B0" android:maxLines="1" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/divStrip5" android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginVertical="8dp" android:background="#33FFFFFF" />
+
+        <LinearLayout
+            android:id="@+id/colMaghrib"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingVertical="4dp">
+            <TextView android:id="@+id/tvTimeMaghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:fontFamily="monospace" android:maxLines="1" />
+            <TextView android:id="@+id/tvLabelMaghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#B0B0B0" android:maxLines="1" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/divStrip6" android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginVertical="8dp" android:background="#33FFFFFF" />
+
+        <LinearLayout
+            android:id="@+id/colIsha"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingVertical="4dp">
+            <TextView android:id="@+id/tvTimeIsha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:fontFamily="monospace" android:maxLines="1" />
+            <TextView android:id="@+id/tvLabelIsha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#B0B0B0" android:maxLines="1" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ShalatTime</string>
+
+    <!-- Prayer names -->
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Sunrise</string>
+    <string name="prayer_duha">Duha</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+
+    <!-- UI -->
+    <string name="next_prayer">Next prayer</string>
+    <string name="prayer_time_now">It is time for prayer</string>
+    <string name="time_until">in %s</string>
+    <string name="settings">Settings</string>
+    <string name="qibla">Qibla</string>
+    <string name="calendar">Calendar</string>
+    <string name="tasbih">Tasbih</string>
+    <string name="duas">Duas</string>
+    <string name="location">Location</string>
+    <string name="select_city">Select city</string>
+    <string name="use_gps">Use GPS</string>
+    <string name="calculation_method">Calculation method</string>
+    <string name="kemenag_indonesia">Kemenag Indonesia (20°/18°)</string>
+    <string name="sihat_kemenag">Sihat Kemenag (18°/18°)</string>
+    <string name="custom">Custom</string>
+    <string name="fajr_angle">Fajr angle</string>
+    <string name="isha_angle">Isha angle</string>
+    <string name="minute_offsets">Minute offsets</string>
+    <string name="qibla_direction">Qibla direction</string>
+    <string name="degrees">%d°</string>
+    <string name="distance_to_kaaba">%d km to Kaaba</string>
+    <string name="no_compass">No compass sensor available</string>
+    <string name="past">passed</string>
+    <string name="permission_denied">Location permission denied</string>
+
+    <!-- Location -->
+    <string name="auto_location">Auto location</string>
+    <string name="auto_location_desc">Use GPS to show prayer times for where you are. Falls back to the city below when GPS is unavailable.</string>
+    <string name="current_location">Current location</string>
+    <string name="gps_unavailable">GPS unavailable — showing %s</string>
+    <string name="location_permission_off">Location permission off — showing %s</string>
+    <string name="location_permission_title">Use your location?</string>
+    <string name="location_permission_rationale">ShalatTime uses your location only to compute prayer times and the qibla direction for where you are. Nothing is uploaded anywhere.</string>
+    <string name="allow">Allow</string>
+    <string name="not_now">Not now</string>
+
+    <!-- Duha -->
+    <string name="duha_offset">Duha offset</string>
+    <string name="duha_offset_label">Duha (sunrise + %d min)</string>
+
+    <!-- Appearance -->
+    <string name="appearance">Appearance</string>
+    <string name="theme_color">Theme color</string>
+    <string name="theme_mode">Theme mode</string>
+    <string name="mode_system">System</string>
+    <string name="mode_light">Light</string>
+    <string name="mode_dark">Dark</string>
+    <string name="text_size">Text size</string>
+    <string name="size_small">Small</string>
+    <string name="size_medium">Medium</string>
+    <string name="size_large">Large</string>
+
+    <!-- Hijri -->
+    <string name="hijri_date">Hijri date</string>
+    <string name="hijri">Hijri</string>
+    <string name="gregorian">Gregorian</string>
+    <string name="today">Today</string>
+    <string name="hijri_shift">Hijri date adjustment</string>
+    <string name="hijri_shift_minus">−1 day</string>
+    <string name="hijri_shift_0">No shift</string>
+    <string name="hijri_shift_plus">+1 day</string>
+    <string name="hijri_calculated_note">Hijri dates are calculated (civil); they may differ by ±1 day from rukyat-based dates.</string>
+
+    <!-- Online times -->
+    <string name="online_times">Online prayer times</string>
+    <string name="online_times_toggle">Online prayer times (Aladhan)</string>
+    <string name="online_times_desc">Fetch times from the free Aladhan API when online. When off, or when the network fails, the offline calculation is used instead — the list is never left empty.</string>
+
+    <!-- Alarm sound -->
+    <string name="alarm_sound">Alarm sound</string>
+    <string name="sound_default">Notification sound</string>
+    <string name="sound_adhan">Adhan</string>
+    <string name="sound_silent">Silent (vibration only)</string>
+
+    <!-- Battery -->
+    <string name="battery_optimization">Battery optimization</string>
+    <string name="battery_title">Keep alarms working in the background?</string>
+    <string name="battery_rationale">Battery saver can delay prayer alarms and widget updates. Allow ShalatTime to run unrestricted in the background so alarms still fire on time.</string>
+    <string name="battery_exempt">Exempt — alarms will not be delayed by battery saver.</string>
+    <string name="battery_not_exempt">Not exempt — battery saver may delay alarms.</string>
+
+    <!-- Widget -->
+    <string name="widget_settings">Widget</string>
+    <string name="widget_background">Widget background</string>
+    <string name="widget_dark">Dark</string>
+    <string name="widget_light">Light</string>
+    <string name="widget_transparent">Transparent</string>
+    <string name="show_sunrise">Show Sunrise</string>
+    <string name="show_duha">Show Duha</string>
+    <string name="show_hijri">Show Hijri date</string>
+    <string name="show_location">Show location</string>
+    <string name="clock_format">Clock format</string>
+    <string name="clock_24h">24-hour</string>
+    <string name="clock_12h">12-hour</string>
+    <string name="preview_widget">Preview strip widget</string>
+    <string name="strip_widget_desc">Prayer times strip</string>
+
+    <!-- Tasbih -->
+    <string name="tap_to_count">Tap to count</string>
+    <string name="reset">Reset</string>
+    <string name="vibrate_on_tap">Vibrate on tap</string>
+    <string name="tasbih_progress">%1$d / %2$d</string>
+    <string name="tasbih_progress_cycle">%1$d / %2$d • Cycle %3$d</string>
+    <string name="dhikr_subhanallah_meaning">Glory be to Allah</string>
+    <string name="dhikr_alhamdulillah_meaning">All praise is for Allah</string>
+    <string name="dhikr_allahuakbar_meaning">Allah is the Greatest</string>
+
+    <!-- Duas -->
+    <string name="duas_source_note">Arabic texts are classical hadith wordings (public domain); translations are original to this app.</string>
+    <string name="dua_morning_title">Morning</string>
+    <string name="dua_morning_text">We have entered the morning, and the whole kingdom belongs to Allah. All praise is for Allah. There is no god but Allah alone, without partner. To Him belongs the kingdom and to Him belongs all praise, and He has power over all things.</string>
+    <string name="dua_evening_title">Evening</string>
+    <string name="dua_evening_text">We have entered the evening, and the whole kingdom belongs to Allah. All praise is for Allah. There is no god but Allah alone, without partner. To Him belongs the kingdom and to Him belongs all praise, and He has power over all things.</string>
+    <string name="dua_before_eating_title">Before eating</string>
+    <string name="dua_before_eating_text">O Allah, bless for us what You have provided us, and protect us from the punishment of the Fire.</string>
+    <string name="dua_after_eating_title">After eating</string>
+    <string name="dua_after_eating_text">All praise is for Allah who fed us and gave us drink, and made us Muslims.</string>
+    <string name="dua_before_sleep_title">Before sleep</string>
+    <string name="dua_before_sleep_text">In Your name, O Allah, I die and I live.</string>
+</resources>

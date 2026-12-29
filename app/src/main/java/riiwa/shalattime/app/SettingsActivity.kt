@@ -1,0 +1,347 @@
+package riiwa.shalattime.app
+
+import android.app.AlertDialog
+import android.content.pm.ApplicationInfo
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import com.google.android.material.button.MaterialButton
+import android.widget.CheckBox
+import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.slider.Slider
+import riiwa.shalattime.app.data.Prayer
+import riiwa.shalattime.app.data.Prefs
+import riiwa.shalattime.app.location.Cities
+import riiwa.shalattime.app.notification.BatteryHelper
+import riiwa.shalattime.app.widget.WidgetPreviewActivity
+import riiwa.shalattime.app.widget.WidgetRefresh
+
+class SettingsActivity : AppCompatActivity() {
+    private lateinit var prefs: Prefs
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_settings)
+        prefs = Prefs(this)
+
+        setupLocation()
+        setupMethod()
+        setupAppearance()
+        setupHijri()
+        setupOnline()
+        setupAlarmSound()
+        setupBattery()
+        setupWidget()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateBatteryStatus()
+    }
+
+    // --- Location ---
+    private fun setupLocation() {
+        val btnSelectCity = findViewById<Button>(R.id.btnSelectCity)
+        val cbAutoLocation = findViewById<CheckBox>(R.id.cbAutoLocation)
+        cbAutoLocation.isChecked = prefs.autoLocation
+        val cityName = prefs.selectedCity ?: Cities.JAKARTA.name
+        val city = Cities.ALL.find { it.name == cityName } ?: Cities.JAKARTA
+        btnSelectCity.text = city.name
+
+        btnSelectCity.setOnClickListener {
+            val cities = Cities.ALL
+            val names = cities.map { it.name }.toTypedArray()
+            val current = cities.indexOfFirst { it.name == prefs.selectedCity }
+            AlertDialog.Builder(this)
+                .setTitle(R.string.select_city)
+                .setSingleChoiceItems(names, current) { dialog, which ->
+                    prefs.selectedCity = cities[which].name
+                    btnSelectCity.text = cities[which].name
+                    dialog.dismiss()
+                }
+                .show()
+        }
+
+        cbAutoLocation.setOnCheckedChangeListener { _, isChecked ->
+            prefs.autoLocation = isChecked
+            if (isChecked) {
+                // Re-ask for permission on return to Main, if needed.
+                prefs.locationPermissionAsked = false
+            }
+        }
+    }
+
+    // --- Calculation method ---
+    private fun setupMethod() {
+        val rgMethod = findViewById<RadioGroup>(R.id.rgMethod)
+        val sliderFajr = findViewById<Slider>(R.id.sliderFajr)
+        val sliderIsha = findViewById<Slider>(R.id.sliderIsha)
+        val sliderDuha = findViewById<Slider>(R.id.sliderDuha)
+        val tvDuhaOffset = findViewById<TextView>(R.id.tvDuhaOffset)
+
+        sliderFajr.value = prefs.fajrAngle
+        sliderIsha.value = prefs.ishaAngle
+        sliderDuha.value = prefs.duhaOffsetMin.toFloat()
+        tvDuhaOffset.text = getString(R.string.duha_offset_label, prefs.duhaOffsetMin)
+
+        when (prefs.methodPreset) {
+            "kemenag" -> findViewById<RadioButton>(R.id.rbKemenag).isChecked = true
+            "sihat" -> findViewById<RadioButton>(R.id.rbSihat).isChecked = true
+            "custom" -> findViewById<RadioButton>(R.id.rbCustom).isChecked = true
+        }
+
+        rgMethod.setOnCheckedChangeListener { _, checkedId ->
+            prefs.methodExplicit = true
+            when (checkedId) {
+                R.id.rbKemenag -> {
+                    prefs.methodPreset = "kemenag"
+                    prefs.fajrAngle = 20f
+                    prefs.ishaAngle = 18f
+                    sliderFajr.value = 20f
+                    sliderIsha.value = 18f
+                }
+                R.id.rbSihat -> {
+                    prefs.methodPreset = "sihat"
+                    prefs.fajrAngle = 18f
+                    prefs.ishaAngle = 18f
+                    sliderFajr.value = 18f
+                    sliderIsha.value = 18f
+                }
+                R.id.rbCustom -> {
+                    prefs.methodPreset = "custom"
+                }
+            }
+        }
+
+        sliderFajr.addOnChangeListener { _, value, _ ->
+            prefs.fajrAngle = value
+            if (prefs.methodPreset != "custom") {
+                prefs.methodPreset = "custom"
+                prefs.methodExplicit = true
+                findViewById<RadioButton>(R.id.rbCustom).isChecked = true
+            }
+        }
+
+        sliderIsha.addOnChangeListener { _, value, _ ->
+            prefs.ishaAngle = value
+            if (prefs.methodPreset != "custom") {
+                prefs.methodPreset = "custom"
+                prefs.methodExplicit = true
+                findViewById<RadioButton>(R.id.rbCustom).isChecked = true
+            }
+        }
+
+        sliderDuha.addOnChangeListener { _, value, _ ->
+            prefs.duhaOffsetMin = value.toInt()
+            tvDuhaOffset.text = getString(R.string.duha_offset_label, value.toInt())
+        }
+    }
+
+    // --- Appearance ---
+    private fun setupAppearance() {
+        val swatches = listOf(
+            R.id.btnSwatchGreen to "green",
+            R.id.btnSwatchTeal to "teal",
+            R.id.btnSwatchBlue to "blue",
+            R.id.btnSwatchAmber to "amber",
+            R.id.btnSwatchPurple to "purple",
+            R.id.btnSwatchRose to "rose"
+        )
+        val markSelected = {
+            for ((id, key) in swatches) {
+                findViewById<Button>(id).text = if (key == prefs.themePreset) "✓" else ""
+            }
+        }
+        markSelected()
+        for ((id, key) in swatches) {
+            findViewById<Button>(id).setOnClickListener {
+                prefs.themePreset = key
+                markSelected()
+                recreate()
+            }
+        }
+
+        when (prefs.themeMode) {
+            "light" -> findViewById<RadioButton>(R.id.rbModeLight).isChecked = true
+            "dark" -> findViewById<RadioButton>(R.id.rbModeDark).isChecked = true
+            else -> findViewById<RadioButton>(R.id.rbModeSystem).isChecked = true
+        }
+        findViewById<RadioGroup>(R.id.rgThemeMode).setOnCheckedChangeListener { _, checkedId ->
+            prefs.themeMode = when (checkedId) {
+                R.id.rbModeLight -> "light"
+                R.id.rbModeDark -> "dark"
+                else -> "system"
+            }
+            recreate()
+        }
+
+        when (prefs.textSize) {
+            "small" -> findViewById<RadioButton>(R.id.rbSizeSmall).isChecked = true
+            "large" -> findViewById<RadioButton>(R.id.rbSizeLarge).isChecked = true
+            else -> findViewById<RadioButton>(R.id.rbSizeMedium).isChecked = true
+        }
+        findViewById<RadioGroup>(R.id.rgTextSize).setOnCheckedChangeListener { _, checkedId ->
+            prefs.textSize = when (checkedId) {
+                R.id.rbSizeSmall -> "small"
+                R.id.rbSizeLarge -> "large"
+                else -> "medium"
+            }
+            recreate()
+        }
+    }
+
+    // --- Hijri date ---
+    private fun setupHijri() {
+        when (prefs.hijriShift) {
+            -1 -> findViewById<RadioButton>(R.id.rbShiftMinus).isChecked = true
+            1 -> findViewById<RadioButton>(R.id.rbShiftPlus).isChecked = true
+            else -> findViewById<RadioButton>(R.id.rbShift0).isChecked = true
+        }
+        findViewById<RadioGroup>(R.id.rgHijriShift).setOnCheckedChangeListener { _, checkedId ->
+            prefs.hijriShift = when (checkedId) {
+                R.id.rbShiftMinus -> -1
+                R.id.rbShiftPlus -> 1
+                else -> 0
+            }
+        }
+    }
+
+    // --- Online prayer times ---
+    private fun setupOnline() {
+        val cbOnline = findViewById<CheckBox>(R.id.cbOnlineTimes)
+        cbOnline.isChecked = prefs.onlineTimes
+        cbOnline.setOnCheckedChangeListener { _, isChecked ->
+            prefs.onlineTimes = isChecked
+        }
+    }
+
+    // --- Alarm sound per prayer ---
+    private fun setupAlarmSound() {
+        val container = findViewById<LinearLayout>(R.id.alarmSoundContainer)
+        val prayers = listOf(
+            Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA
+        )
+        for (prayer in prayers) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = 8 }
+            }
+            val label = TextView(this).apply {
+                text = prayerName(prayer)
+                textSize = 16f
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val btn = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                text = soundLabel(prefs.alarmSound(prayer))
+            }
+            btn.setOnClickListener {
+                val options = arrayOf(
+                    getString(R.string.sound_default),
+                    getString(R.string.sound_adhan),
+                    getString(R.string.sound_silent)
+                )
+                val values = arrayOf("default", "adhan", "silent")
+                val current = values.indexOf(prefs.alarmSound(prayer))
+                AlertDialog.Builder(this)
+                    .setTitle(prayerName(prayer))
+                    .setSingleChoiceItems(options, current) { dialog, which ->
+                        prefs.setAlarmSound(prayer, values[which])
+                        btn.text = options[which]
+                        dialog.dismiss()
+                    }
+                    .show()
+            }
+            row.addView(label)
+            row.addView(btn)
+            container.addView(row)
+        }
+    }
+
+    private fun prayerName(prayer: Prayer): String = when (prayer) {
+        Prayer.FAJR -> getString(R.string.prayer_fajr)
+        Prayer.SUNRISE -> getString(R.string.prayer_sunrise)
+        Prayer.DUHA -> getString(R.string.prayer_duha)
+        Prayer.DHUHR -> getString(R.string.prayer_dhuhr)
+        Prayer.ASR -> getString(R.string.prayer_asr)
+        Prayer.MAGHRIB -> getString(R.string.prayer_maghrib)
+        Prayer.ISHA -> getString(R.string.prayer_isha)
+    }
+
+    private fun soundLabel(sound: String): String = when (sound) {
+        "adhan" -> getString(R.string.sound_adhan)
+        "silent" -> getString(R.string.sound_silent)
+        else -> getString(R.string.sound_default)
+    }
+
+    // --- Battery ---
+    private fun setupBattery() {
+        findViewById<Button>(R.id.btnBattery).setOnClickListener {
+            BatteryHelper.requestExemption(this)
+        }
+        updateBatteryStatus()
+    }
+
+    private fun updateBatteryStatus() {
+        val tv = findViewById<TextView>(R.id.tvBatteryStatus) ?: return
+        tv.text = if (BatteryHelper.isExempt(this)) {
+            getString(R.string.battery_exempt)
+        } else {
+            getString(R.string.battery_not_exempt)
+        }
+    }
+
+    // --- Widget ---
+    private fun setupWidget() {
+        when (prefs.widgetBg) {
+            "light" -> findViewById<RadioButton>(R.id.rbWidgetLight).isChecked = true
+            "transparent" -> findViewById<RadioButton>(R.id.rbWidgetTransparent).isChecked = true
+            else -> findViewById<RadioButton>(R.id.rbWidgetDark).isChecked = true
+        }
+        findViewById<RadioGroup>(R.id.rgWidgetBg).setOnCheckedChangeListener { _, checkedId ->
+            prefs.widgetBg = when (checkedId) {
+                R.id.rbWidgetLight -> "light"
+                R.id.rbWidgetTransparent -> "transparent"
+                else -> "dark"
+            }
+            WidgetRefresh.updateAll(this)
+        }
+
+        val cbSunrise = findViewById<CheckBox>(R.id.cbWidgetSunrise)
+        val cbDuha = findViewById<CheckBox>(R.id.cbWidgetDuha)
+        val cbHijri = findViewById<CheckBox>(R.id.cbWidgetHijri)
+        val cbLocation = findViewById<CheckBox>(R.id.cbWidgetLocation)
+        cbSunrise.isChecked = prefs.widgetShowSunrise
+        cbDuha.isChecked = prefs.widgetShowDuha
+        cbHijri.isChecked = prefs.widgetShowHijri
+        cbLocation.isChecked = prefs.widgetShowLocation
+        cbSunrise.setOnCheckedChangeListener { _, v -> prefs.widgetShowSunrise = v; WidgetRefresh.updateAll(this) }
+        cbDuha.setOnCheckedChangeListener { _, v -> prefs.widgetShowDuha = v; WidgetRefresh.updateAll(this) }
+        cbHijri.setOnCheckedChangeListener { _, v -> prefs.widgetShowHijri = v; WidgetRefresh.updateAll(this) }
+        cbLocation.setOnCheckedChangeListener { _, v -> prefs.widgetShowLocation = v; WidgetRefresh.updateAll(this) }
+
+        when {
+            prefs.widgetClock24 -> findViewById<RadioButton>(R.id.rbClock24).isChecked = true
+            else -> findViewById<RadioButton>(R.id.rbClock12).isChecked = true
+        }
+        findViewById<RadioGroup>(R.id.rgWidgetClock).setOnCheckedChangeListener { _, checkedId ->
+            prefs.widgetClock24 = checkedId == R.id.rbClock24
+            WidgetRefresh.updateAll(this)
+        }
+
+        val btnPreview = findViewById<Button>(R.id.btnPreviewWidget)
+        val debuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        btnPreview.visibility = if (debuggable) View.VISIBLE else View.GONE
+        btnPreview.setOnClickListener {
+            startActivity(Intent(this, WidgetPreviewActivity::class.java))
+        }
+    }
+}
