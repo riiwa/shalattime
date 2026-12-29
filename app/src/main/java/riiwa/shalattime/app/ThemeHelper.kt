@@ -7,6 +7,8 @@ import android.graphics.Color
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import riiwa.shalattime.app.data.Prefs
+import riiwa.shalattime.app.widget.MaterialColors
+import riiwa.shalattime.app.widget.WidgetBackground
 
 /**
  * Theme presets + night mode + widget colors.
@@ -170,6 +172,78 @@ object ThemeHelper {
                 )
             }
         }
+    }
+
+    /**
+     * Strip-widget colors (0.0.4). The Prayer and Qibla widgets keep
+     * [widgetColors] (0.0.3 behavior); only the strip uses the
+     * solid / translucent / transparent modes.
+     *
+     * Background: the widget color picker (Prefs.widgetColorArgb, -1 =
+     * Default) is the solid color; Default falls back to the legacy
+     * base shade (dark #1F1F1F, or white when the legacy choice was
+     * light). Solid renders it opaque, translucent at the opacity
+     * SeekBar value, transparent renders no background at all.
+     *
+     * Text: on the solid/translucent background the text follows the
+     * background's luminance (MaterialColors.onColor), so any picked
+     * color stays readable; on transparent the text is light (white),
+     * matching the reference screenshot on a dark wallpaper. The
+     * highlight stays the reference's inverted box (box = text color,
+     * text on it = the background color); the divider is solid text
+     * color.
+     *
+     * @param bgOverride "dark" | "light" forces the base shade AND
+     * the text scheme — the ongoing notification uses it so the strip
+     * matches the notification card (dark text on a light card in
+     * day mode, light text at night). The caller still overrides the
+     * background itself afterwards.
+     */
+    fun stripWidgetColors(context: Context, prefs: Prefs, bgOverride: String? = null): WidgetColors {
+        val custom = prefs.widgetColorArgb
+        val accent = if (custom != -1) custom else presetPrimary(context, prefs.themePreset)
+        val accentText = if (custom != -1) {
+            MaterialColors.onColor(custom)
+        } else {
+            presetOnPrimary(context, prefs.themePreset)
+        }
+        val mode = WidgetBackground.resolveMode(
+            prefs.widgetBgModeStored, prefs.widgetBg, prefs.widgetBgOpacity, prefs.hasWidgetBg
+        )
+        // Base shade: the override wins, then the picked color, then
+        // the legacy dark/light shade (Default color).
+        val baseShade = bgOverride ?: prefs.widgetBg
+        val base = if (custom != -1 && bgOverride == null) custom
+        else if (baseShade == "light") Color.WHITE
+        else Color.parseColor("#1F1F1F")
+        val alpha = if (bgOverride != null) 255
+        else WidgetBackground.backgroundAlpha(mode, prefs.widgetBgOpacity)
+        fun withAlpha(color: Int, a: Int): Int = Color.argb(
+            a.coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color)
+        )
+        // Dark text when the shade is light, or when the background
+        // color is light; transparent defaults to light text (the
+        // reference look on a dark wallpaper).
+        val darkText = when {
+            bgOverride == "light" -> true
+            bgOverride == "dark" -> false
+            mode == WidgetBackground.MODE_TRANSPARENT -> false
+            else -> MaterialColors.onColor(base) == Color.BLACK
+        }
+        val text = if (darkText) Color.parseColor("#1A1A1A") else Color.WHITE
+        val muted = if (darkText) Color.parseColor("#666666") else Color.parseColor("#B0B0B0")
+        return WidgetColors(
+            background = withAlpha(base, alpha),
+            text = text,
+            muted = muted,
+            accent = accent,
+            accentText = accentText,
+            divider = text,
+            // Inverted box: box = text color, text on it = background
+            // color (dark on a white box, white on a dark box).
+            highlightBox = text,
+            highlightText = if (darkText) Color.WHITE else Color.parseColor("#1F1F1F")
+        )
     }
 
     private fun presetPrimaryLight(context: Context, preset: String): Int {

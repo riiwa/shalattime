@@ -85,29 +85,35 @@ class WidgetPreviewActivity : AppCompatActivity() {
         val rg = findViewById<RadioGroup>(R.id.rgOptBg)
         fun check() {
             if (applyingProgrammatic) return
-            when (prefs.widgetBg) {
-                "light" -> findViewById<RadioButton>(R.id.rbOptLight).isChecked = true
-                "transparent" -> findViewById<RadioButton>(R.id.rbOptTransparent).isChecked = true
-                "dark" -> {
-                    if (prefs.widgetBgOpacity >= 100) {
-                        findViewById<RadioButton>(R.id.rbOptOpaque).isChecked = true
-                    } else {
-                        findViewById<RadioButton>(R.id.rbOptDark).isChecked = true
-                    }
-                }
-                else -> findViewById<RadioButton>(R.id.rbOptDark).isChecked = true
+            val mode = WidgetBackground.resolveMode(
+                prefs.widgetBgModeStored, prefs.widgetBg,
+                prefs.widgetBgOpacity, prefs.hasWidgetBg
+            )
+            when (mode) {
+                WidgetBackground.MODE_SOLID ->
+                    findViewById<RadioButton>(R.id.rbOptSolid).isChecked = true
+                WidgetBackground.MODE_TRANSLUCENT ->
+                    findViewById<RadioButton>(R.id.rbOptTranslucent).isChecked = true
+                else ->
+                    findViewById<RadioButton>(R.id.rbOptTransparent).isChecked = true
             }
+            // The opacity SeekBar only does something in translucent
+            // mode (solid is opaque, transparent has no background).
+            findViewById<SeekBar>(R.id.sbOpacity).isEnabled =
+                mode == WidgetBackground.MODE_TRANSLUCENT
         }
         check()
         rg.setOnCheckedChangeListener { _, checkedId ->
             if (applyingProgrammatic) return@setOnCheckedChangeListener
-            when (checkedId) {
-                R.id.rbOptLight -> { prefs.widgetBg = "light"; prefs.widgetBgOpacity = 100 }
-                R.id.rbOptTransparent -> { prefs.widgetBg = "transparent"; prefs.widgetBgOpacity = 0 }
-                R.id.rbOptOpaque -> { prefs.widgetBg = "dark"; prefs.widgetBgOpacity = 100 }
-                else -> { prefs.widgetBg = "dark"; prefs.widgetBgOpacity = 90 }
+            prefs.widgetBgModeStored = when (checkedId) {
+                R.id.rbOptSolid -> WidgetBackground.MODE_SOLID
+                R.id.rbOptTranslucent -> WidgetBackground.MODE_TRANSLUCENT
+                else -> WidgetBackground.MODE_TRANSPARENT
             }
+            // Switching modes never touches the stored opacity, so a
+            // translucent value survives a trip through solid/transparent.
             syncOpacityLabel()
+            check()
             refreshPreview()
         }
     }

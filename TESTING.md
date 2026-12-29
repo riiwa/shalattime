@@ -1,6 +1,6 @@
 # Testing Guide
 
-All 57 unit tests pass (local manual run, 2026-12-29). Two methods to run them:
+All 77 unit tests pass (local manual run, 2026-12-29). Two methods to run them:
 
 ## Method 1: Manual (kotlinc + javac + JUnit)
 
@@ -14,7 +14,7 @@ rm -rf /tmp/unittest && mkdir -p /tmp/unittest
 # Kotlin sources (main + test) — kotlinc emits no .class for .java files,
 # so the Java sources get a separate javac step below.
 /home/hatch/kotlinc/bin/kotlinc -J-Xmx2g -jvm-target 1.8 \
-  -cp "test-libs/junit-4.13.2.jar:test-libs/hamcrest-core-1.3.jar:test-libs/json-20240303.jar:/home/hatch/android-sdk/platforms/android-34/android.jar" -d /tmp/unittest \
+  -cp "test-libs/junit-4.13.2.jar:test-libs/hamcrest-core-1.3.jar:test-libs/json-20240303.jar:build-deps-extracted/core-1.12.0/classes.jar:/home/hatch/android-sdk/platforms/android-34/android.jar" -d /tmp/unittest \
   app/src/main/java/riiwa/shalattime/app/engine/PrayerCalculator.java \
   app/src/main/java/riiwa/shalattime/app/engine/PrayerTimes.kt \
   app/src/main/java/riiwa/shalattime/app/qibla/Qibla.java \
@@ -22,6 +22,10 @@ rm -rf /tmp/unittest && mkdir -p /tmp/unittest
   app/src/main/java/riiwa/shalattime/app/widget/StripState.kt \
   app/src/main/java/riiwa/shalattime/app/widget/WidgetDateFormat.kt \
   app/src/main/java/riiwa/shalattime/app/widget/MaterialColors.kt \
+  app/src/main/java/riiwa/shalattime/app/widget/WidgetBackground.kt \
+  app/src/main/java/riiwa/shalattime/app/location/Geocoder.kt \
+  app/src/main/java/riiwa/shalattime/app/location/LocationResolver.kt \
+  app/src/main/java/riiwa/shalattime/app/location/City.kt \
   app/src/main/java/riiwa/shalattime/app/data/Prayer.kt \
   app/src/main/java/riiwa/shalattime/app/data/Prefs.kt \
   app/src/main/java/riiwa/shalattime/app/data/DayTimes.kt \
@@ -36,6 +40,8 @@ rm -rf /tmp/unittest && mkdir -p /tmp/unittest
   app/src/test/java/riiwa/shalattime/app/widget/StripStateTest.kt \
   app/src/test/java/riiwa/shalattime/app/widget/WidgetDateFormatTest.kt \
   app/src/test/java/riiwa/shalattime/app/widget/MaterialColorsTest.kt \
+  app/src/test/java/riiwa/shalattime/app/widget/WidgetBackgroundTest.kt \
+  app/src/test/java/riiwa/shalattime/app/location/GeocoderTest.kt \
   app/src/test/java/riiwa/shalattime/app/data/ZakatEngineTest.kt \
   app/src/test/java/riiwa/shalattime/app/data/DayTimesTest.kt \
   app/src/test/java/riiwa/shalattime/app/ShareHelperTest.kt \
@@ -61,13 +67,15 @@ java -cp "/tmp/unittest:test-libs/junit-4.13.2.jar:test-libs/hamcrest-core-1.3.j
   riiwa.shalattime.app.widget.StripStateTest \
   riiwa.shalattime.app.widget.WidgetDateFormatTest \
   riiwa.shalattime.app.widget.MaterialColorsTest \
+  riiwa.shalattime.app.widget.WidgetBackgroundTest \
+  riiwa.shalattime.app.location.GeocoderTest \
   riiwa.shalattime.app.data.ZakatEngineTest \
   riiwa.shalattime.app.data.DayTimesTest \
   riiwa.shalattime.app.ShareHelperTest \
   riiwa.shalattime.app.online.OverpassClientTest
 ```
 
-**Result**: `OK (57 tests)`
+**Result**: `OK (77 tests)`
 
 ## Method 2: Gradle (CI runs this before the build)
 
@@ -115,6 +123,24 @@ Bearing math for the qibla compass (see the test file for cases).
 Widget state computation: current-prayer highlight (window semantics),
 next prayer for the alarm, before-Fajr / after-Isha edges, exact-moment
 boundary, Sunrise/Duha visibility toggles.
+
+### WidgetBackgroundTest (9 tests, 0.0.4)
+Strip-widget background modes: fresh install / never-chose ->
+transparent, legacy transparent / opacity 0 -> transparent, legacy
+opaque / light (opacity 100) -> solid, legacy dark at 90 ->
+translucent, stored mode wins, unknown values fall back to
+migration, background alpha per mode and SeekBar opacity.
+
+### GeocoderTest (11 tests, 0.0.4)
+Location-label formatter "<district>, <city>, <postcode> <CC>" on
+canned Nominatim responses (real responses fetched 2026-12-29):
+identical kecamatan/kabupaten names both shown ("Grobogan, Grobogan,
+58152 ID"), missing postcode (no dangling comma), Jakarta kecamatan +
+kota ("Pasar Manggis, Jakarta Selatan, 12850 ID"), distinct names,
+county-before-city (Purwodadi/Grobogan), "Kota " prefix strip,
+numeric-only part dropped ("03"), missing country code -> "ID" for
+Indonesian coordinates, null with no usable parts, names-only outside
+Indonesia, resolveCountryCode rules.
 
 ### ZakatEngineTest (6 tests, 0.0.2)
 Nisab math (85 g gold / 595 g silver), 2.5% due/not-due, Hanafi lower-of-two

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strip-widget location mark (0.0.4). Replaces the round map pin
+     (ic_pin): a navigation arrow pointing up-right, matching the
+     reference screenshot's mark next to the location name and the
+     original APK's widget location drawable (ic_near, a paper-plane /
+     navigation arrow in its widget header). The shape here is our own
+     vector path, traced from that drawable's alpha mask (IoU 0.95
+     against the original 36x36 mask) — no binary asset was copied.
+     Fill is black so RemoteViews setColorFilter tints it to the
+     widget's muted text color on every background mode. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M0,15 L35,1 L21,36 L17,32 L14,22 L4,19 Z" />
+</vector>

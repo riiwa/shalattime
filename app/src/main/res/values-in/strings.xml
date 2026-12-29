@@ -96,8 +96,8 @@
     <!-- Widget -->
     <string name="widget_settings">Widget</string>
     <string name="widget_background">Latar widget</string>
-    <string name="widget_dark">Gelap</string>
-    <string name="widget_light">Terang</string>
+    <string name="widget_solid">Solid</string>
+    <string name="widget_translucent">Translusen</string>
     <string name="widget_transparent">Transparan</string>
     <string name="show_sunrise">Tampilkan Terbit</string>
     <string name="show_duha">Tampilkan Duha</string>
@@ -271,7 +271,6 @@
 
     <!-- 0.0.3: widget options -->
     <string name="widget_options_title">Opsi widget &amp; pratinjau</string>
-    <string name="widget_opaque">Penuh</string>
     <string name="widget_opacity">Opasitas latar</string>
     <string name="widget_opacity_value">Opasitas latar: %1$d%%</string>
     <string name="widget_color">Warna widget</string>

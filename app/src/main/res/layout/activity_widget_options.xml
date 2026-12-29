@@ -4,7 +4,8 @@
      pref and re-renders the preview IN PLACE (same container, no activity
      recreate, scroll position kept) and pushes the change to the real
      widgets immediately — no remove/re-add. The preview container sits on
-     a mid-grey backdrop so the transparent background mode stays visible. -->
+     a black backdrop (0.0.4, was mid-grey) so the transparent background
+     mode shows as it looks on the user's dark wallpaper. -->
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/scrollOptions"
@@ -30,7 +31,7 @@
             android:id="@+id/previewBackdrop"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#808080"
+            android:background="#000000"
             android:padding="8dp"
             android:layout_marginBottom="16dp">
 
@@ -56,10 +57,9 @@
             android:orientation="horizontal"
             android:layout_marginBottom="8dp">
 
-            <RadioButton android:id="@+id/rbOptDark" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_dark" />
-            <RadioButton android:id="@+id/rbOptLight" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_light" />
+            <RadioButton android:id="@+id/rbOptSolid" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_solid" />
+            <RadioButton android:id="@+id/rbOptTranslucent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_translucent" />
             <RadioButton android:id="@+id/rbOptTransparent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_transparent" />
-            <RadioButton android:id="@+id/rbOptOpaque" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_opaque" />
 
         </RadioGroup>
 

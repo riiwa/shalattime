@@ -436,16 +436,16 @@
             android:layout_marginBottom="8dp">
 
             <RadioButton
-                android:id="@+id/rbWidgetDark"
+                android:id="@+id/rbWidgetSolid"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/widget_dark" />
+                android:text="@string/widget_solid" />
 
             <RadioButton
-                android:id="@+id/rbWidgetLight"
+                android:id="@+id/rbWidgetTranslucent"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/widget_light" />
+                android:text="@string/widget_translucent" />
 
             <RadioButton
                 android:id="@+id/rbWidgetTransparent"

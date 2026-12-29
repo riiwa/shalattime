@@ -2,8 +2,12 @@
 <!-- Main strip widget, 0.0.3: matches the user's reference screenshot
      exactly — Hijri + pin + district/city on ONE left-aligned top line,
      one row of times, a solid divider, then one row of labels, tight
-     full-bleed padding. Layout stability rules (bridge draft A, verified
-     against the original WidgetBuilder): 7 equal-weight columns, hidden
+     full-bleed padding. 0.0.4: the top-line mark is the reference's
+     navigation arrow (ic_location_arrow, not a pin), and the divider
+     sits flush under the times row (marginTop 0) so the highlighted
+     column's inverted box touches the line, as in the reference.
+     Layout stability rules (bridge draft A, verified against the
+     original WidgetBuilder): 7 equal-weight columns, hidden
      columns are INVISIBLE (slot kept, nothing reflows), top-row items are
      INVISIBLE when off (position kept) and the whole top row is GONE only
      when both are off. Colors are set in code (StripWidget) so the widget
@@ -36,11 +40,11 @@
             android:textColor="#FFFFFF" />
 
         <ImageView
-            android:id="@+id/ivStripPin"
+            android:id="@+id/ivStripLocationIcon"
             android:layout_width="12dp"
             android:layout_height="12dp"
             android:layout_marginStart="4dp"
-            android:src="@drawable/ic_pin"
+            android:src="@drawable/ic_location_arrow"
             android:contentDescription="@string/location" />
 
         <TextView
@@ -74,7 +78,7 @@
         android:id="@+id/stripDivider"
         android:layout_width="match_parent"
         android:layout_height="2dp"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="0dp"
         android:background="#FFFFFF" />
 
     <LinearLayout

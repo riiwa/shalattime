@@ -65,6 +65,11 @@ object LocationResolver {
             )
         }
         // Manual city fallback — surface WHY, don't silently keep stale data.
+        // The label is the cached reverse-geocode of the city centre
+        // when one exists, else the city's bundled fallback label
+        // (0.0.4: always kecamatan + kota + postcode + CC, never a bare
+        // city name). MainActivity's reverseAndCache refreshes the
+        // cached label when online.
         val cityName = prefs.selectedCity ?: Cities.JAKARTA.name
         val city = Cities.ALL.find { it.name == cityName } ?: Cities.JAKARTA
         val reason = when {
@@ -72,7 +77,19 @@ object LocationResolver {
             !hasPermission -> "permission_denied"
             else -> "gps_unavailable"
         }
-        return ResolvedLocation(city.name, city.latitude, city.longitude, city.timeZoneId, false, reason)
+        val label = cachedLabelOrNull(prefs, city.latitude, city.longitude)
+            ?: city.fallbackLabel
+        return ResolvedLocation(label, city.latitude, city.longitude, city.timeZoneId, false, reason)
+    }
+
+    /** Cached reverse-geocode label for coords, or null when uncached. */
+    private fun cachedLabelOrNull(prefs: Prefs, lat: Double, lon: Double): String? {
+        val key = Geocoder.cacheKey(lat, lon)
+        return if (prefs.lastGeocodeKey == key && !prefs.lastPlaceLabel.isNullOrBlank()) {
+            prefs.lastPlaceLabel
+        } else {
+            null
+        }
     }
 
     private fun cachedLabel(prefs: Prefs, lat: Double, lon: Double): String {

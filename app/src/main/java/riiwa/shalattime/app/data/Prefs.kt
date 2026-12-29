@@ -189,10 +189,27 @@ class Prefs(context: Context) {
     }
 
     // --- Strip widget ---
-    /** dark | light | transparent */
+    /** dark | light | transparent — 0.0.3 base shade. Kept in 0.0.4 as
+     * the background base for the Default widget color and as the
+     * migration source for the background mode; no longer a mode
+     * of its own (modes are solid / translucent / transparent). */
     var widgetBg: String
         get() = prefs.getString("widget_bg", "dark") ?: "dark"
         set(value) = prefs.edit().putString("widget_bg", value).apply()
+
+    /** Whether the legacy `widget_bg` key was ever written — false on
+     * fresh installs and on installs that never chose a background,
+     * which is how the 0.0.4 transparent default is told apart from
+     * an explicit legacy choice (see WidgetBackground.resolveMode). */
+    val hasWidgetBg: Boolean
+        get() = prefs.contains("widget_bg")
+
+    /** Raw stored background mode ("solid" | "translucent" |
+     * "transparent"), null if the user never picked one. Resolve it
+     * with WidgetBackground.resolveMode, never with a bare default. */
+    var widgetBgModeStored: String?
+        get() = prefs.getString("widget_bg_mode", null)
+        set(value) = prefs.edit().putString("widget_bg_mode", value).apply()
 
     var widgetShowSunrise: Boolean
         get() = prefs.getBoolean("widget_show_sunrise", true)

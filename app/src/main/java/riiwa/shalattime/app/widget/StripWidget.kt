@@ -24,12 +24,15 @@ import java.util.TimeZone
 /**
  * Main strip widget, restructured in 0.0.2 to match the user's reference
  * screenshot and reworked in 0.0.3 to match it exactly: Hijri date (bold
- * white) + pin + district/city on ONE left-aligned top line, one row of
- * times, a solid divider, then one row of labels. The current prayer
+ * white) + navigation arrow + district/city on ONE left-aligned top line,
+ * one row of times, a solid divider, then one row of labels. The current prayer
  * gets the reference's inverted box (white box + black text on the dark
  * strip; black box + white text on light) and its label turns white;
- * passed prayers are muted. Follows the widget color (custom picker or
- * theme preset), background mode + opacity, highlight current/next,
+ * passed prayers are muted. 0.0.4: the top-line mark is the original
+ * APK's navigation arrow (not a pin); the background has solid /
+ * translucent / transparent modes (default transparent); the divider
+ * sits flush under the times row so the highlight box touches it.
+ * Follows the widget color (custom picker or theme preset), background mode + opacity, highlight current/next,
  * date format, Terbit/Duha toggles, text size, 12h/24h, label language
  * (ID: Subuh/Terbit/Duha/Zuhur/Asar/Magrib/Isya — Jumat on Friday;
  * EN: Fajr/Sunrise/Duha/Dhuhr/Asr/Maghrib/Isha — Jumuah on Friday).
@@ -78,7 +81,7 @@ class StripWidget : AppWidgetProvider() {
          */
         fun buildRemoteViews(context: Context, forceBg: String? = null): RemoteViews {
             val prefs = Prefs(context)
-            val colors = ThemeHelper.widgetColors(context, prefs, forceBg)
+            val colors = ThemeHelper.stripWidgetColors(context, prefs, forceBg)
             val loc = LocationResolver.resolveSync(context, prefs)
             val today = Calendar.getInstance(TimeZone.getTimeZone(loc.tzId))
             val times = loadTimes(context, prefs, loc, today)
@@ -87,14 +90,14 @@ class StripWidget : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_strip)
             views.setInt(R.id.stripRoot, "setBackgroundColor", colors.background)
 
-            // --- Top line: Hijri date + pin + location, left-aligned like
+            // --- Top line: Hijri date + navigation arrow + location, left-aligned like
             // the reference. Hidden items are INVISIBLE (not GONE) so the
             // items that stay never shift position; the whole row is GONE
             // only when both are off.
             val showTop = prefs.widgetShowHijri || prefs.widgetShowLocation
             views.setViewVisibility(R.id.stripTopRow, if (showTop) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.tvStripHijri, if (prefs.widgetShowHijri) View.VISIBLE else View.INVISIBLE)
-            views.setViewVisibility(R.id.ivStripPin, if (prefs.widgetShowLocation) View.VISIBLE else View.INVISIBLE)
+            views.setViewVisibility(R.id.ivStripLocationIcon, if (prefs.widgetShowLocation) View.VISIBLE else View.INVISIBLE)
             views.setViewVisibility(R.id.tvStripLocation, if (prefs.widgetShowLocation) View.VISIBLE else View.INVISIBLE)
             if (prefs.widgetShowHijri) {
                 views.setTextViewText(R.id.tvStripHijri, hijri)
@@ -105,7 +108,7 @@ class StripWidget : AppWidgetProvider() {
                 // (Geocoder: village/suburb/town + city + country code).
                 views.setTextViewText(R.id.tvStripLocation, loc.label)
                 views.setTextColor(R.id.tvStripLocation, colors.muted)
-                views.setInt(R.id.ivStripPin, "setColorFilter", colors.muted)
+                views.setInt(R.id.ivStripLocationIcon, "setColorFilter", colors.muted)
             }
 
             // --- Times row + divider + labels row ---

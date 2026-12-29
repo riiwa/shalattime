@@ -41,18 +41,13 @@ object OngoingNotification {
             ).apply { description = "Persistent prayer-times strip in the notification shade" }
             nm.createNotificationChannel(channel)
         }
-        val colors = ThemeHelper.widgetColors(context, prefs)
-        // With a transparent background the strip sits on the system's
-        // notification card: force the color scheme to match the card
-        // (dark text on a light card in day mode), otherwise the white
-        // upcoming times are invisible on the white card.
-        val views = if (prefs.notifWidgetBg) {
-            StripWidget.buildRemoteViews(context)
-        } else {
-            StripWidget.buildRemoteViews(
-                context, forceBg = if (ThemeHelper.isNight(context)) "dark" else "light"
-            )
-        }
+        // The strip sits on the system's notification card: force the
+        // color scheme to match the card (dark text on a light card
+        // in day mode, light text at night), otherwise the upcoming
+        // times are invisible on the card.
+        val forceBg = if (ThemeHelper.isNight(context)) "dark" else "light"
+        val colors = ThemeHelper.stripWidgetColors(context, prefs, forceBg)
+        val views = StripWidget.buildRemoteViews(context, forceBg = forceBg)
         if (prefs.notifWidgetBg) {
             // Opaque card background (the original's notification_bgr).
             views.setInt(R.id.stripRoot, "setBackgroundColor", if (ThemeHelper.isNight(context)) {
@@ -79,7 +74,7 @@ object OngoingNotification {
             for (id in labelIds) views.setTextColor(id, colors.text)
         }
         if (!prefs.notifWidgetLocation) {
-            views.setViewVisibility(R.id.ivStripPin, View.INVISIBLE)
+            views.setViewVisibility(R.id.ivStripLocationIcon, View.INVISIBLE)
             views.setViewVisibility(R.id.tvStripLocation, View.INVISIBLE)
         }
         val intent = Intent(context, MainActivity::class.java)

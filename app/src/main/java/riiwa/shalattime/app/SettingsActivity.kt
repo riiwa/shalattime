@@ -21,6 +21,7 @@ import riiwa.shalattime.app.notification.BatteryHelper
 import riiwa.shalattime.app.notification.OngoingNotification
 import riiwa.shalattime.app.notification.PrayerAlarmReceiver
 import riiwa.shalattime.app.notification.SilentManager
+import riiwa.shalattime.app.widget.WidgetBackground
 import riiwa.shalattime.app.widget.WidgetPreviewActivity
 import riiwa.shalattime.app.widget.WidgetRefresh
 
@@ -331,16 +332,23 @@ class SettingsActivity : AppCompatActivity() {
 
     // --- Widget ---
     private fun setupWidget() {
-        when (prefs.widgetBg) {
-            "light" -> findViewById<RadioButton>(R.id.rbWidgetLight).isChecked = true
-            "transparent" -> findViewById<RadioButton>(R.id.rbWidgetTransparent).isChecked = true
-            else -> findViewById<RadioButton>(R.id.rbWidgetDark).isChecked = true
+        val mode = WidgetBackground.resolveMode(
+            prefs.widgetBgModeStored, prefs.widgetBg,
+            prefs.widgetBgOpacity, prefs.hasWidgetBg
+        )
+        when (mode) {
+            WidgetBackground.MODE_SOLID ->
+                findViewById<RadioButton>(R.id.rbWidgetSolid).isChecked = true
+            WidgetBackground.MODE_TRANSLUCENT ->
+                findViewById<RadioButton>(R.id.rbWidgetTranslucent).isChecked = true
+            else ->
+                findViewById<RadioButton>(R.id.rbWidgetTransparent).isChecked = true
         }
         findViewById<RadioGroup>(R.id.rgWidgetBg).setOnCheckedChangeListener { _, checkedId ->
-            prefs.widgetBg = when (checkedId) {
-                R.id.rbWidgetLight -> "light"
-                R.id.rbWidgetTransparent -> "transparent"
-                else -> "dark"
+            prefs.widgetBgModeStored = when (checkedId) {
+                R.id.rbWidgetSolid -> WidgetBackground.MODE_SOLID
+                R.id.rbWidgetTranslucent -> WidgetBackground.MODE_TRANSLUCENT
+                else -> WidgetBackground.MODE_TRANSPARENT
             }
             WidgetRefresh.updateAll(this)
         }

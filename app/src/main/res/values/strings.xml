@@ -96,8 +96,8 @@
     <!-- Widget -->
     <string name="widget_settings">Widget</string>
     <string name="widget_background">Widget background</string>
-    <string name="widget_dark">Dark</string>
-    <string name="widget_light">Light</string>
+    <string name="widget_solid">Solid</string>
+    <string name="widget_translucent">Translucent</string>
     <string name="widget_transparent">Transparent</string>
     <string name="show_sunrise">Show Sunrise</string>
     <string name="show_duha">Show Duha</string>
@@ -274,7 +274,6 @@
 
     <!-- 0.0.3: widget options -->
     <string name="widget_options_title">Widget options &amp; preview</string>
-    <string name="widget_opaque">Opaque</string>
     <string name="widget_opacity">Background opacity</string>
     <string name="widget_opacity_value">Background opacity: %1$d%%</string>
     <string name="widget_color">Widget color</string>

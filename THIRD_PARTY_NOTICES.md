@@ -7,7 +7,10 @@ If a source's license is unknown, that is stated explicitly.
 
 ShalatTime itself is a personal, undistributed project. No code from
 another app's APK was copied, and no original-app branding, name, icon,
-or signing key is used.
+or signing key is used — with one disclosed 0.0.4 exception, the
+widget location arrow (§1.7), whose shape was traced from the
+original APK's widget drawable at the user's explicit direction; no
+binary asset, code, or branding was taken.
 
 ## How to read this file
 
@@ -72,9 +75,30 @@ or signing key is used.
 - **License:** public domain (Arabic) / original (translations).
 
 ### 1.6 Icons and drawables (0.0.1)
-- `res/drawable/compass_needle.xml`, `res/drawable/ic_pin.xml`, the
-  launcher icon (`res/mipmap-anydpi-v26/`): original to this app, drawn
-  for ShalatTime. No third-party icon or font is bundled.
+- `res/drawable/compass_needle.xml`, the launcher icon
+  (`res/mipmap-anydpi-v26/`): original to this app, drawn for
+  ShalatTime. No third-party icon or font is bundled. (`ic_pin.xml`,
+  the 0.0.1–0.0.3 map pin, was deleted in 0.0.4.)
+
+### 1.7 Widget location arrow + city fallback labels (0.0.4)
+- `res/drawable/ic_location_arrow.xml` — **Source:** the shape of
+  the original abandoned app's widget location drawable `ic_near`
+  (a navigation arrow / paper plane in its `widget_layout.xml`
+  header, tinted with the widget text color). **What was taken:**
+  the shape only, re-drawn as our own vector path traced from the
+  drawable's alpha mask (IoU 0.95 against the original 36×36 mask);
+  no binary asset, code, or branding was copied. Ported at the
+  user's explicit direction for 0.0.4 ("check the original APK's
+  drawables first — port it if present"). Vetted: a static vector
+  shape, no code, no network, no tracking.
+- `location/Cities.kt` fallback labels — **Source:** Nominatim
+  (OpenStreetMap) reverse-geocode of each bundled city's centre
+  coordinates, fetched 2026-12-29 (see §5). **What was taken:** the
+  formatted district/city/postcode/country strings only (e.g.
+  "Pasar Manggis, Jakarta Selatan, 12850 ID"), computed with this
+  app's own formatter. **License:** OpenStreetMap data, ©
+  OpenStreetMap contributors, ODbL 1.0
+  (https://www.openstreetmap.org/copyright).
 
 ---
 
@@ -105,7 +129,7 @@ Full code comparison: `references/COMPARISON.md`.
 | `Mihrab` (mihrabhub/mihrab-phone — see 3.2) | Mihrab Waqf Source-Available License 2.0 | Named in the 0.0.1 README as consulted. Ideas only. |
 | `Bilal` — https://github.com/cdjalel/Bilal | License not verified | Named in the 0.0.1 README as consulted. Not cloned into `references/`. Ideas only. |
 | `dzikirqu` | GPL-3.0 (per 0.0.1 README; repo URL not recorded) | Named in the 0.0.1 README as consulted. Not cloned into `references/`. Ideas only. |
-| Original abandoned app "Prayer Times & Qibla 2.5.3" (APK) | Unknown (abandoned commercial app) | Decompiled with apktool/jadx for **behavior only** (package, version, SDK levels, permissions, activities, calculation behavior, ad/tracker wiring). No code, assets, branding, name, icon, package name, or signing key copied. See `re/RE-REPORT.md` (gitignored). |
+| Original abandoned app "Prayer Times & Qibla 2.5.3" (APK) | Unknown (abandoned commercial app) | Decompiled with apktool/jadx for **behavior only** (package, version, SDK levels, permissions, activities, calculation behavior, ad/tracker wiring). No code, assets, branding, name, icon, package name, or signing key copied — except the 0.0.4 widget location-arrow shape (§1.7), traced from its `ic_near` drawable at the user's explicit direction. See `re/RE-REPORT.md` (gitignored). |
 
 ### 3.2 0.0.2 references
 

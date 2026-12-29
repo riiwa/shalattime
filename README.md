@@ -1,6 +1,6 @@
 # ShalatTime — Offline-first Prayer Times App
 
-**PRE-RELEASE 0.0.3** (versionCode 3) — whole-app fidelity to the original APK (ads/analytics removed), widget rework, launcher icon.
+**PRE-RELEASE 0.0.4** (versionCode 4) — strip-widget patch: navigation-arrow location icon, solid/translucent/transparent background modes (default transparent), district + city + postcode location label, highlight box connected to the divider.
 **Package**: `riiwa.shalattime.app`
 **MinSDK**: 21 (Android 5.0) · **TargetSDK**: 34 (Android 14)
 
@@ -102,6 +102,19 @@ no ads, no trackers, no analytics, no Firebase, no Play Services.
   `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. Ask once, never nag;
   declining changes nothing else. Not published on any store, so no
   Play policy gating.
+
+## v0.0.4 (what's new)
+
+Small focused patch on the strip widget; everything else is 0.0.3.
+
+- **Location icon**: the top-line mark is now the reference screenshot's navigation arrow (paper-plane style, pointing up-right), traced from the original APK's widget drawable `ic_near` — the round map pin is gone. It tints with the widget's muted text color on every background mode.
+- **Background modes**: solid / translucent / transparent, in Widget options and in Settings → Widget (replacing dark/light/transparent/opaque). Solid is the widget color at full opacity; translucent is the same color at the opacity SeekBar value (the SeekBar is disabled in the other two modes, and switching modes never overwrites the stored opacity); transparent is no background at all. **Default is transparent** for fresh installs and for installs that never chose a background; installs that did choose migrate from what the old choice rendered (opaque/light → solid, dark at 90 → translucent, transparent/0 → transparent). The in-app preview now sits on a black backdrop so transparent shows as it looks on a dark wallpaper. The Prayer and Qibla widgets keep the 0.0.3 background behavior.
+- **Location label**: "<district>, <city>, <postcode> <CC>" — names only, no "Kecamatan"/"Kabupaten" words, both names even when identical ("Grobogan, Grobogan, 58152 ID"), postcode omitted cleanly when the geocode has none, country code always present (from the geocode, else "ID" for Indonesian coordinates). Jakarta renders kecamatan + kota ("Pasar Manggis, Jakarta Selatan, 12850 ID"). The manual-city fallback now renders in the same format (bundled per-city labels from real Nominatim lookups, e.g. Jakarta's), never a bare city name. Widget and main screen share the one string. Formatter unit-tested with canned Nominatim responses.
+- **Highlight box meets the divider**: the divider sits flush under the times row, so the current prayer's inverted box touches the line like the reference — verified pixel-identical times-row position across all three background modes (divider rows 301–304 in every mode; 0.0.3 had a 5 px gap).
+- **Tests**: 77 unit tests pass (was 57) — new: WidgetBackground (mode migration + alpha), Geocoder (label formatter on real Nominatim fixtures).
+- **Notes**: the Hijri date shows Rajab 20 on Dec 29 while the reference screenshot shows Rajab 19 — that is a calendar-convention difference, not a bug: this app uses Umm al-Qura (20 Rajab in Indonesia on Dec 29, 2026), the original app used the tabular calendar (19 Rajab). The Hijri shift option (±2 days) covers it.
+
+Deferred to the next release (checklist §15): tabbed main screen (D1), full country/city database (D2), per-prayer widget column picker (D3), custom azan file picker (D4), high-latitude selector (D5), notification glimpse/dismiss micro-options (D6), in-app help (D7), auto-scroll to highlight (D8).
 
 ## v0.0.3 (what's new)
 
