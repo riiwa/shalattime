@@ -62,6 +62,32 @@ object ThemeHelper {
         if (prefs.customAccentArgb != -1) prefs.customAccentArgb
         else presetPrimary(context, prefs.themePreset)
 
+    /**
+     * Tint an outlined nav button with the custom app accent (0.0.6):
+     * stroke + text in the accent; the theme preset still owns the
+     * default color when no custom accent is set. Safe on a plain
+     * Button (text only) when the view is not a MaterialButton.
+     */
+    fun tintOutlinedButton(button: android.view.View, accent: Int) {
+        val material = button as? com.google.android.material.button.MaterialButton
+        if (material != null) {
+            material.strokeColor = android.content.res.ColorStateList.valueOf(accent)
+            material.setTextColor(accent)
+        } else {
+            (button as? android.widget.Button)?.setTextColor(accent)
+        }
+    }
+
+    /**
+     * Tint a filled hub button with the custom app accent (0.0.6):
+     * background in the accent, text in the matching on-accent color
+     * ([MaterialColors.onColor]).
+     */
+    fun tintFilledButton(button: android.widget.Button, accent: Int) {
+        button.backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+        button.setTextColor(MaterialColors.onColor(accent))
+    }
+
     /** Mix a color toward white (amount 0 = color, 1 = white). */
     fun lighten(color: Int, amount: Float): Int {
         val a = amount.coerceIn(0f, 1f)

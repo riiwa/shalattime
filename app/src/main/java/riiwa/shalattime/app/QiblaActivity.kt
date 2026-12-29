@@ -14,27 +14,20 @@ import riiwa.shalattime.app.qibla.QiblaCompassView
 import kotlin.math.abs
 
 /**
- * Qibla finder, redesigned in 0.0.5 — simple yet modern, after the
- * pattern of hassaanjamil/hj-qibla-compass (Apache-2.0) and
- * medyas/flutter_qiblah (MIT): one clean circular compass with a Kaaba
- * marker at the bearing, a big degree readout, distance to Makkah, a
- * clear aligned state, and a calibration hint when the sensor is
- * unreliable. No extra panels.
- *
- * Fixes the old screen's cosmetic bug: the needle was static and the
- * "No compass sensor available" text overlapped it. The dial is now a
- * real rotating [QiblaCompassView], and when the device has no compass
- * sensor at all the dial is hidden (GONE) and the message sits in the
- * normal vertical flow below the readout — nothing can overlap
- * anything. Bearing/distance are always shown as text, with or without
- * a sensor. Bearing math is unchanged ([Qibla]: 295° / 7920 km for
- * Jakarta).
+ * Qibla finder, simplified in 0.0.6 to match the original APK's
+ * compass tab (live reference:
+ * `screenshots/original-apk/compass-tab.png`): the dial is just
+ * N/E/S/W letters, four diagonal ticks, a small north triangle and
+ * one green needle at the bearing — no degree readout, no distance
+ * text (the 0.0.5 screen led with a giant "295° / 7920 km" and hid
+ * the dial entirely when there was no sensor; the original always
+ * shows the dial, needle static north-up, with small no-sensor /
+ * warning icons). The dial still rotates with the sensor when one
+ * exists, with aligned/turn guidance and a calibration hint.
+ * Bearing math is unchanged ([Qibla]: 295° / 7920 km for Jakarta).
  */
 class QiblaActivity : AppCompatActivity() {
     private lateinit var prefs: Prefs
-    private lateinit var tvBearing: TextView
-    private lateinit var tvDirection: TextView
-    private lateinit var tvDistance: TextView
     private lateinit var compassView: QiblaCompassView
     private lateinit var tvStatus: TextView
     private lateinit var tvCalibration: TextView
@@ -49,9 +42,6 @@ class QiblaActivity : AppCompatActivity() {
         setContentView(R.layout.activity_qibla)
 
         prefs = Prefs(this)
-        tvBearing = findViewById(R.id.tvBearing)
-        tvDirection = findViewById(R.id.tvDirection)
-        tvDistance = findViewById(R.id.tvDistance)
         compassView = findViewById(R.id.compassView)
         tvStatus = findViewById(R.id.tvStatus)
         tvCalibration = findViewById(R.id.tvCalibration)
@@ -59,18 +49,13 @@ class QiblaActivity : AppCompatActivity() {
 
         val loc = LocationResolver.resolveSync(this, prefs)
         qiblaBearing = Qibla.bearing(loc.lat, loc.lon).toFloat()
-        val distance = Qibla.distance(loc.lat, loc.lon).toInt()
-
-        tvBearing.text = getString(R.string.degrees, qiblaBearing.toInt())
-        tvDirection.text = QiblaCompassState.toCardinalDirection(qiblaBearing)
-        tvDistance.text = getString(R.string.distance_to_kaaba, distance)
         compassView.qiblaBearing = qiblaBearing
 
         val sensor = CompassSensor(this)
         if (!sensor.isAvailable) {
-            // No sensor at all (Tinydroid included): hide the dial, show
-            // the message in the flow — no overlap, bearing still visible.
-            compassView.visibility = View.GONE
+            // No sensor at all (Tinydroid included): the dial stays
+            // visible, static north-up with the needle at the bearing
+            // — like the original — and one short note explains it.
             tvStatus.text = getString(R.string.no_compass)
             tvNoCompass.visibility = View.VISIBLE
             tvNoCompass.text = getString(R.string.qibla_no_sensor_detail)

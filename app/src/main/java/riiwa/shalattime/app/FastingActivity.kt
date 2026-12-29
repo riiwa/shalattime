@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.DayTimes
 import riiwa.shalattime.app.data.Prefs
+import riiwa.shalattime.app.data.TimetableFile
 import riiwa.shalattime.app.data.TrackerStore
 import riiwa.shalattime.app.engine.HijriDate
 import riiwa.shalattime.app.location.LocationResolver
@@ -60,7 +61,7 @@ class FastingActivity : AppCompatActivity() {
         tvHistory = findViewById(R.id.tvHistory)
 
         val todayCal = Calendar.getInstance(TimeZone.getTimeZone(tzId))
-        val dayTimes = DayTimes.offline(prefs, loc.lat, loc.lon, tzId, todayCal)
+        val dayTimes = DayTimes.offline(prefs, loc.lat, loc.lon, tzId, todayCal, TimetableFile.load(this))
         val fmt = SimpleDateFormat("HH:mm", Locale.getDefault()).apply {
             timeZone = TimeZone.getTimeZone(tzId)
         }

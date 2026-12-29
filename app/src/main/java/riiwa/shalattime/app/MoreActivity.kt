@@ -18,6 +18,16 @@ class MoreActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvTitle).setTextSize(
             TypedValue.COMPLEX_UNIT_SP, 24f * ThemeHelper.sizeMultiplier(prefs)
         )
+        // Custom app accent (0.0.6): tint the hub buttons with it.
+        if (prefs.customAccentArgb != -1) {
+            val accent = ThemeHelper.accentColor(this, prefs)
+            for (id in listOf(
+                R.id.btnZakat, R.id.btnQada, R.id.btnJournal,
+                R.id.btnFasting, R.id.btnMosques, R.id.btnQuran
+            )) {
+                ThemeHelper.tintFilledButton(findViewById<android.widget.Button>(id), accent)
+            }
+        }
         findViewById<TextView>(R.id.btnZakat).setOnClickListener {
             startActivity(Intent(this, ZakatActivity::class.java))
         }

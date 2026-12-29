@@ -56,7 +56,25 @@ data class DayTimes(
     }
 
     companion object {
-        fun offline(prefs: Prefs, lat: Double, lon: Double, tzId: String, date: Calendar): DayTimes {
+        /**
+         * One day of times. When a custom timetable file is active
+         * ([Prefs.useCustomTimetable] + [Prefs.useFileTime]) and it
+         * has a row for this day, the file times win over the
+         * calculation (the original's "use file time if available");
+         * otherwise the offline engine runs — never an empty screen.
+         * Callers pass `TimetableFile.load(context)` (null = no file).
+         */
+        fun offline(
+            prefs: Prefs, lat: Double, lon: Double, tzId: String, date: Calendar,
+            fileRows: List<TimetableFile.Row>? = null
+        ): DayTimes {
+            if (prefs.useFileTime && prefs.useCustomTimetable && fileRows != null) {
+                val row = TimetableFile.findRow(
+                    fileRows, date.get(Calendar.YEAR), date.get(Calendar.MONTH) + 1,
+                    date.get(Calendar.DAY_OF_MONTH)
+                )
+                if (row != null) return TimetableFile.toDayTimes(row, prefs.duhaOffsetMin, tzId, date)
+            }
             val calc = createCalculator(prefs)
             val cal = Calendar.getInstance(TimeZone.getTimeZone(tzId)).apply {
                 set(date.get(Calendar.YEAR), date.get(Calendar.MONTH), date.get(Calendar.DAY_OF_MONTH), 0, 0, 0)

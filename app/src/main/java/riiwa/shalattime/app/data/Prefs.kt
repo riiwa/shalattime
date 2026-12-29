@@ -93,6 +93,22 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean("auto_location", true)
         set(value) = prefs.edit().putBoolean("auto_location", value).apply()
 
+    // --- Custom timetable file (0.0.6, original-apk fidelity) ---
+    /** Times come from the user-picked CSV instead of calculation. */
+    var useCustomTimetable: Boolean
+        get() = prefs.getBoolean("use_custom_timetable", false)
+        set(value) = prefs.edit().putBoolean("use_custom_timetable", value).apply()
+
+    /** Location name the user typed when picking the file. */
+    var customTimetableName: String
+        get() = prefs.getString("custom_timetable_name", "") ?: ""
+        set(value) = prefs.edit().putString("custom_timetable_name", value).apply()
+
+    /** "Use file time if available" (original's KEY_USE_FILE, default true). */
+    var useFileTime: Boolean
+        get() = prefs.getBoolean("use_file_time", true)
+        set(value) = prefs.edit().putBoolean("use_file_time", value).apply()
+
     var lastLat: Double
         get() = prefs.getFloat("last_lat", 0f).toDouble()
         set(value) = prefs.edit().putFloat("last_lat", value.toFloat()).apply()

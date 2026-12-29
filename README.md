@@ -1,6 +1,6 @@
 # ShalatTime — Offline-first Prayer Times App
 
-**PRE-RELEASE 0.0.5** (versionCode 5) — bug-fix + polish: network error states with retry (Aladhan, Overpass mirror, gold-price fallback), GPS refresh + 6,511-city GeoNames picker, HSV/hex custom color that sticks (widget + app accent), 8-method calculation table with the selector jump fixed, Qibla compass redesign, Quran fonts (Amiri/KFGQPC/Scheherazade) + font setting, system-font default with Noto fallbacks, widget top-line tap opens widget settings.
+**PRE-RELEASE 0.0.6** (versionCode 6) — fixes the three bugs from the user's own 0.0.5 testing (location not updating, city selection not applying, no Indonesian cities in the picker), moves the Hijri shift into the calendar, reworks the ongoing notification to the original's strip-only placement, makes the app theme color fully custom, simplifies Qibla to the original's minimal compass, and adds the original's "Use timetable file" location path.
 **Package**: `riiwa.shalattime.app`
 **MinSDK**: 21 (Android 5.0) · **TargetSDK**: 34 (Android 14)
 
@@ -22,8 +22,9 @@ no ads, no trackers, no analytics, no Firebase, no Play Services.
   Next-prayer hero card with live HH:MM:SS countdown.
 - **Duha**: sunrise + configurable offset (default 20 min), shown in the
   main list and the strip widget.
-- **Qibla compass**: live compass (rotation sensor), bearing and distance
-  to the Kaaba.
+- **Qibla compass**: live compass (rotation sensor); the dial is minimal
+  like the original — N/E/S/W, diagonal ticks, one needle at the bearing.
+  No degree readout, no distance text (0.0.6).
 - **Monthly prayer timetable**: offline month view, swipe between months,
   today highlighted, tap a day for its times.
 - **Hijri calendar month view**: Hijri month grid mapped to Gregorian
@@ -103,6 +104,21 @@ no ads, no trackers, no analytics, no Firebase, no Play Services.
   `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. Ask once, never nag;
   declining changes nothing else. Not published on any store, so no
   Play policy gating.
+
+## v0.0.6 (what's new)
+
+Fixes the three bugs the user found testing 0.0.5 on their phone, plus the Hijri placement, notification placement, custom theme color, Qibla simplicity, and the timetable-file location path — all against the original APK's live behavior.
+
+- **Bug 1 — location not updating**: the fresh-fix path itself was sound, but the launch stacked two permission rationale dialogs (MainActivity asked once in `onCreate` and again from the silent refresh, with no showing-guard), granting permission never triggered a fresh fix (only a times recompute), and a permanent denial left Refresh silently doing nothing. Fixed: one guarded dialog, grant → fresh fix request, permanent denial → Snackbar with an Open Settings action, silent launch refresh never prompts. A failed fix still shows its readable reason ("Could not update location (gps_disabled) — keeping the previous one."). A live GPS fix still needs a real phone — Tinydroid has no GPS provider.
+- **Bug 2 — city selection not applying** (root cause, reproduced live): `LocationResolver.resolveSync` preferred a stored GPS fix over the manual city whenever auto-location was on, and picking a city never turned auto-location off — so the pick saved correctly and then did nothing. Fixed: picking a city now sets `autoLocation=false` (and unchecks the box), and the priority is now a single tested rule (`pickSource`: fresh GPS → stored GPS → manual city, GPS only while auto is on). Verified live: with a stored Surabaya fix showing, picking Jakarta flips the main screen to Jakarta times (Fajr 04:15, Isha 19:26).
+- **Bug 3 — no Indonesian cities in the picker**: the search itself worked; the empty-query list was the global top-100 by population, so the first screen showed Shanghai, Chongqing, Chengdu… and no Indonesian city without scrolling. Fixed: the empty query now lists Indonesian cities first (Jakarta, Surabaya, Bekasi, Bandung, Medan…), then the rest. Search "jakarta" returns exactly one hit, "Jakarta, ID".
+- **Hijri shift moved**: the ±2-day adjustment lived in Settings (as in the original's General, which is why it felt awkward) — it is now a row of buttons in the Hijri calendar, right above the "calculated dates" note, next to the Hijri dates it changes. Same ±2 range, same effect on the main screen and widget. Verified live: +1 day moves 21 → 22 Rajab 1448 H.
+- **Notification = strip only**: the ongoing notification used `DecoratedCustomViewStyle` + a "ShalatTime" title, so the shade showed app chrome above the strip. It now posts the strip RemoteViews as the whole content (custom content + big view, no title, no decorated style), on a new `shalat_widget_v2` channel (`IMPORTANCE_DEFAULT`; the old LOW channel is orphaned on existing installs, harmless). The date/location top row is one toggle, "Show date and location", default OFF — like the original — so by default the shade shows just the times row, divider, and labels. Verified live in the shade: clean white strip, Maghrib highlighted, no app name/icon/header. Android 12+ constraint, stated plainly: the system caps a collapsed custom view at 48 dp and may still apply its own template chrome on some versions — the full strip fits when expanded; a pixel-perfect strip on every Android 12+ device cannot be guaranteed from the app side.
+- **Custom app theme color**: the HSV-sliders + hex picker from the widget is now also in Settings → Appearance as "Custom color" for the app itself (main-screen hero accent, nav buttons, current-prayer highlight, More hub buttons), sitting next to the 6 presets with a "Use theme color" reset. Verified live: purple #7C4DFF applied to the main screen and surviving a force-stop restart. Scope, stated plainly: a runtime accent cannot recolor the whole Material theme — the preset stays the base theme (surfaces, dialogs, the Qibla needle), and the custom color tints the hero/nav/highlights. The widget color picker is unchanged.
+- **Qibla simplified**: the 0.0.5 redesign (Kaaba marker, degree readout, distance, aligned state) was over-built next to the original's minimal compass. Now: N/E/S/W letters, diagonal ticks, a small north triangle, one needle at the bearing; no degree readout, no distance. No-sensor case keeps the dial visible, static north-up, needle at the bearing, with the note that it can't turn. Verified live in Tinydroid (needle NW for Surabaya).
+- **"Use timetable file" location path**: the city picker now has the original's second path — pick a CSV (`date,fajr,sunrise,dhuhr,asr,maghrib,isha` per line, `d/M/yyyy` or ISO dates) and type the location name. File times override the calculation for that location (Imsak = Fajr − 10 min, Duha = sunrise + offset), with "Use file time if available" (default on) and Remove; when the file has no row for a day, the calculation is used. Verified live: a test file with Fajr 04:30 shows 04:30 on the main screen with the typed "Grobogan Test" label.
+- **Manual build version fix**: `build-no-gradle.sh` hardcoded `--version-code 5 --version-name "0.0.5"` in the aapt2 link step even though it already read the version name for the filename — a manual build produced an APK named v0.0.6 but badged 0.0.5. It now reads both from `app/build.gradle.kts` (single source of truth, same as CI).
+- **Tests**: 126 unit tests pass (was 113) — new: CityDatabase ID-first ordering + jakarta/bandung/surabaya search, LocationResolver source priority (incl. the city-pick case) + fix lifecycle, TimetableFile CSV parsing + Imsak/Duha derivation.
 
 ## v0.0.5 (what's new)
 
@@ -317,14 +333,15 @@ midnight/tahajjud (out of scope).
   in dark/light/transparent + a custom color, with per-option screenshots
   proving the layout does not shift. Live widget rendering needs a real launcher.
 - **Ongoing notification widget**: posts and renders in the shade (verified
-  live in 0.0.3 — the strip shows with all 7 times). Fixed in 0.0.3: with a
+  live in 0.0.3 and again in 0.0.6 — a swipe pulls the shade and the strip
+  shows with all 7 times, no app chrome). Fixed in 0.0.3: with a
   transparent background the strip now uses light text colors on a light
   shade card (before the fix the white upcoming times were invisible on the
-  white card). Re-verifying the fixed render in the shade was blocked —
-  Tinydroid's shade pull-down does not respond to synthetic swipes/keys,
-  and `dumpsys notification` / `service list` do not exist there ("no
-  binder"); the fix reuses the light color scheme already verified in the
-  light-mode preview, so it is implemented + reasoned, not re-verified live.
+  white card). Android 12+ caps a collapsed custom view at 48 dp and may
+  still apply its own template chrome — the full strip fits expanded; see
+  the v0.0.6 notes. The notification channel changed to `shalat_widget_v2`
+  in 0.0.6 (`IMPORTANCE_DEFAULT`); the old `shalat_widget` LOW channel is
+  orphaned on existing installs and can be deleted in system settings.
 - **Alarm → wake screen**: the receiver runs on broadcast (verified live,
   result=0, no crash) and WakeActivity renders when launched directly
   (verified). A live alarm fire was not observed end-to-end: on an unlocked,

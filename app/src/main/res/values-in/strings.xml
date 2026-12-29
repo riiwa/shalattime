@@ -21,6 +21,17 @@
     <string name="tasbih">Tasbih</string>
     <string name="duas">Doa</string>
     <string name="location">Lokasi</string>
+    <string name="save">Simpan</string>
+    <string name="use_timetable_file">Pakai file jadwal</string>
+    <string name="timetable_name_hint">Nama lokasi (cth. Grobogan)</string>
+    <string name="timetable_select_file">Pilih file</string>
+    <string name="timetable_no_file">Belum ada file dipilih</string>
+    <string name="timetable_file_chosen">File dipilih — ketuk Simpan untuk memakai</string>
+    <string name="timetable_file_set">File jadwal sudah dipasang</string>
+    <string name="timetable_invalid">File tidak berisi baris jadwal yang bisa dipakai (perlu tanggal,subuh,terbit,zuhur,asar,magrib,isya per baris)</string>
+    <string name="timetable_name_required">Isi nama lokasi dulu</string>
+    <string name="timetable_remove">Hapus</string>
+    <string name="use_file_time">Pakai waktu dari file bila tersedia</string>
     <string name="select_city">Pilih kota</string>
     <string name="use_gps">Gunakan GPS</string>
     <string name="calculation_method">Metode perhitungan</string>
@@ -62,7 +73,7 @@
     <string name="qibla_turn_left">Belok kiri %1$d° (arah %2$d°)</string>
     <string name="qibla_calibrate">Kompas tidak akurat — gerakkan ponsel membentuk angka 8 untuk kalibrasi.</string>
     <string name="qibla_waiting">Menunggu kompas…</string>
-    <string name="qibla_no_sensor_detail">Perangkat ini tidak memiliki sensor kompas, jadi dial tidak bisa berputar. Arah kiblat dari lokasi Anda tertera di atas.</string>
+    <string name="qibla_no_sensor_detail">Tidak ada sensor kompas, jadi dial tidak bisa berputar — jarum menunjukkan arah kiblat pada dial utara.</string>
     <string name="past">lewat</string>
     <string name="permission_denied">Izin lokasi ditolak</string>
 
@@ -84,6 +95,10 @@
     <!-- Appearance -->
     <string name="appearance">Tampilan</string>
     <string name="theme_color">Warna tema</string>
+    <string name="pick_color">Pilih warna</string>
+    <string name="use_theme_color">Pakai warna tema</string>
+    <string name="location_permission_denied_permanent">Izin lokasi mati — nyalakan di Pengaturan untuk memakai GPS.</string>
+    <string name="open_settings">Buka Pengaturan</string>
     <string name="theme_mode">Mode tema</string>
     <string name="mode_system">Sistem</string>
     <string name="mode_light">Terang</string>
@@ -370,7 +385,7 @@
     <string name="notif_widget_toggle">Tampilkan jadwal salat di notifikasi tetap</string>
     <string name="notif_widget_bgr">Latar notifikasi</string>
     <string name="notif_widget_inverse">Warna teks terbalik</string>
-    <string name="notif_widget_location">Tampilkan lokasi di notifikasi</string>
+    <string name="notif_widget_location">Tampilkan tanggal dan lokasi</string>
     <string name="notif_widget_icon">Tampilkan ikon di notifikasi</string>
     <string name="test_alert">Kirim pengingat uji</string>
     <string name="test_alert_sent">Pengingat uji terkirim.</string>

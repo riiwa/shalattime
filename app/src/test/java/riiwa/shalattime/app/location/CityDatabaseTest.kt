@@ -34,6 +34,33 @@ class CityDatabaseTest {
     }
 
     @Test
+    fun `search jakarta bandung surabaya returns the ID cities`() {
+        val cities = CityDatabase.parse(rows)
+        for (q in listOf("jakarta", "bandung", "surabaya")) {
+            val hits = CityDatabase.search(cities, q)
+            assertEquals(1, hits.size)
+            assertEquals("ID", hits[0].countryCode)
+        }
+        // Mixed case + surrounding spaces still match.
+        assertEquals("Jakarta", CityDatabase.search(cities, "  JAKARTA ").first().name)
+        assertEquals("Bandung", CityDatabase.search(cities, "Bandung").first().name)
+    }
+
+    @Test
+    fun `empty query lists Indonesian cities first`() {
+        val cities = CityDatabase.parse(rows)
+        val hits = CityDatabase.search(cities, "")
+        // ID first, in file (population) order, then the rest.
+        assertEquals(listOf("Jakarta", "Bandung", "Surabaya"), hits.take(3).map { it.name })
+        assertEquals(listOf("Singapore", "Kuala Lumpur", "Mecca"), hits.drop(3).map { it.name })
+        // The first screen of the picker shows an Indonesian city.
+        assertEquals("ID", hits.first().countryCode)
+        // Limit still caps the total.
+        assertEquals(2, CityDatabase.search(cities, "", limit = 2).size)
+        assertEquals("Jakarta", CityDatabase.search(cities, "", limit = 2).first().name)
+    }
+
+    @Test
     fun `search matches names first and caps results`() {
         val cities = CityDatabase.parse(rows)
         val hits = CityDatabase.search(cities, "jak")

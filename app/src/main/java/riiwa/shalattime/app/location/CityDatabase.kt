@@ -54,12 +54,32 @@ object CityDatabase {
     /**
      * Type-to-filter search: substring match on the city name first,
      * then on "name, CC" / country code, capped at [limit] rows.
-     * Empty query returns the largest cities first (the file is
-     * already population-sorted).
+     * Empty query returns Indonesian cities first (the app is
+     * Indonesian-first and its users open the picker looking for
+     * one — 0.0.5 listed the 100 largest cities on Earth, so the
+     * first screen showed no Indonesian city at all and users
+     * concluded there were none), then the rest by population.
+     * The file is already population-sorted, so both halves keep
+     * that order.
      */
     fun search(cities: List<DbCity>, query: String, limit: Int = 100): List<DbCity> {
         val q = query.trim().lowercase()
-        if (q.isEmpty()) return cities.take(limit)
+        if (q.isEmpty()) {
+            val idFirst = ArrayList<DbCity>(limit)
+            for (c in cities) {
+                if (c.countryCode == "ID") {
+                    idFirst.add(c)
+                    if (idFirst.size >= limit) return idFirst
+                }
+            }
+            for (c in cities) {
+                if (c.countryCode != "ID") {
+                    idFirst.add(c)
+                    if (idFirst.size >= limit) break
+                }
+            }
+            return idFirst
+        }
         val nameHits = ArrayList<DbCity>()
         val ccHits = ArrayList<DbCity>()
         for (c in cities) {

@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import riiwa.shalattime.app.data.DayTimes
 import riiwa.shalattime.app.data.Prefs
+import riiwa.shalattime.app.data.TimetableFile
 import riiwa.shalattime.app.engine.HijriDate
 import riiwa.shalattime.app.location.LocationResolver
 import java.text.SimpleDateFormat
@@ -96,8 +97,51 @@ class CalendarActivity : AppCompatActivity() {
                 rebuild()
             }
         }
+        // Hijri date adjustment (0.0.6 — moved here from Settings, next
+        // to the Hijri dates it changes): same ±2 range, same effect
+        // on the displayed Hijri date and the widget. The buttons
+        // highlight the current shift; a tap rebuilds the grid.
+        setupHijriShift()
 
         rebuild()
+    }
+
+    private fun setupHijriShift() {
+        val buttons = mapOf(
+            -2 to R.id.btnShiftMinus2,
+            -1 to R.id.btnShiftMinus,
+            0 to R.id.btnShift0,
+            1 to R.id.btnShiftPlus,
+            2 to R.id.btnShiftPlus2
+        )
+        fun markSelected() {
+            val accent = ThemeHelper.accentColor(this, prefs)
+            val onSurface = resolveColor(com.google.android.material.R.attr.colorOnSurface)
+            for ((shift, id) in buttons) {
+                val btn = findViewById<Button>(id)
+                if (shift == prefs.hijriShift) {
+                    btn.setTextColor(accent)
+                    ThemeHelper.tintOutlinedButton(btn, accent)
+                } else {
+                    btn.setTextColor(onSurface)
+                    ThemeHelper.tintOutlinedButton(btn, onSurface)
+                }
+            }
+        }
+        markSelected()
+        for ((shift, id) in buttons) {
+            findViewById<Button>(id).setOnClickListener {
+                prefs.hijriShift = shift
+                markSelected()
+                rebuild()
+            }
+        }
+    }
+
+    private fun resolveColor(attr: Int): Int {
+        val tv = android.util.TypedValue()
+        theme.resolveAttribute(attr, tv, true)
+        return tv.data
     }
 
     private fun moveMonth(delta: Int) {
@@ -170,7 +214,7 @@ class CalendarActivity : AppCompatActivity() {
         val dateFmt = SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault()).apply {
             timeZone = tz
         }
-        val times = DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, sel)
+        val times = DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, sel, TimetableFile.load(this))
         val isToday = sel.get(Calendar.YEAR) == Calendar.getInstance(tz).get(Calendar.YEAR) &&
             sel.get(Calendar.DAY_OF_YEAR) == Calendar.getInstance(tz).get(Calendar.DAY_OF_YEAR)
         val hijriText = if (isToday) {

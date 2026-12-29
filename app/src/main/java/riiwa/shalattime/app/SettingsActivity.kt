@@ -2,21 +2,25 @@ package riiwa.shalattime.app
 
 import android.app.AlertDialog
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import com.google.android.material.button.MaterialButton
 import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.slider.Slider
 import riiwa.shalattime.app.data.CalculationMethods
 import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.Prefs
+import riiwa.shalattime.app.data.TimetableFile
 import riiwa.shalattime.app.location.Cities
 import riiwa.shalattime.app.location.CityDatabase
 import riiwa.shalattime.app.notification.BatteryHelper
@@ -30,6 +34,30 @@ import riiwa.shalattime.app.widget.WidgetRefresh
 class SettingsActivity : AppCompatActivity() {
     private lateinit var prefs: Prefs
 
+    // Custom timetable file (0.0.6): the file text picked via the
+    // system picker, held until the user taps Save in the dialog.
+    private var pendingTimetableText: String? = null
+    private var timetableDialog: AlertDialog? = null
+
+    private val timetablePicker =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+            if (uri == null) {
+                showTimetableFileDialog()
+                return@registerForActivityResult
+            }
+            val text = try {
+                contentResolver.openInputStream(uri)?.bufferedReader()?.readText()
+            } catch (e: Exception) {
+                null
+            }
+            if (text.isNullOrBlank() || TimetableFile.parseCsv(text).isEmpty()) {
+                Toast.makeText(this, R.string.timetable_invalid, Toast.LENGTH_LONG).show()
+            } else {
+                pendingTimetableText = text
+            }
+            showTimetableFileDialog()
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
@@ -42,7 +70,6 @@ class SettingsActivity : AppCompatActivity() {
         setupAsr()
         setupAppearance()
         setupFonts()
-        setupHijri()
         setupOnline()
         setupAlarmSound()
         setupDefaults()
@@ -67,9 +94,16 @@ class SettingsActivity : AppCompatActivity() {
         val btnSelectCity = findViewById<Button>(R.id.btnSelectCity)
         val cbAutoLocation = findViewById<CheckBox>(R.id.cbAutoLocation)
         cbAutoLocation.isChecked = prefs.autoLocation
-        val cityName = prefs.selectedCity ?: Cities.JAKARTA.name
-        val city = Cities.ALL.find { it.name == cityName } ?: Cities.JAKARTA
-        btnSelectCity.text = city.name
+        // The button shows the picked city by name — including DB-only
+        // cities (0.0.6): 0.0.5 looked it up in the 10-city list and
+        // showed "Jakarta" for any city outside it. With a custom
+        // timetable file active, it shows the file's location name.
+        btnSelectCity.text =
+            if (prefs.useCustomTimetable && prefs.customTimetableName.isNotBlank()) {
+                prefs.customTimetableName
+            } else {
+                prefs.selectedCity ?: Cities.JAKARTA.name
+            }
 
         btnSelectCity.setOnClickListener {
             // Searchable city picker (0.0.5): the bundled GeoNames DB
@@ -90,6 +124,11 @@ class SettingsActivity : AppCompatActivity() {
             val dialog = AlertDialog.Builder(this)
                 .setTitle(R.string.select_city)
                 .setView(dialogView)
+                // Second path from the original's Location dialog
+                // (0.0.6): "Use timetable file" next to search.
+                .setNeutralButton(R.string.use_timetable_file) { _, _ ->
+                    showTimetableFileDialog()
+                }
                 .show()
             Thread {
                 val all = CityDatabase.load(this, riiwa.shalattime.app.R.raw.cities)
@@ -110,7 +149,16 @@ class SettingsActivity : AppCompatActivity() {
                         list.setOnItemClickListener { _, _, pos, _ ->
                             val picked = hits[pos]
                             prefs.setSelectedDbCity(picked)
+                            // Picking a city means manual location (0.0.6):
+                            // 0.0.5 saved the city but left auto-location
+                            // on, so resolveSync kept preferring the
+                            // stored GPS fix and the pick visibly did
+                            // nothing. Turn auto off + refresh widgets
+                            // so the new city applies immediately.
+                            prefs.autoLocation = false
+                            cbAutoLocation.isChecked = false
                             btnSelectCity.text = picked.name
+                            WidgetRefresh.updateAll(this)
                             dialog.dismiss()
                         }
                     }
@@ -132,6 +180,92 @@ class SettingsActivity : AppCompatActivity() {
                 // Re-ask for permission on return to Main, if needed.
                 prefs.locationPermissionAsked = false
             }
+        }
+    }
+
+    // --- Custom timetable file (0.0.6, original-apk fidelity) ---
+    //
+    // The original's Location dialog offers "Use timetable file" next
+    // to "Search location": the user picks a CSV (date,fajr,sunrise,
+    // dhuhr,asr,maghrib,isha per line) and types the location name.
+    // The file's times then override the calculation for that
+    // location; coords still come from the selected city.
+    private fun showTimetableFileDialog() {
+        val hasFile = prefs.useCustomTimetable || TimetableFile.exists(this)
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(32, 16, 32, 16)
+        }
+        val nameInput = EditText(this).apply {
+            hint = getString(R.string.timetable_name_hint)
+            setText(prefs.customTimetableName)
+        }
+        val status = TextView(this).apply {
+            text = when {
+                pendingTimetableText != null -> getString(R.string.timetable_file_chosen)
+                hasFile -> getString(R.string.timetable_file_set)
+                else -> getString(R.string.timetable_no_file)
+            }
+        }
+        val btnSelect = Button(this).apply {
+            text = getString(R.string.timetable_select_file)
+            setOnClickListener {
+                timetableDialog?.dismiss()
+                timetablePicker.launch("*/*")
+            }
+        }
+        val cbUseFile = CheckBox(this).apply {
+            text = getString(R.string.use_file_time)
+            isChecked = prefs.useFileTime
+        }
+        layout.addView(nameInput)
+        layout.addView(status)
+        layout.addView(btnSelect)
+        layout.addView(cbUseFile)
+        val builder = AlertDialog.Builder(this)
+            .setTitle(R.string.use_timetable_file)
+            .setView(layout)
+            .setPositiveButton(R.string.save, null)
+            .setNegativeButton(android.R.string.cancel, null)
+        if (hasFile) {
+            builder.setNeutralButton(R.string.timetable_remove) { _, _ ->
+                TimetableFile.delete(this)
+                prefs.useCustomTimetable = false
+                prefs.customTimetableName = ""
+                pendingTimetableText = null
+                findViewById<Button>(R.id.btnSelectCity)?.text =
+                    prefs.selectedCity ?: Cities.JAKARTA.name
+                WidgetRefresh.updateAll(this)
+            }
+        }
+        val dialog = builder.show()
+        timetableDialog = dialog
+        // Validate on Save without auto-dismissing: a missing name or
+        // a missing file must not silently "save" nothing.
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val name = nameInput.text.toString().trim()
+            if (name.isEmpty()) {
+                Toast.makeText(this, R.string.timetable_name_required, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val text = pendingTimetableText
+            if (text != null) {
+                TimetableFile.save(this, text)
+            } else if (!TimetableFile.exists(this)) {
+                Toast.makeText(this, R.string.timetable_no_file, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            prefs.customTimetableName = name
+            prefs.useCustomTimetable = true
+            prefs.useFileTime = cbUseFile.isChecked
+            // A file location is a manual location, like picking a
+            // city: GPS must not override its label/times.
+            prefs.autoLocation = false
+            findViewById<CheckBox>(R.id.cbAutoLocation)?.isChecked = false
+            findViewById<Button>(R.id.btnSelectCity)?.text = name
+            pendingTimetableText = null
+            WidgetRefresh.updateAll(this)
+            dialog.dismiss()
         }
     }
 
@@ -237,6 +371,7 @@ class SettingsActivity : AppCompatActivity() {
                 recreate()
             }
         }
+        setupCustomAccent()
 
         when (prefs.themeMode) {
             "light" -> findViewById<RadioButton>(R.id.rbModeLight).isChecked = true
@@ -265,6 +400,123 @@ class SettingsActivity : AppCompatActivity() {
             }
             recreate()
         }
+    }
+
+    // --- Custom app accent (0.0.6) ---
+    //
+    // The HSV-sliders + hex-input picker from the widget color picker
+    // (0.0.5), in a dialog, writing ONLY prefs.customAccentArgb —
+    // the widget's own color (widgetColorArgb) is untouched. The
+    // accent applies to the main screen (hero, nav buttons,
+    // current-prayer highlight) on top of the preset theme; "Use theme
+    // color" resets it (-1), the same reset pattern as the widget
+    // color. It persists in prefs, so it survives restarts.
+    private fun setupCustomAccent() {
+        val preview = findViewById<View>(R.id.vwAccentPreview)
+        val hexLabel = findViewById<TextView>(R.id.tvAccentHex)
+        fun syncRow() {
+            val custom = prefs.customAccentArgb
+            if (custom == -1) {
+                preview.setBackgroundColor(ThemeHelper.presetPrimary(this, prefs.themePreset))
+                hexLabel.text = getString(R.string.theme_color)
+            } else {
+                preview.setBackgroundColor(custom)
+                hexLabel.text = riiwa.shalattime.app.widget.CustomColor.formatHex(custom)
+            }
+        }
+        syncRow()
+        findViewById<Button>(R.id.btnPickAccent).setOnClickListener {
+            showAccentPickerDialog { syncRow() }
+        }
+        findViewById<Button>(R.id.btnResetAccent).setOnClickListener {
+            prefs.customAccentArgb = -1
+            syncRow()
+        }
+    }
+
+    private fun showAccentPickerDialog(onApplied: () -> Unit) {
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+        }
+        fun label(text: String) = TextView(this).apply {
+            this.text = text
+            textSize = 14f
+        }
+        fun slider(max: Int, progress: Int) =
+            android.widget.SeekBar(this).apply {
+                this.max = max
+                this.progress = progress
+            }
+        val stored = prefs.customAccentArgb
+        val (h0, s0, v0) = if (stored != -1) {
+            riiwa.shalattime.app.widget.CustomColor.argbToHsv(stored)
+        } else {
+            riiwa.shalattime.app.widget.CustomColor.argbToHsv(
+                ThemeHelper.presetPrimary(this, prefs.themePreset)
+            )
+        }
+        val sbHue = slider(360, h0.toInt())
+        val sbSat = slider(100, s0.toInt())
+        val sbVal = slider(100, v0.toInt())
+        val etHex = android.widget.EditText(this).apply {
+            hint = "#RRGGBB"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+        }
+        val preview = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (48 * resources.displayMetrics.density).toInt()
+            ).apply { topMargin = pad / 2 }
+        }
+        fun currentHsv() = riiwa.shalattime.app.widget.CustomColor.hsvToArgb(
+            sbHue.progress.toFloat(), sbSat.progress.toFloat(), sbVal.progress.toFloat()
+        )
+        fun refreshFromSliders() {
+            val c = currentHsv()
+            preview.setBackgroundColor(c)
+            etHex.setText(riiwa.shalattime.app.widget.CustomColor.formatHex(c))
+        }
+        val listener = object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: android.widget.SeekBar?, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                refreshFromSliders()
+            }
+            override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) {}
+        }
+        sbHue.setOnSeekBarChangeListener(listener)
+        sbSat.setOnSeekBarChangeListener(listener)
+        sbVal.setOnSeekBarChangeListener(listener)
+        layout.addView(label("Hue")); layout.addView(sbHue)
+        layout.addView(label("Saturation")); layout.addView(sbSat)
+        layout.addView(label("Value")); layout.addView(sbVal)
+        layout.addView(preview)
+        layout.addView(etHex)
+        refreshFromSliders()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.custom_color)
+            .setView(layout)
+            .setPositiveButton(R.string.color_apply) { _, _ ->
+                val typed = etHex.text.toString()
+                val fromHex = riiwa.shalattime.app.widget.CustomColor.parseHex(typed)
+                when {
+                    fromHex != null -> {
+                        prefs.customAccentArgb = fromHex
+                        onApplied()
+                    }
+                    typed.isBlank() -> {
+                        prefs.customAccentArgb = currentHsv()
+                        onApplied()
+                    }
+                    else -> android.widget.Toast.makeText(
+                        this, R.string.color_invalid_hex, android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     // --- Fonts (0.0.5; pattern: QuranyApp stable-key prefs + code-applied
@@ -320,26 +572,6 @@ class SettingsActivity : AppCompatActivity() {
         }
         findViewById<RadioGroup>(R.id.rgAsr).setOnCheckedChangeListener { _, checkedId ->
             prefs.asrJuristic = if (checkedId == R.id.rbAsrHanafi) "hanafi" else "shafi"
-        }
-    }
-
-    // --- Hijri date ---
-    private fun setupHijri() {
-        when (prefs.hijriShift) {
-            -2 -> findViewById<RadioButton>(R.id.rbShiftMinus2).isChecked = true
-            -1 -> findViewById<RadioButton>(R.id.rbShiftMinus).isChecked = true
-            1 -> findViewById<RadioButton>(R.id.rbShiftPlus).isChecked = true
-            2 -> findViewById<RadioButton>(R.id.rbShiftPlus2).isChecked = true
-            else -> findViewById<RadioButton>(R.id.rbShift0).isChecked = true
-        }
-        findViewById<RadioGroup>(R.id.rgHijriShift).setOnCheckedChangeListener { _, checkedId ->
-            prefs.hijriShift = when (checkedId) {
-                R.id.rbShiftMinus2 -> -2
-                R.id.rbShiftMinus -> -1
-                R.id.rbShiftPlus -> 1
-                R.id.rbShiftPlus2 -> 2
-                else -> 0
-            }
         }
     }
 

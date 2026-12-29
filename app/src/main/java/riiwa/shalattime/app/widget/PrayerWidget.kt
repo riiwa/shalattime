@@ -16,6 +16,7 @@ import riiwa.shalattime.app.ThemeHelper
 import riiwa.shalattime.app.data.DayTimes
 import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.Prefs
+import riiwa.shalattime.app.data.TimetableFile
 import riiwa.shalattime.app.location.LocationResolver
 import riiwa.shalattime.app.location.ResolvedLocation
 import java.text.SimpleDateFormat
@@ -66,7 +67,7 @@ class PrayerWidget : AppWidgetProvider() {
             val loc = LocationResolver.resolveSync(context, prefs)
             val colors = ThemeHelper.widgetColors(context, prefs)
             val today = Calendar.getInstance(TimeZone.getTimeZone(loc.tzId))
-            val times = loadTimes(prefs, loc, today)
+            val times = loadTimes(context, prefs, loc, today)
             val list = times.list()
             val now = System.currentTimeMillis()
             val next = list[times.nextIndex(now)]
@@ -100,7 +101,7 @@ class PrayerWidget : AppWidgetProvider() {
             }
         }
 
-        private fun loadTimes(prefs: Prefs, loc: ResolvedLocation, today: Calendar): DayTimes {
+        private fun loadTimes(context: Context, prefs: Prefs, loc: ResolvedLocation, today: Calendar): DayTimes {
             val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
                 timeZone = TimeZone.getTimeZone(loc.tzId)
             }.format(today.time)
@@ -113,7 +114,7 @@ class PrayerWidget : AppWidgetProvider() {
                     isFriday = today.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
                 )
             }
-            return DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today)
+            return DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today, TimetableFile.load(context))
         }
 
         private fun getPrayerName(context: Context, prayer: Prayer): String = when (prayer) {
@@ -139,7 +140,7 @@ class PrayerWidget : AppWidgetProvider() {
             val prefs = Prefs(context)
             val loc = LocationResolver.resolveSync(context, prefs)
             val today = Calendar.getInstance(TimeZone.getTimeZone(loc.tzId))
-            val times = loadTimes(prefs, loc, today)
+            val times = loadTimes(context, prefs, loc, today)
             WidgetRefresh.scheduleExactAlarm(context, times.list()[times.nextIndex()].time)
         }
     }

@@ -21,6 +21,17 @@
     <string name="tasbih">Tasbih</string>
     <string name="duas">Duas</string>
     <string name="location">Location</string>
+    <string name="save">Save</string>
+    <string name="use_timetable_file">Use timetable file</string>
+    <string name="timetable_name_hint">Location name (e.g. Grobogan)</string>
+    <string name="timetable_select_file">Select file</string>
+    <string name="timetable_no_file">No file selected</string>
+    <string name="timetable_file_chosen">File selected — tap Save to use it</string>
+    <string name="timetable_file_set">A timetable file is already set</string>
+    <string name="timetable_invalid">That file has no usable timetable rows (need date,fajr,sunrise,dhuhr,asr,maghrib,isha per line)</string>
+    <string name="timetable_name_required">Type a location name first</string>
+    <string name="timetable_remove">Remove</string>
+    <string name="use_file_time">Use file time if available</string>
     <string name="select_city">Select city</string>
     <string name="use_gps">Use GPS</string>
     <string name="calculation_method">Calculation method</string>
@@ -62,7 +73,7 @@
     <string name="qibla_turn_left">Turn left %1$d° (heading %2$d°)</string>
     <string name="qibla_calibrate">Compass unreliable — move your phone in a figure-8 to calibrate it.</string>
     <string name="qibla_waiting">Waiting for compass…</string>
-    <string name="qibla_no_sensor_detail">This device has no compass sensor, so the dial can’t turn. The Qibla bearing from your location is shown above.</string>
+    <string name="qibla_no_sensor_detail">No compass sensor, so the dial can’t turn — the needle shows the Qibla bearing on a north-up dial.</string>
     <string name="past">passed</string>
     <string name="permission_denied">Location permission denied</string>
 
@@ -84,6 +95,10 @@
     <!-- Appearance -->
     <string name="appearance">Appearance</string>
     <string name="theme_color">Theme color</string>
+    <string name="pick_color">Pick a color</string>
+    <string name="use_theme_color">Use theme color</string>
+    <string name="location_permission_denied_permanent">Location permission is off — turn it on in Settings to use GPS.</string>
+    <string name="open_settings">Open Settings</string>
     <string name="theme_mode">Theme mode</string>
     <string name="mode_system">System</string>
     <string name="mode_light">Light</string>
@@ -373,7 +388,7 @@
     <string name="notif_widget_toggle">Show prayer times in a persistent notification</string>
     <string name="notif_widget_bgr">Notification background</string>
     <string name="notif_widget_inverse">Inverse text color</string>
-    <string name="notif_widget_location">Show location in notification</string>
+    <string name="notif_widget_location">Show date and location</string>
     <string name="notif_widget_icon">Show icon in notification</string>
     <string name="test_alert">Send test alert</string>
     <string name="test_alert_sent">Test alert sent.</string>

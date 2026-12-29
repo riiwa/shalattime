@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Qibla finder, redesigned 0.0.5: one clean circular dial, big degree
-     readout, distance, aligned/turn guidance, calibration hint. Plain
-     vertical flow in a ScrollView — the no-sensor message sits below
-     the dial in the flow, so it can never overlap the compass (the old
-     ConstraintLayout overlaid tvNoCompass on top of ivCompass). -->
+<!-- Qibla finder, simplified 0.0.6 to the original's compass tab:
+     dial only (letters, diagonal ticks, north triangle, green
+     needle), a status line, a calibration hint, and a short
+     no-sensor note. No degree readout, no distance text. -->
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -16,32 +15,6 @@
         android:orientation="vertical"
         android:gravity="center_horizontal"
         android:padding="24dp">
-
-        <TextView
-            android:id="@+id/tvBearing"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="56sp"
-            android:textStyle="bold"
-            android:fontFamily="monospace"
-            android:textColor="?attr/colorPrimary" />
-
-        <TextView
-            android:id="@+id/tvDirection"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:layout_marginTop="4dp" />
-
-        <TextView
-            android:id="@+id/tvDistance"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:layout_marginTop="4dp" />
 
         <riiwa.shalattime.app.qibla.QiblaCompassView
             android:id="@+id/compassView"

@@ -229,6 +229,55 @@
 
         </LinearLayout>
 
+        <!-- Custom app accent (0.0.6): any color via the HSV + hex
+             picker from the widget (0.0.5), applied to the main screen
+             (hero, nav buttons, current-prayer highlight) on top of the
+             preset theme. The widget's own color picker is separate and
+             untouched. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/custom_color"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <View
+                android:id="@+id/vwAccentPreview"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_margin="2dp" />
+
+            <TextView
+                android:id="@+id/tvAccentHex"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/btnPickAccent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="2dp"
+                android:text="@string/pick_color" />
+
+            <Button
+                android:id="@+id/btnResetAccent"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="2dp"
+                android:text="@string/use_theme_color" />
+
+        </LinearLayout>
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -369,65 +418,9 @@
 
         </RadioGroup>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/hijri_date"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/hijri_shift"
-            android:textSize="16sp" />
-
-        <RadioGroup
-            android:id="@+id/rgHijriShift"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <RadioButton
-                android:id="@+id/rbShiftMinus2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/hijri_shift_minus2" />
-
-            <RadioButton
-                android:id="@+id/rbShiftMinus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/hijri_shift_minus" />
-
-            <RadioButton
-                android:id="@+id/rbShift0"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/hijri_shift_0" />
-
-            <RadioButton
-                android:id="@+id/rbShiftPlus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/hijri_shift_plus" />
-
-            <RadioButton
-                android:id="@+id/rbShiftPlus2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/hijri_shift_plus2" />
-
-        </RadioGroup>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/hijri_calculated_note"
-            android:textSize="13sp"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:layout_marginBottom="24dp" />
+        <!-- Hijri date adjustment moved to the Calendar in 0.0.6 (it
+             lives next to the Hijri dates it changes, under the same
+             calculated-dates note) — it no longer lives here. -->
 
         <TextView
             android:layout_width="wrap_content"

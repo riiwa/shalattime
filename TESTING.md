@@ -1,6 +1,6 @@
 # Testing Guide
 
-All 113 unit tests pass (local manual run, 2026-12-29; 77 in 0.0.4 + 4 WidgetTapTargetsTest + 8 QiblaCompassStateTest + 6 AppFontsTest + 5 CalculationMethodsTest + 4 NetworkResultTest + 4 CityDatabaseTest + 4 CustomColorTest in 0.0.5). Two methods to run them:
+All 126 unit tests pass (local manual run, 2026-12-29; 121 in 0.0.6 + 5 TimetableFileTest (custom timetable CSV: parse, ISO dates, findRow, time validation, Imsak/Duha derivation) in 0.0.6). Two methods to run them:
 
 ## Method 1: Manual (kotlinc + javac + JUnit)
 
@@ -36,6 +36,7 @@ rm -rf /tmp/unittest && mkdir -p /tmp/unittest
   app/src/main/java/riiwa/shalattime/app/data/Prayer.kt \
   app/src/main/java/riiwa/shalattime/app/data/Prefs.kt \
   app/src/main/java/riiwa/shalattime/app/data/DayTimes.kt \
+  app/src/main/java/riiwa/shalattime/app/data/TimetableFile.kt \
   app/src/main/java/riiwa/shalattime/app/data/ZakatEngine.kt \
   app/src/main/java/riiwa/shalattime/app/engine/HijriDate.kt \
   app/src/main/java/riiwa/shalattime/app/ShareHelper.kt \
@@ -62,6 +63,8 @@ rm -rf /tmp/unittest && mkdir -p /tmp/unittest
   app/src/test/java/riiwa/shalattime/app/data/DayTimesTest.kt \
   app/src/test/java/riiwa/shalattime/app/ShareHelperTest.kt \
   app/src/test/java/riiwa/shalattime/app/online/OverpassClientTest.kt
+  app/src/test/java/riiwa/shalattime/app/location/LocationResolverTest.kt
+  app/src/test/java/riiwa/shalattime/app/data/TimetableFileTest.kt
 
 # Java sources (kotlinc resolves but does not emit them)
 javac --release 8 -cp "/tmp/unittest:test-libs/junit-4.13.2.jar:test-libs/hamcrest-core-1.3.jar:test-libs/json-20240303.jar" \
@@ -95,10 +98,12 @@ java -cp "/tmp/unittest:test-libs/junit-4.13.2.jar:test-libs/hamcrest-core-1.3.j
   riiwa.shalattime.app.data.ZakatEngineTest \
   riiwa.shalattime.app.data.DayTimesTest \
   riiwa.shalattime.app.ShareHelperTest \
-  riiwa.shalattime.app.online.OverpassClientTest
+  riiwa.shalattime.app.online.OverpassClientTest \
+  riiwa.shalattime.app.location.LocationResolverTest \
+  riiwa.shalattime.app.data.TimetableFileTest
 ```
 
-**Result**: `OK (113 tests)`
+**Result**: `OK (126 tests)`
 
 ## Method 2: Gradle (CI runs this before the build)
 

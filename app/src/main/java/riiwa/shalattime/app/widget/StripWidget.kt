@@ -12,6 +12,7 @@ import riiwa.shalattime.app.ThemeHelper
 import riiwa.shalattime.app.data.DayTimes
 import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.Prefs
+import riiwa.shalattime.app.data.TimetableFile
 import riiwa.shalattime.app.engine.HijriDate
 import riiwa.shalattime.app.location.LocationResolver
 import riiwa.shalattime.app.location.ResolvedLocation
@@ -238,7 +239,7 @@ class StripWidget : AppWidgetProvider() {
                     isFriday = today.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
                 )
             }
-            return DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today)
+            return DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today, TimetableFile.load(context))
         }
 
         private fun loadHijri(

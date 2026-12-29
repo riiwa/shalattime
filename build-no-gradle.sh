@@ -23,6 +23,7 @@ OUT=build-manual
 # Release APKs are named riiwa.shalattime.app.v<version>.apk, version read
 # from app/build.gradle.kts (single source of truth, same as CI).
 VERSION=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | cut -d'"' -f2)
+VERSION_CODE=$(grep -o 'versionCode = [0-9]*' app/build.gradle.kts | grep -o '[0-9]*')
 APK_NAME=riiwa.shalattime.app.v${VERSION}.apk
 MANIFEST_MODE=""
 if [ "${DEBUG:-0}" = "1" ]; then
@@ -63,7 +64,7 @@ for c in "${COMPILED[@]}"; do LINK_ARGS+=(-R "$c"); done
   --java $OUT/gen \
   "${EXTRA_PKGS[@]}" \
   --min-sdk-version 21 --target-sdk-version 34 \
-  --version-code 5 --version-name "0.0.5"
+  --version-code "$VERSION_CODE" --version-name "$VERSION"
 echo "linked: $OUT/app-unsigned.apk"
 
 echo "== 4. compile Kotlin/Java =="

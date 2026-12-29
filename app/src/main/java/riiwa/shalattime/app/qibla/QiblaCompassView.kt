@@ -2,9 +2,7 @@ package riiwa.shalattime.app.qibla
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.RectF
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
@@ -14,21 +12,20 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Clean circular Qibla dial (0.0.5), drawn with Canvas — no Compose,
- * no image assets, so it works in the manual aapt2 build.
+ * Qibla dial, simplified in 0.0.6 to match the original APK's compass
+ * tab (live reference: `screenshots/original-apk/compass-tab.png`):
+ * just N/E/S/W letters, four diagonal ticks, a small north triangle,
+ * and one green needle pointing at the Qibla bearing. No circle
+ * border, no 15° ticks, no Kaaba marker, no degree readout, no
+ * distance text — the 0.0.5 dial over-built all of that.
  *
- * Rendering follows hassaanjamil/hj-qibla-compass (Apache-2.0): the dial
- * (ticks + cardinal letters + Kaaba marker) rotates by −azimuth so the
- * marker stays fixed to the real world, and the marker sits at the
- * Qibla bearing on the dial. A fixed accent triangle at the top marks
- * the device's heading direction. Rotation is unwrapped through
- * 0°/360° ([QiblaCompassState.sanitizeRotation]) so the dial never
- * spins backwards across north.
- *
- * The Kaaba is a small black square with a gold band, drawn at the
- * bearing angle near the rim. With no heading yet the dial sits static
- * at north; the activity hides this view entirely when the device has
- * no compass sensor at all.
+ * The dial (letters + ticks + north triangle + needle) rotates by
+ * −azimuth so the needle stays fixed to the real world; with no
+ * compass sensor the dial sits static north-up and the needle points
+ * at the bearing. Rotation is unwrapped through 0°/360°
+ * ([QiblaCompassState.sanitizeRotation]) so the dial never spins
+ * backwards across north. Drawn with Canvas — no Compose, no image
+ * assets, so it works in the manual aapt2 build.
  */
 class QiblaCompassView @JvmOverloads constructor(
     context: Context,
@@ -47,56 +44,27 @@ class QiblaCompassView @JvmOverloads constructor(
     var dialRotation: Float = 0f
         private set
 
-    private val night = ThemeHelper.isNight(context)
     private val accent = resolveThemeColor(
         com.google.android.material.R.attr.colorPrimary, 0xFF2E7D32.toInt()
     )
-    private val textColor = if (night) 0xFFE0E0E0.toInt() else 0xFF1A1A1A.toInt()
-    private val mutedColor = if (night) 0xFF9E9E9E.toInt() else 0xFF757575.toInt()
-    private val dialBg = if (night) 0xFF1F1F1F.toInt() else 0xFFF5F5F5.toInt()
+    private val textColor = if (ThemeHelper.isNight(context)) 0xFFE0E0E0.toInt() else 0xFF1A1A1A.toInt()
+    private val mutedColor = if (ThemeHelper.isNight(context)) 0xFF9E9E9E.toInt() else 0xFF757575.toInt()
 
-    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = dialBg
-        style = Paint.Style.FILL
-    }
-    private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = accent
-        style = Paint.Style.STROKE
-        strokeWidth = 3f * resources.displayMetrics.density
-    }
     private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = mutedColor
         style = Paint.Style.STROKE
         strokeWidth = 2f * resources.displayMetrics.density
     }
-    private val majorTickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = textColor
-        style = Paint.Style.STROKE
-        strokeWidth = 3f * resources.displayMetrics.density
-    }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = textColor
         textAlign = Paint.Align.CENTER
     }
+    private val needlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = accent
+        style = Paint.Style.FILL
+    }
     private val northPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = accent
-        textAlign = Paint.Align.CENTER
-        isFakeBoldText = true
-    }
-    private val pointerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = accent
-        style = Paint.Style.FILL
-    }
-    private val kaabaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.BLACK
-        style = Paint.Style.FILL
-    }
-    private val kaabaBandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFC9A227.toInt()
-        style = Paint.Style.FILL
-    }
-    private val centerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = accent
+        color = textColor
         style = Paint.Style.FILL
     }
 
@@ -120,64 +88,58 @@ class QiblaCompassView @JvmOverloads constructor(
         if (radius <= 0f) return
         val density = resources.displayMetrics.density
 
-        // Dial face + border.
-        canvas.drawCircle(cx, cy, radius, bgPaint)
-        canvas.drawCircle(cx, cy, radius, borderPaint)
-
         canvas.save()
         canvas.rotate(dialRotation, cx, cy)
 
-        // Ticks every 15°; longer + stronger at the cardinals.
-        for (deg in 0 until 360 step 15) {
+        // Four diagonal ticks only (the original has no 15° ticks).
+        val tickLen = 22f * density
+        for (deg in listOf(45f, 135f, 225f, 315f)) {
             val rad = Math.toRadians(deg.toDouble())
-            val major = deg % 90 == 0
-            val inner = radius - (if (major) 18f else 10f) * density
-            val paint = if (major) majorTickPaint else tickPaint
+            val inner = radius - tickLen
             canvas.drawLine(
                 (cx + sin(rad) * radius).toFloat(),
                 (cy - cos(rad) * radius).toFloat(),
                 (cx + sin(rad) * inner).toFloat(),
                 (cy - cos(rad) * inner).toFloat(),
-                paint
+                tickPaint
             )
         }
 
-        // Cardinal letters on the dial (N accent, E/S/W plain).
-        val letterSize = radius * 0.16f
+        // Cardinal letters on the dial.
+        val letterSize = radius * 0.17f
         textPaint.textSize = letterSize
-        northPaint.textSize = letterSize
         val letters = listOf("N" to 0f, "E" to 90f, "S" to 180f, "W" to 270f)
         for ((letter, deg) in letters) {
             val rad = Math.toRadians(deg.toDouble())
-            val x = cx + sin(rad) * (radius - 34f * density)
-            val y = cy - cos(rad) * (radius - 34f * density)
-            val paint = if (letter == "N") northPaint else textPaint
-            canvas.drawText(letter, x.toFloat(), (y + letterSize * 0.35f).toFloat(), paint)
+            val x = cx + sin(rad) * (radius - 40f * density)
+            val y = cy - cos(rad) * (radius - 40f * density)
+            canvas.drawText(letter, x.toFloat(), (y + letterSize * 0.35f).toFloat(), textPaint)
         }
 
-        // Kaaba marker at the bearing, near the rim.
+        // Small north triangle above N (the original's ▲).
+        val tri = 9f * density
+        val triY = cy - radius + 8f * density
+        canvas.drawPath(android.graphics.Path().apply {
+            moveTo(cx - tri, triY + tri * 1.4f)
+            lineTo(cx + tri, triY + tri * 1.4f)
+            lineTo(cx, triY)
+            close()
+        }, northPaint)
+
+        // The needle: one long green triangle from the centre toward
+        // the Qibla bearing (replaces the 0.0.5 Kaaba square).
         canvas.save()
         canvas.rotate(qiblaBearing, cx, cy)
-        val k = 11f * density // half-size of the Kaaba square
-        val ky = cy - radius + 52f * density
-        canvas.drawRect(RectF(cx - k, ky - k, cx + k, ky + k), kaabaPaint)
-        canvas.drawRect(RectF(cx - k, ky - k, cx + k, ky - k + 4f * density), kaabaBandPaint)
-        canvas.restore()
-
-        canvas.restore()
-
-        // Fixed heading pointer at the top (device faces this way).
-        val p = 10f * density
-        val py = cy - radius + 2f * density
-        val path = android.graphics.Path().apply {
-            moveTo(cx - p, py)
-            lineTo(cx + p, py)
-            lineTo(cx, py + 14f * density)
+        val halfBase = 13f * density
+        val tipY = cy - radius + 26f * density
+        canvas.drawPath(android.graphics.Path().apply {
+            moveTo(cx - halfBase, cy)
+            lineTo(cx + halfBase, cy)
+            lineTo(cx, tipY)
             close()
-        }
-        canvas.drawPath(path, pointerPaint)
+        }, needlePaint)
+        canvas.restore()
 
-        // Center dot.
-        canvas.drawCircle(cx, cy, 5f * density, centerPaint)
+        canvas.restore()
     }
 }

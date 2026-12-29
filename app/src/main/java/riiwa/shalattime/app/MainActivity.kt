@@ -26,6 +26,7 @@ import riiwa.shalattime.app.data.DayTimes
 import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.PrayerTime
 import riiwa.shalattime.app.data.Prefs
+import riiwa.shalattime.app.data.TimetableFile
 import riiwa.shalattime.app.engine.HijriDate
 import riiwa.shalattime.app.location.Geocoder
 import riiwa.shalattime.app.location.LocationResolver
@@ -58,10 +59,16 @@ class MainActivity : AppCompatActivity() {
     /** Fresh GPS fix requested once per launch (0.0.5) — onResume must
      * not re-request on every return from another screen. */
     private var freshLocationRequested = false
+    private var fixState = LocationResolver.FixState.IDLE
     private var appliedPreset = ""
     private var appliedMode = ""
     private var appliedTextSize = ""
     private var appliedUiFont = ""
+    private var appliedAccent = -1
+    /** The location-permission rationale dialog is showing — 0.0.6
+     * guard: onCreate used to stack two of them (maybeAsk... and the
+     * silent launch refresh both called askLocationPermissionNow). */
+    private var permissionRationaleShowing = false
 
     companion object {
         private const val REQ_LOCATION = 1001
@@ -80,6 +87,7 @@ class MainActivity : AppCompatActivity() {
         appliedMode = prefs.themeMode
         appliedTextSize = prefs.textSize
         appliedUiFont = AppFonts.uiFontOrDefault(prefs.uiFont)
+        appliedAccent = prefs.customAccentArgb
         FontManager.applyUiFont(findViewById(android.R.id.content), prefs)
 
         tvLocation = findViewById(R.id.tvLocation)
@@ -159,6 +167,16 @@ class MainActivity : AppCompatActivity() {
             freshLocationRequested = true
             refreshLocation(silent = true)
         }
+        // Post the ongoing notification + arm its refresh on launch
+        // (0.0.6): before this, nothing posted it until the user
+        // visited Settings, rebooted, or placed a home-screen widget
+        // — a fresh install showed no notification at all, and the
+        // 15-min WorkManager safety net only existed once a widget
+        // was placed (PrayerWidget.onEnabled).
+        riiwa.shalattime.app.widget.WidgetRefresh.updateAll(this)
+        riiwa.shalattime.app.widget.PrayerWidget.ensurePeriodicWork(this)
+        // Apply the custom app accent to the nav buttons (0.0.6).
+        applyAppAccent()
         scheduleUpdates()
     }
 
@@ -167,7 +185,14 @@ class MainActivity : AppCompatActivity() {
      * while waiting; on a fix, times recompute for the new position;
      * on failure the note says why and the previous location stays.
      * Silent mode (launch) only runs when permission is already
-     * granted and never shows the "updating" note on its own.
+     * granted and never shows the "updating" note on its own — and
+     * never prompts (0.0.6: the silent launch refresh used to stack
+     * a second permission-rationale dialog on top of the one from
+     * maybeAskLocationPermission).
+     *
+     * The request always triggers a real new fix attempt (0.0.6):
+     * no early return when a previous request is still pending — the
+     * newest request wins via LocationResolver's done flag.
      */
     private fun refreshLocation(silent: Boolean = false) {
         if (!prefs.autoLocation) {
@@ -182,12 +207,35 @@ class MainActivity : AppCompatActivity() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) !=
             PackageManager.PERMISSION_GRANTED
         ) {
+            if (silent) return
+            // Permanently denied ("Don't ask again"): the system
+            // request silently no-ops, so say so and offer Settings
+            // instead of showing a rationale dialog that goes nowhere.
+            if (prefs.locationPermissionAsked &&
+                !ActivityCompat.shouldShowRequestPermissionRationale(
+                    this, Manifest.permission.ACCESS_FINE_LOCATION
+                )
+            ) {
+                Snackbar.make(
+                    findViewById(android.R.id.content),
+                    R.string.location_permission_denied_permanent, Snackbar.LENGTH_LONG
+                ).setAction(R.string.open_settings) {
+                    startActivity(
+                        Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.fromParts("package", packageName, null)
+                        )
+                    )
+                }.show()
+                return
+            }
             // Refresh is an explicit user action, so ask for the
             // permission now even if it was asked (and declined) before
             // — the guarded maybeAsk... only asks once per install.
             askLocationPermissionNow()
             return
         }
+        fixState = LocationResolver.fixTransition(fixState, LocationResolver.FixEvent.START)
         if (!silent) {
             tvLocationNote.visibility = View.VISIBLE
             tvLocationNote.text = getString(R.string.updating_location)
@@ -195,8 +243,17 @@ class MainActivity : AppCompatActivity() {
         LocationResolver.requestFreshLocation(this, prefs) { fix, reason ->
             runOnUiThread {
                 if (fix != null) {
+                    fixState = LocationResolver.fixTransition(
+                        fixState, LocationResolver.FixEvent.FIX_ARRIVED
+                    )
                     updatePrayerTimes()
                 } else if (!silent) {
+                    val event = when (reason) {
+                        "gps_disabled" -> LocationResolver.FixEvent.PROVIDERS_OFF
+                        "permission_denied" -> LocationResolver.FixEvent.PERMISSION_DENIED
+                        else -> LocationResolver.FixEvent.NO_FIX
+                    }
+                    fixState = LocationResolver.fixTransition(fixState, event)
                     tvLocationNote.visibility = View.VISIBLE
                     tvLocationNote.text = getString(R.string.location_refresh_failed, reason)
                 }
@@ -206,10 +263,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Theme/text-size/font changes in Settings need a recreate to take effect.
+        // Theme/text-size/font/accent changes in Settings need a
+        // recreate to take effect.
         if (prefs.themePreset != appliedPreset || prefs.themeMode != appliedMode ||
             prefs.textSize != appliedTextSize ||
-            AppFonts.uiFontOrDefault(prefs.uiFont) != appliedUiFont
+            AppFonts.uiFontOrDefault(prefs.uiFont) != appliedUiFont ||
+            prefs.customAccentArgb != appliedAccent
         ) {
             recreate()
             return
@@ -242,7 +301,7 @@ class MainActivity : AppCompatActivity() {
         tvDate.text = dateFmt.format(Date())
 
         // Offline engine first: the list is never empty, even with no network.
-        val offline = DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today)
+        val offline = DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today, TimetableFile.load(this))
         onlineHijri = null
         showTimes(offline)
         updateHijri(offline)
@@ -325,7 +384,7 @@ class MainActivity : AppCompatActivity() {
                     // Aladhan ignores custom angles (method 99 always returns
                     // 15°/15°), so apply the offline-engine delta between
                     // the user's angles and Kemenag on top of method 20.
-                    val user = DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today)
+                    val user = DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today, TimetableFile.load(this))
                     val base = DayTimes.kemenagBase(loc.lat, loc.lon, loc.tzId, today)
                     fajr += (user.fajr - base.fajr)
                     isha += (user.isha - base.isha)
@@ -368,11 +427,14 @@ class MainActivity : AppCompatActivity() {
     /** Show the location-permission rationale dialog, unconditionally
      * (used by the on-demand refresh as well as the once-per-install
      * ask). Marks asked BEFORE showing so a double call cannot stack
-     * a duplicate dialog. */
+     * a duplicate dialog — and no-ops while one is already showing
+     * (0.0.6: onCreate called this twice, stacking two dialogs). */
     private fun askLocationPermissionNow() {
+        if (permissionRationaleShowing) return
         // Mark asked BEFORE showing: onCreate and onResume both call this,
         // and the second call would otherwise stack a duplicate dialog.
         prefs.locationPermissionAsked = true
+        permissionRationaleShowing = true
         AlertDialog.Builder(this)
             .setTitle(R.string.location_permission_title)
             .setMessage(R.string.location_permission_rationale)
@@ -383,6 +445,7 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.not_now) { _, _ -> }
             .setCancelable(false)
+            .setOnDismissListener { permissionRationaleShowing = false }
             .show()
     }
 
@@ -393,9 +456,35 @@ class MainActivity : AppCompatActivity() {
         if (requestCode == REQ_LOCATION &&
             grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
         ) {
-            updatePrayerTimes()
+            // Granted: fetch a real fresh fix now (0.0.6) — before
+            // this, granting only recomputed times from the stale
+            // last-known fix (or fell back to the manual city with a
+            // "GPS unavailable" note) until the next launch.
+            refreshLocation()
         }
         // Denied: fall back to the manual city quietly, no nagging loop.
+    }
+
+    /** Tint the nav buttons with the custom app accent (0.0.6) — the
+     * hero + next-prayer + current-prayer highlight already read it
+     * in onCreate / the adapter; the outlined buttons need an explicit
+     * stroke + text tint because the theme preset still owns their
+     * default color. */
+    private fun applyAppAccent() {
+        if (prefs.customAccentArgb == -1) return
+        val accent = ThemeHelper.accentColor(this, prefs)
+        for (id in listOf(
+            R.id.btnQibla, R.id.btnCalendar, R.id.btnTasbih, R.id.btnDuas,
+            R.id.btnShare
+        )) {
+            ThemeHelper.tintOutlinedButton(findViewById(id), accent)
+        }
+        // Settings/More are filled buttons (no outlined style): tint
+        // the fill, not just the text — otherwise they keep the preset
+        // green fill with accent text on top.
+        for (id in listOf(R.id.btnSettings, R.id.btnMore)) {
+            ThemeHelper.tintFilledButton(findViewById(id), accent)
+        }
     }
 
     private fun maybeAskBatteryExemption() {

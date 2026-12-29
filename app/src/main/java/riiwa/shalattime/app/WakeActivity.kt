@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.DayTimes
 import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.Prefs
+import riiwa.shalattime.app.data.TimetableFile
 import riiwa.shalattime.app.location.LocationResolver
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -52,7 +53,7 @@ class WakeActivity : AppCompatActivity() {
 
         val loc = LocationResolver.resolveSync(this, prefs)
         val today = Calendar.getInstance(TimeZone.getTimeZone(loc.tzId))
-        val times = DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today)
+        val times = DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today, TimetableFile.load(this))
         val entry = times.list().firstOrNull { it.prayer == prayer }
             ?: times.list().firstOrNull { it.prayer == Prayer.DHUHR }!!
         val fmt = SimpleDateFormat("HH:mm", Locale.getDefault()).apply {

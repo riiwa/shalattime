@@ -42,6 +42,33 @@ object LocationResolver {
     private const val FRESH_TIMEOUT_MS = 15_000L
 
     /**
+     * Fresh-fix request lifecycle (pure state machine, unit-tested):
+     * IDLE → REQUESTING → SUCCESS | FAILED. A new request from any
+     * state restarts at REQUESTING; the UI returns to IDLE after
+     * showing the result. The FAILED state carries the reason
+     * ("gps_disabled" | "no_fix" | "permission_denied") so the UI
+     * can say why instead of going silently stale.
+     */
+    enum class FixState { IDLE, REQUESTING, SUCCESS, FAILED }
+
+    enum class FixEvent { START, FIX_ARRIVED, NO_FIX, PROVIDERS_OFF, PERMISSION_DENIED }
+
+    fun fixTransition(state: FixState, event: FixEvent): FixState = when {
+        event == FixEvent.START -> FixState.REQUESTING
+        state != FixState.REQUESTING -> state // stale callback: ignore
+        event == FixEvent.FIX_ARRIVED -> FixState.SUCCESS
+        else -> FixState.FAILED
+    }
+
+    /** The user-facing reason for a FAILED state (null when not failed). */
+    fun fixFailureReason(event: FixEvent): String? = when (event) {
+        FixEvent.NO_FIX -> "no_fix"
+        FixEvent.PROVIDERS_OFF -> "gps_disabled"
+        FixEvent.PERMISSION_DENIED -> "permission_denied"
+        else -> null
+    }
+
+    /**
      * Ask the device for ONE fresh fix (0.0.5) — GPS first, then the
      * network provider; first fix wins, 15 s timeout. The callback runs
      * on the main thread with the fix, or null + a reason
@@ -134,28 +161,55 @@ object LocationResolver {
         else -> 0 // no confident mapping: keep the current method
     }
 
+    /**
+     * Which location source resolveSync uses (pure rule, unit-tested).
+     * GPS wins only while auto-location is on: a fresh fix first,
+     * then the stored fix. Otherwise the manual city applies — even
+     * when a stored GPS fix exists. That last clause is the 0.0.6
+     * fix for "city selection does nothing": picking a city sets
+     * autoLocation=false, so the manual city wins; in 0.0.5 the
+     * stored fix always beat the manual city and a pick visibly did
+     * nothing.
+     */
+    enum class LocationSource { GPS_FRESH, GPS_STORED, MANUAL_CITY }
+
+    fun pickSource(
+        autoLocation: Boolean, hasPermission: Boolean,
+        hasFreshFix: Boolean, hasStoredFix: Boolean
+    ): LocationSource = when {
+        autoLocation && hasPermission && hasFreshFix -> LocationSource.GPS_FRESH
+        autoLocation && hasStoredFix -> LocationSource.GPS_STORED
+        else -> LocationSource.MANUAL_CITY
+    }
+
     fun resolveSync(context: Context, prefs: Prefs): ResolvedLocation {
         val hasPermission = ContextCompat.checkSelfPermission(
             context, Manifest.permission.ACCESS_FINE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
-        if (prefs.autoLocation && hasPermission) {
-            val fix = newestFix(context)
-            if (fix != null && System.currentTimeMillis() - fix.second < MAX_FIX_AGE_MS) {
-                prefs.lastLat = fix.first.first
-                prefs.lastLon = fix.first.second
+        val fix = if (prefs.autoLocation && hasPermission) newestFix(context) else null
+        val freshFix = fix?.takeIf { System.currentTimeMillis() - it.second < MAX_FIX_AGE_MS }
+        val hasStoredFix = prefs.lastLat != 0.0 && prefs.lastLon != 0.0
+        when (pickSource(prefs.autoLocation, hasPermission, freshFix != null, hasStoredFix)) {
+            LocationSource.GPS_FRESH -> {
+                val f = freshFix!!
+                prefs.lastLat = f.first.first
+                prefs.lastLon = f.first.second
                 return ResolvedLocation(
-                    label = cachedLabel(prefs, fix.first.first, fix.first.second),
-                    lat = fix.first.first, lon = fix.first.second,
+                    label = cachedLabel(prefs, f.first.first, f.first.second),
+                    lat = f.first.first, lon = f.first.second,
                     tzId = TimeZone.getDefault().id, fromGps = true
                 )
             }
-        }
-        if (prefs.autoLocation && prefs.lastLat != 0.0 && prefs.lastLon != 0.0) {
-            return ResolvedLocation(
-                label = cachedLabel(prefs, prefs.lastLat, prefs.lastLon),
-                lat = prefs.lastLat, lon = prefs.lastLon,
-                tzId = TimeZone.getDefault().id, fromGps = true
-            )
+            LocationSource.GPS_STORED -> {
+                return ResolvedLocation(
+                    label = cachedLabel(prefs, prefs.lastLat, prefs.lastLon),
+                    lat = prefs.lastLat, lon = prefs.lastLon,
+                    tzId = TimeZone.getDefault().id, fromGps = true
+                )
+            }
+            LocationSource.MANUAL_CITY -> {
+                // Fall through to the manual-city block below.
+            }
         }
         // Manual city fallback — surface WHY, don't silently keep stale data.
         // The label is the cached reverse-geocode of the city centre
@@ -166,6 +220,15 @@ object LocationResolver {
         // fallback label, so its label is "<city>, <CC>" via the same
         // formatter until a live geocode replaces it.
         val cityName = prefs.selectedCity ?: Cities.JAKARTA.name
+        // Custom timetable file (0.0.6): the label is the name the
+        // user typed when picking the file, not the city the coords
+        // came from. Coords still come from the city (qibla, mosque
+        // search); only the times come from the file.
+        val timetableLabel = if (prefs.useCustomTimetable && prefs.customTimetableName.isNotBlank()) {
+            prefs.customTimetableName
+        } else {
+            null
+        }
         val bundled = Cities.ALL.find { it.name == cityName }
         val dbLat = prefs.selectedCityLat
         val dbLon = prefs.selectedCityLon
@@ -175,13 +238,15 @@ object LocationResolver {
             else -> "gps_unavailable"
         }
         if (bundled != null) {
-            val label = cachedLabelOrNull(prefs, bundled.latitude, bundled.longitude)
+            val label = timetableLabel
+                ?: cachedLabelOrNull(prefs, bundled.latitude, bundled.longitude)
                 ?: bundled.fallbackLabel
             return ResolvedLocation(label, bundled.latitude, bundled.longitude, bundled.timeZoneId, false, reason)
         }
         if (dbLat != null && dbLon != null) {
             val cc = prefs.selectedCityCountry
-            val label = cachedLabelOrNull(prefs, dbLat, dbLon)
+            val label = timetableLabel
+                ?: cachedLabelOrNull(prefs, dbLat, dbLon)
                 ?: Geocoder.formatLabel(null, cityName, null, cc, dbLat, dbLon)
                 ?: "$cityName, ${cc ?: ""}".trimEnd(',', ' ')
             return ResolvedLocation(

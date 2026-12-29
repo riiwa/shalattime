@@ -26,7 +26,16 @@ import riiwa.shalattime.app.widget.StripWidget
  */
 object OngoingNotification {
     private const val NOTIF_ID = 7001
-    private const val CHANNEL_ID = "shalat_widget"
+    /**
+     * Channel id, bumped in 0.0.6: the 0.0.5 channel ("shalat_widget")
+     * was IMPORTANCE_LOW and a channel's importance is immutable once
+     * created, so the original's DEFAULT priority (NotifyManager
+     * priority 0, foreground service) needs a fresh channel. The old
+     * channel stays orphaned on existing installs (harmless — the
+     * user can delete it in system Settings); fresh installs only
+     * ever see this one.
+     */
+    const val CHANNEL_ID = "shalat_widget_v2"
 
     fun update(context: Context) {
         val prefs = Prefs(context)
@@ -37,7 +46,7 @@ object OngoingNotification {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
-                CHANNEL_ID, "Prayer Times Widget", NotificationManager.IMPORTANCE_LOW
+                CHANNEL_ID, "Prayer Times Widget", NotificationManager.IMPORTANCE_DEFAULT
             ).apply { description = "Persistent prayer-times strip in the notification shade" }
             nm.createNotificationChannel(channel)
         }
@@ -74,24 +83,43 @@ object OngoingNotification {
             for (id in labelIds) views.setTextColor(id, colors.text)
         }
         if (!prefs.notifWidgetLocation) {
-            views.setViewVisibility(R.id.ivStripLocationIcon, View.INVISIBLE)
-            views.setViewVisibility(R.id.tvStripLocation, View.INVISIBLE)
+            // One toggle for the whole top row, like the original's
+            // "Show date and location" (default OFF): with it off the
+            // notification is just the times row, divider and labels.
+            views.setViewVisibility(R.id.stripTopRow, View.GONE)
+        } else {
+            views.setViewVisibility(R.id.stripTopRow, View.VISIBLE)
+            views.setViewVisibility(R.id.tvStripHijri, View.VISIBLE)
+            views.setViewVisibility(R.id.ivStripLocationIcon, View.VISIBLE)
+            views.setViewVisibility(R.id.tvStripLocation, View.VISIBLE)
         }
         val intent = Intent(context, MainActivity::class.java)
         val pending = PendingIntent.getActivity(
             context, 0, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        // Strip only, no app chrome (0.0.6): the original's
+        // widget_notification posts the strip RemoteViews as the
+        // whole notification content — no title, no DecoratedCustom-
+        // ViewStyle header (the 0.0.5 build added a "ShalatTime" title
+        // row above the strip, which is the awkward placement the user
+        // reported: "no details from the app and so on"). The same
+        // strip is the big view too, so collapsed and expanded states
+        // stay consistent (Android 12+ caps the collapsed custom view
+        // at 48dp — the full strip only fits expanded there; see
+        // README's notification note for what the system still forces
+        // on 12+).
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(
                 if (prefs.notifWidgetIcon) R.mipmap.ic_launcher
                 else android.R.drawable.ic_lock_idle_alarm
             )
-            .setContentTitle(context.getString(R.string.app_name))
             .setCustomContentView(views)
-            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomBigContentView(views)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pending)
             .build()
         nm.notify(NOTIF_ID, notification)
