@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -19,8 +22,11 @@ android {
 
     signingConfigs {
         create("release") {
-            val keystoreProps = java.util.Properties().apply {
-                load(rootProject.file("keystore.properties").inputStream())
+            // Note: `java.util.Properties` cannot be written inline here —
+            // in Gradle Kotlin DSL `java` resolves to the Java plugin
+            // extension, not the java package, so it must come via import.
+            val keystoreProps = Properties().apply {
+                load(FileInputStream(rootProject.file("keystore.properties")))
             }
             storeFile = file(keystoreProps.getProperty("storeFile"))
             storePassword = keystoreProps.getProperty("storePassword")

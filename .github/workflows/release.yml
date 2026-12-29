@@ -34,7 +34,10 @@ jobs:
       - name: Restore signing keystore
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > app/keystore.jks
-          printf 'storeFile=app/keystore.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+          # storeFile is relative to the app module dir (file() in
+          # app/build.gradle.kts resolves there), and the keystore lands
+          # at app/keystore.jks, so the value is just `keystore.jks`.
+          printf 'storeFile=keystore.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "${{ secrets.KEYSTORE_PASSWORD }}" \
             "${{ secrets.KEY_ALIAS }}" \
             "${{ secrets.KEY_PASSWORD }}" > keystore.properties
