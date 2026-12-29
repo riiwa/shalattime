@@ -10,10 +10,20 @@ package riiwa.shalattime.app.widget
  * the prayer window we are IN (the most recent prayer whose time has
  * started), not the next one. Before Fajr the highlight sits on Fajr
  * (the upcoming one); after Isha it stays on Isha until midnight.
- * nextIndex is the first future prayer (DayTimes.nextIndex's rule, with
- * the same wrap to Fajr after Isha) and drives the exact refresh alarm.
- * With highlightNext (the original's `hlg_next` option) the highlight
- * sits on the NEXT prayer instead of the current one.
+ * nextIndex is the first future FARD prayer (0.0.7, same rule as
+ * [DayTimes.nextIndex]): in the 7-column strip list the fard indices
+ * are 0 (Fajr), 3 (Dhuhr/Jumuah), 4 (Asr), 5 (Maghrib), 6 (Isha) —
+ * Sunrise/Duha are never the next prayer, and after Isha it wraps to
+ * Fajr. It drives the exact refresh alarm, so the widget/notification
+ * only refresh at fard transitions. The highlight stays the current
+ * prayer window (most recent prayer started), which can be Sunrise or
+ * Duha — only the next-prayer determination changed.
+ *
+ * Column visibility is NOT decided here: the strip builder hides
+ * columns not in [WidgetShown] (Prefs.widgetShownPrayers) by setting
+ * them GONE, so the remaining columns re-lay out with no dead gaps.
+ * The highlight/next indices are still computed over the full 7-list
+ * — a hidden next prayer simply has no column for the box to land on.
  */
 object StripState {
 
@@ -21,8 +31,12 @@ object StripState {
 
     data class Result(val highlightIndex: Int, val nextIndex: Int, val cells: List<Cell>)
 
+    /** Fard indices in the 7-column strip list. */
+    private val FARD_STRIP = listOf(0, 3, 4, 5, 6)
+
     fun compute(times: List<Long>, now: Long, highlightNext: Boolean = false): Result {
-        val next = times.indexOfFirst { it > now }.let { if (it == -1) 0 else it }
+        val next = FARD_STRIP.indexOfFirst { times[it] > now }
+            .let { if (it == -1) 0 else FARD_STRIP[it] }
         // Last prayer whose time has started (<= now); before Fajr, 0.
         // With highlightNext, the highlight is the next prayer instead.
         val highlight = if (highlightNext) next
@@ -36,12 +50,4 @@ object StripState {
         }
         return Result(highlight, next, cells)
     }
-
-    /** Whether a prayer column is shown (Terbit/Duha are toggleable). */
-    fun isVisible(prayerIndex: Int, showSunrise: Boolean, showDuha: Boolean): Boolean =
-        when (prayerIndex) {
-            1 -> showSunrise // Sunrise
-            2 -> showDuha // Duha
-            else -> true
-        }
 }

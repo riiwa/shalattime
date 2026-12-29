@@ -2,9 +2,38 @@ package riiwa.shalattime.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import riiwa.shalattime.app.widget.WidgetShown
 
 class Prefs(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("shalat", Context.MODE_PRIVATE)
+
+    init {
+        // One-time migrations (0.0.7). Raw SharedPreferences API here,
+        // not the property setters: the init block runs before the
+        // properties below are declared, and Kotlin forbids assigning
+        // them from it.
+        // (1) The old single widget color becomes the new background
+        // color, so a picked strip background survives the split into
+        // three pickers. Runs once (flag), then costs one boolean read
+        // per construction.
+        if (!prefs.getBoolean("widget_colors_migrated", false)) {
+            val old = prefs.getInt("widget_color_argb", -1)
+            if (prefs.getInt("widget_bg_color_argb", -1) == -1 && old != -1) {
+                prefs.edit().putInt("widget_bg_color_argb", old).apply()
+            }
+            prefs.edit().putBoolean("widget_colors_migrated", true).apply()
+        }
+        // (2) The old Sunrise/Duha show toggles become the new "Widget
+        // to display" set, so an existing user's hidden columns stay
+        // hidden under the single source of truth.
+        if (!prefs.getBoolean("widget_shown_migrated", false)) {
+            val shown = WidgetShown.DEFAULTS.toMutableSet()
+            if (!prefs.getBoolean("widget_show_sunrise", true)) shown.remove(Prayer.SUNRISE)
+            if (!prefs.getBoolean("widget_show_duha", true)) shown.remove(Prayer.DUHA)
+            prefs.edit().putString("widget_shown_prayers", WidgetShown.toCsv(shown)).apply()
+            prefs.edit().putBoolean("widget_shown_migrated", true).apply()
+        }
+    }
 
     // --- Calculation ---
     var methodPreset: String
@@ -210,6 +239,16 @@ class Prefs(context: Context) {
         get() = prefs.getInt("hijri_shift", 0)
         set(value) = prefs.edit().putInt("hijri_shift", value).apply()
 
+    /**
+     * Hijri day rolls over at Maghrib (0.0.7, the original's General
+     * setting, default ON): the Islamic day starts at sunset. When OFF
+     * it rolls over at midnight instead. The ± shift still applies on
+     * top of whichever rule is active.
+     */
+    var hijriRolloverMaghrib: Boolean
+        get() = prefs.getBoolean("hijri_rollover_maghrib", true)
+        set(value) = prefs.edit().putBoolean("hijri_rollover_maghrib", value).apply()
+
     // --- Alarm sound per prayer: default | adhan | silent ---
     fun alarmSound(prayer: Prayer): String =
         prefs.getString("sound_${prayer.name.lowercase()}", "default") ?: "default"
@@ -276,6 +315,17 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean("widget_show_duha", true)
         set(value) = prefs.edit().putBoolean("widget_show_duha", value).apply()
 
+    /**
+     * "Widget to display" (0.0.7): the prayers with a strip column.
+     * Stored as a CSV of Prayer names; the single source of truth for
+     * column visibility — the old widgetShowSunrise/widgetShowDuha
+     * toggles were migrated into it once and are no longer read by
+     * the strip. Default: everything except Imsak.
+     */
+    var widgetShownPrayers: Set<Prayer>
+        get() = WidgetShown.parse(prefs.getString("widget_shown_prayers", null))
+        set(value) = prefs.edit().putString("widget_shown_prayers", WidgetShown.toCsv(value)).apply()
+
     var widgetShowHijri: Boolean
         get() = prefs.getBoolean("widget_show_hijri", true)
         set(value) = prefs.edit().putBoolean("widget_show_hijri", value).apply()
@@ -288,10 +338,28 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean("widget_clock24", true)
         set(value) = prefs.edit().putBoolean("widget_clock24", value).apply()
 
-    /** system | id | en — prayer-name language on the strip widget. */
+    /** system | id | en | ar | ms | tr — prayer-name language on the strip widget. */
     var widgetLabelLang: String
         get() = prefs.getString("widget_label_lang", "system") ?: "system"
         set(value) = prefs.edit().putString("widget_label_lang", value).apply()
+
+    /**
+     * Strip-widget font (0.0.7): system | noto_sans | amiri | kfgqpc |
+     * scheherazade — all from the fonts already bundled for the Quran
+     * reader / UI, no new files. "system" is the device font.
+     */
+    var widgetFont: String
+        get() = prefs.getString("widget_font", "system") ?: "system"
+        set(value) = prefs.edit().putString("widget_font", value).apply()
+
+    /**
+     * Strip-widget text weight (0.0.7): default (times bold, labels
+     * regular — the reference look) | bold (both rows bold) | regular
+     * (both rows regular).
+     */
+    var widgetFontWeight: String
+        get() = prefs.getString("widget_font_weight", "default") ?: "default"
+        set(value) = prefs.edit().putString("widget_font_weight", value).apply()
 
     // --- Strip widget, 0.0.3 (original-apk options) ---
     /** Highlight the NEXT prayer instead of the current one (original hlg_next). */
@@ -299,10 +367,72 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean("widget_hlg_next", false)
         set(value) = prefs.edit().putBoolean("widget_hlg_next", value).apply()
 
-    /** Custom widget color as ARGB int; -1 = follow the theme preset. */
+    /** Custom widget color as ARGB int; -1 = follow the theme preset.
+     *  0.0.7: RETIRED as a live setting — the single picker is replaced
+     *  by the three separate text / background / highlight pickers
+     *  below. Kept only as the migration source (see init). */
     var widgetColorArgb: Int
         get() = prefs.getInt("widget_color_argb", -1)
         set(value) = prefs.edit().putInt("widget_color_argb", value).apply()
+
+    /**
+     * Strip-widget text color (0.0.7): the times + labels text. -1 =
+     * default (derived from the background/scheme, as before). The
+     * muted (passed-prayer) text is the same color at reduced alpha.
+     */
+    var widgetTextColorArgb: Int
+        get() = prefs.getInt("widget_text_color_argb", -1)
+        set(value) = prefs.edit().putInt("widget_text_color_argb", value).apply()
+
+    /**
+     * Strip-widget background color (0.0.7): the strip background base.
+     * -1 = default (legacy dark/light shade). The solid / translucent /
+     * transparent background mode still applies its alpha on top.
+     */
+    var widgetBgColorArgb: Int
+        get() = prefs.getInt("widget_bg_color_argb", -1)
+        set(value) = prefs.edit().putInt("widget_bg_color_argb", value).apply()
+
+    /**
+     * Strip-widget highlight color (0.0.7): the current-prayer box. -1
+     * = default (the reference's inverted box: box = text color).
+     */
+    var widgetHighlightColorArgb: Int
+        get() = prefs.getInt("widget_highlight_color_argb", -1)
+        set(value) = prefs.edit().putInt("widget_highlight_color_argb", value).apply()
+
+    /**
+     * Restore ALL widget settings to their defaults in one go (0.0.7,
+     * "Reset widget"): background mode + opacity, the three custom
+     * colors, text size, font + weight, label language, show toggles,
+     * clock format, date format, highlight mode. The app theme accent
+     * (customAccentArgb) is NOT a widget setting and is left alone.
+     * Text size is shared with the main prayer list, so it resets too.
+     */
+    fun resetWidgetSettings() {
+        prefs.edit()
+            .putString("widget_bg", null) // removes the legacy key: fresh-install default (transparent)
+            .putString("widget_bg_mode", null)
+            .putInt("widget_opacity", 90)
+            .putInt("widget_date_format", 0)
+            .putBoolean("widget_show_sunrise", true)
+            .putBoolean("widget_show_duha", true)
+            .putBoolean("widget_show_hijri", true)
+            .putBoolean("widget_show_location", true)
+            .putBoolean("widget_clock24", true)
+            .putString("widget_label_lang", "system")
+            .putString("widget_font", "system")
+            .putString("widget_font_weight", "default")
+            .putBoolean("widget_hlg_next", false)
+            .putString("widget_shown_prayers", WidgetShown.toCsv(WidgetShown.DEFAULTS))
+            .putInt("widget_text_color_argb", -1)
+            .putInt("widget_bg_color_argb", -1)
+            .putInt("widget_highlight_color_argb", -1)
+            .putInt("widget_color_argb", -1)
+            .putString("widget_color_name", "Default")
+            .putString("text_size", "medium")
+            .apply()
+    }
 
     /** App theme accent as ARGB int (0.0.5, from the custom color
      * picker); -1 = follow the theme preset. Applied to the main hero
@@ -327,6 +457,75 @@ class Prefs(context: Context) {
     var widgetDateFormat: Int
         get() = prefs.getInt("widget_date_format", 0)
         set(value) = prefs.edit().putInt("widget_date_format", value).apply()
+
+    // --- Advanced calculation (0.0.7, the original's Calc settings) ---
+    //
+    // "Use default settings" ON (the default) means the chosen method's
+    // own values drive the engine; OFF shows the advanced fields and
+    // the values below win over the method table. Picking a method
+    // prefills these fields with that method's defaults.
+    /** Use the method defaults (true) or the advanced values below (false). */
+    var calcUseDefaults: Boolean
+        get() = prefs.getBoolean("calc_use_defaults", true)
+        set(value) = prefs.edit().putBoolean("calc_use_defaults", value).apply()
+
+    /** Maghrib base: "time" (sunset + [maghribMinutes]) | "angle" ([maghribAngle]° below horizon). */
+    var maghribMode: String
+        get() = prefs.getString("calc_maghrib_mode", "time") ?: "time"
+        set(value) = prefs.edit().putString("calc_maghrib_mode", value).apply()
+
+    /** Minutes after sunset when Maghrib is time-based (0 = at sunset). */
+    var maghribMinutes: Int
+        get() = prefs.getInt("calc_maghrib_minutes", 0)
+        set(value) = prefs.edit().putInt("calc_maghrib_minutes", value).apply()
+
+    /** Sun angle for Maghrib when angle-based (0.833 = sunset). */
+    var maghribAngle: Float
+        get() = prefs.getFloat("calc_maghrib_angle", 0.833f)
+        set(value) = prefs.edit().putFloat("calc_maghrib_angle", value).apply()
+
+    /** Isha base: "angle" ([ishaAngle]°) | "time" (Maghrib + [ishaMinutes]). */
+    var ishaMode: String
+        get() = prefs.getString("calc_isha_mode", "angle") ?: "angle"
+        set(value) = prefs.edit().putString("calc_isha_mode", value).apply()
+
+    /** Minutes after Maghrib when Isha is time-based (Makkah uses 90). */
+    var ishaMinutes: Int
+        get() = prefs.getInt("calc_isha_minutes", 90)
+        set(value) = prefs.edit().putInt("calc_isha_minutes", value).apply()
+
+    /** High-latitude adjustment: "none" | "middle" | "seventh" | "angle". */
+    var highLat: String
+        get() = prefs.getString("calc_high_lat", "none") ?: "none"
+        set(value) = prefs.edit().putString("calc_high_lat", value).apply()
+
+    /** Which method's tune was folded into the user offsets when
+     * "Use default settings" was turned off (0.0.7); null = nothing
+     * folded. See [foldMethodTune]. */
+    var calcTuneFoldedFrom: String?
+        get() = prefs.getString("calc_tune_folded_from", null)
+        set(value) = prefs.edit().putString("calc_tune_folded_from", value).apply()
+
+    /**
+     * Fold a method's tune into the user's per-prayer offsets (or back
+     * out). When defaults are ON, createCalculator adds the method tune
+     * on top of the user offsets; when OFF it uses the offsets alone —
+     * so turning defaults off would shift the times by the tune (up to
+     * 4 min for Sihat). Folding the tune in on the OFF transition (and
+     * back out on the ON transition, when the method is unchanged)
+     * keeps the times stable across the toggle, like the original's
+     * tune field does.
+     */
+    fun foldMethodTune(method: CalculationMethods.Method, foldIn: Boolean) {
+        val sign = if (foldIn) 1 else -1
+        fajrOffset += sign * method.tune[0]
+        sunriseOffset += sign * method.tune[1]
+        dhuhrOffset += sign * method.tune[2]
+        asrOffset += sign * method.tune[3]
+        maghribOffset += sign * method.tune[4]
+        ishaOffset += sign * method.tune[5]
+        calcTuneFoldedFrom = if (foldIn) method.key else null
+    }
 
     // --- Calculation: Asr juristic (original asr_juristic) ---
     /** "shafi" (shadow factor 1) | "hanafi" (factor 2). */
@@ -396,7 +595,7 @@ class Prefs(context: Context) {
 
     /** Effective values: per-prayer setting, or the global default when "use defaults" is on. */
     fun effectiveAlertEnabled(prayer: Prayer): Boolean =
-        if (prayerUseDefaults(prayer)) true else prayerAlertEnabled(prayer)
+        if (prayerUseDefaults(prayer)) prayer in defaultAlertSet else prayerAlertEnabled(prayer)
 
     fun effectiveAlertMinutes(prayer: Prayer): Int =
         if (prayerUseDefaults(prayer)) defaultAlertMinutes else prayerAlertMinutes(prayer)
@@ -427,9 +626,26 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean("notif_widget_location", false)
         set(value) = prefs.edit().putBoolean("notif_widget_location", value).apply()
 
-    var notifWidgetIcon: Boolean
-        get() = prefs.getBoolean("notif_widget_icon", false)
-        set(value) = prefs.edit().putBoolean("notif_widget_icon", value).apply()
+    // --- Default alert set (0.0.7, the original's Default Alert dialog) ---
+    //
+    // The single source of truth for which prayers alert when they use
+    // the defaults (see [effectiveAlertEnabled]): the multi-select
+    // dialog in Settings writes this set, and the per-prayer screen
+    // shows the same value via [effectiveAlertEnabled] — one stored
+    // set, two views of it. The per-prayer `prayer_alert_*` keys are
+    // only consulted when a prayer does NOT use defaults.
+    // Stored as a comma-separated list of Prayer names; the original's
+    // defaults are Subuh, Terbit, Zuhur, Asar, Magrib, Isya (its
+    // `default_solat` array {1,2,4,6,7,8}).
+    var defaultAlertSet: Set<Prayer>
+        get() {
+            val raw = prefs.getString("default_alert_prayers", null)
+                ?: return AlertPrayers.DEFAULTS
+            return AlertPrayers.parse(raw)
+        }
+        set(value) = prefs.edit().putString(
+            "default_alert_prayers", AlertPrayers.toCsv(value)
+        ).apply()
 
     // --- Tasbih ---
     var tasbihDhikr: Int

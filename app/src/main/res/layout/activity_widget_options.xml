@@ -78,116 +78,127 @@
             android:max="100"
             android:layout_marginBottom="16dp" />
 
+        <!-- Widget colors (0.0.7): three separate pickers replace the
+             single widget color — text, background, highlight. Each row
+             opens the shared HSV + hex dialog; "Use default" in the
+             dialog clears that picker back to the automatic color. -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/widget_color"
+            android:text="@string/widget_text_color"
             android:textSize="16sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
-
-        <TextView
-            android:id="@+id/tvColorSummary"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="14sp"
-            android:layout_marginBottom="8dp" />
-
-        <GridLayout
-            android:id="@+id/gridColors"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:columnCount="5"
-            android:layout_marginBottom="4dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/widget_color_variant"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-
-        <SeekBar
-            android:id="@+id/sbVariant"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="13"
-            android:layout_marginBottom="4dp" />
-
-        <Button
-            android:id="@+id/btnColorDefault"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/widget_color_default"
-            android:layout_marginBottom="16dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/custom_color"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="4dp" />
-
-        <View
-            android:id="@+id/vwCustomPreview"
-            android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/color_hue"
-            android:textSize="14sp" />
-        <SeekBar
-            android:id="@+id/sbHue"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="360" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/color_saturation"
-            android:textSize="14sp" />
-        <SeekBar
-            android:id="@+id/sbSat"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="100" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/color_value"
-            android:textSize="14sp" />
-        <SeekBar
-            android:id="@+id/sbVal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="100" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="16dp">
+            android:gravity="center_vertical"
+            android:layout_marginBottom="12dp">
 
-            <EditText
-                android:id="@+id/etHex"
+            <View
+                android:id="@+id/vwTextColorSwatch"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_margin="2dp" />
+
+            <TextView
+                android:id="@+id/tvTextColorSummary"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="@string/color_hex"
-                android:inputType="textNoSuggestions"
-                android:maxLength="7" />
+                android:layout_marginStart="8dp"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
 
             <Button
-                android:id="@+id/btnApplyCustomColor"
+                android:id="@+id/btnPickTextColor"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/color_apply" />
+                android:layout_margin="2dp"
+                android:text="@string/pick_color" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_bg_color"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="12dp">
+
+            <View
+                android:id="@+id/vwBgColorSwatch"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_margin="2dp" />
+
+            <TextView
+                android:id="@+id/tvBgColorSummary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <Button
+                android:id="@+id/btnPickBgColor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="2dp"
+                android:text="@string/pick_color" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_highlight_color"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="16dp">
+
+            <View
+                android:id="@+id/vwHighlightColorSwatch"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_margin="2dp" />
+
+            <TextView
+                android:id="@+id/tvHighlightColorSummary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:textSize="14sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <Button
+                android:id="@+id/btnPickHighlightColor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="2dp"
+                android:text="@string/pick_color" />
 
         </LinearLayout>
 
@@ -243,8 +254,24 @@
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
-        <CheckBox android:id="@+id/cbOptSunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/show_sunrise" />
-        <CheckBox android:id="@+id/cbOptDuha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/show_duha" />
+        <!-- "Widget to display" (0.0.7): which prayers get a strip
+             column. Replaces the old Show Sunrise / Show Duha toggles
+             (migrated into the set once). -->
+        <TextView
+            android:id="@+id/tvWidgetShownSummary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:layout_marginBottom="4dp" />
+
+        <Button
+            android:id="@+id/btnWidgetShown"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_to_display"
+            android:layout_marginBottom="8dp" />
+
         <CheckBox android:id="@+id/cbOptHijri" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/show_hijri" />
         <CheckBox
             android:id="@+id/cbOptLocation"
@@ -297,23 +324,67 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/widget_label_lang"
+            android:text="@string/widget_font"
             android:textSize="16sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
         <RadioGroup
-            android:id="@+id/rgOptLabelLang"
+            android:id="@+id/rgOptFont"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="8dp">
+
+            <RadioButton android:id="@+id/rbFontSystem" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_font_system" />
+            <RadioButton android:id="@+id/rbFontNotoSans" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_font_noto_sans" />
+            <RadioButton android:id="@+id/rbFontAmiri" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_font_amiri" />
+            <RadioButton android:id="@+id/rbFontKfgqpc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_font_kfgqpc" />
+            <RadioButton android:id="@+id/rbFontScheherazade" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_font_scheherazade" />
+
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_font_weight"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <RadioGroup
+            android:id="@+id/rgOptFontWeight"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:layout_marginBottom="16dp">
 
-            <RadioButton android:id="@+id/rbLabelSystem" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_label_system" />
-            <RadioButton android:id="@+id/rbLabelId" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_label_id" />
-            <RadioButton android:id="@+id/rbLabelEn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_label_en" />
+            <RadioButton android:id="@+id/rbWeightDefault" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_weight_default" />
+            <RadioButton android:id="@+id/rbWeightBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_weight_bold" />
+            <RadioButton android:id="@+id/rbWeightRegular" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_weight_regular" />
 
         </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_label_lang"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <Spinner
+            android:id="@+id/spOptLabelLang"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btnResetWidget"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/reset_widget" />
 
     </LinearLayout>
 

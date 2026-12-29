@@ -5,6 +5,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import com.google.android.material.button.MaterialButton
 import android.widget.CheckBox
@@ -12,11 +15,14 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
+import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.slider.Slider
+import riiwa.shalattime.app.data.AlertPrayers
 import riiwa.shalattime.app.data.CalculationMethods
 import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.Prefs
@@ -25,9 +31,11 @@ import riiwa.shalattime.app.location.Cities
 import riiwa.shalattime.app.location.CityDatabase
 import riiwa.shalattime.app.notification.BatteryHelper
 import riiwa.shalattime.app.notification.OngoingNotification
+import riiwa.shalattime.app.notification.PrayerAlarmManager
 import riiwa.shalattime.app.notification.PrayerAlarmReceiver
 import riiwa.shalattime.app.notification.SilentManager
 import riiwa.shalattime.app.widget.WidgetBackground
+import riiwa.shalattime.app.widget.WidgetLabels
 import riiwa.shalattime.app.widget.WidgetPreviewActivity
 import riiwa.shalattime.app.widget.WidgetRefresh
 
@@ -77,6 +85,7 @@ class SettingsActivity : AppCompatActivity() {
         setupNotifWidget()
         setupTestAlert()
         setupWidget()
+        setupSearch()
     }
 
     override fun onResume() {
@@ -285,6 +294,15 @@ class SettingsActivity : AppCompatActivity() {
         val sliderIsha = findViewById<Slider>(R.id.sliderIsha)
         val sliderDuha = findViewById<Slider>(R.id.sliderDuha)
         val tvDuhaOffset = findViewById<TextView>(R.id.tvDuhaOffset)
+        val cbDefaults = findViewById<CheckBox>(R.id.cbCalcDefaults)
+        val advanced = findViewById<View>(R.id.calcAdvancedContainer)
+        val spMaghrib = findViewById<Spinner>(R.id.spMaghribMode)
+        val etMaghrib = findViewById<EditText>(R.id.etMaghribValue)
+        val tvMaghribLabel = findViewById<TextView>(R.id.tvMaghribValueLabel)
+        val spIsha = findViewById<Spinner>(R.id.spIshaMode)
+        val etIsha = findViewById<EditText>(R.id.etIshaValue)
+        val tvIshaLabel = findViewById<TextView>(R.id.tvIshaValueLabel)
+        val spHighLat = findViewById<Spinner>(R.id.spHighLat)
 
         val radioFor = mapOf(
             "kemenag" to R.id.rbKemenag,
@@ -297,49 +315,146 @@ class SettingsActivity : AppCompatActivity() {
             "custom" to R.id.rbCustom
         )
 
-        fun syncSliders() {
-            val method = CalculationMethods.forKey(prefs.methodPreset)
-            // Custom keeps the user's own angles; named methods show
-            // their table angles. Programmatic sets (fromUser false)
-            // no longer flip the preset — that was the jump bug.
-            sliderFajr.value = if (method.key == "custom") prefs.fajrAngle else method.fajrAngle.toFloat()
-            sliderIsha.value = if (method.key == "custom") prefs.ishaAngle else method.ishaAngle.toFloat()
+        val maghribModes = listOf("time", "angle")
+        spMaghrib.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+            listOf(getString(R.string.maghrib_time_based), getString(R.string.maghrib_angle_based)))
+        val ishaModes = listOf("angle", "time")
+        spIsha.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+            listOf(getString(R.string.isha_angle_based), getString(R.string.isha_time_based)))
+        val highLats = listOf("none", "middle", "seventh", "angle")
+        spHighLat.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+            listOf(
+                getString(R.string.high_lat_none), getString(R.string.high_lat_middle),
+                getString(R.string.high_lat_seventh), getString(R.string.high_lat_angle)
+            ))
+
+        fun syncAdvanced() {
+            advanced.visibility = if (prefs.calcUseDefaults) View.GONE else View.VISIBLE
+            cbDefaults.isChecked = prefs.calcUseDefaults
+            sliderFajr.value = prefs.fajrAngle
+            sliderIsha.value = prefs.ishaAngle
+            spMaghrib.setSelection(maghribModes.indexOf(prefs.maghribMode).coerceAtLeast(0))
+            tvMaghribLabel.text = getString(
+                if (prefs.maghribMode == "angle") R.string.maghrib_value_angle
+                else R.string.maghrib_value_minutes
+            )
+            etMaghrib.setText(
+                if (prefs.maghribMode == "angle") prefs.maghribAngle.toString()
+                else prefs.maghribMinutes.toString()
+            )
+            spIsha.setSelection(ishaModes.indexOf(prefs.ishaMode).coerceAtLeast(0))
+            // The Isha angle lives on the slider; the value field is
+            // only for time-based Isha (minutes after Maghrib).
+            val ishaTime = prefs.ishaMode == "time"
+            tvIshaLabel.visibility = if (ishaTime) View.VISIBLE else View.GONE
+            etIsha.visibility = if (ishaTime) View.VISIBLE else View.GONE
+            if (ishaTime) etIsha.setText(prefs.ishaMinutes.toString())
+            spHighLat.setSelection(highLats.indexOf(prefs.highLat).coerceAtLeast(0))
         }
+        /** Wire a spinner to a stored value; programmatic setSelection is ignored. */
+        fun bindSpinner(sp: Spinner, options: List<String>, get: () -> String, set: (String) -> Unit) {
+            sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
+                    val v = options[pos]
+                    if (v != get()) {
+                        set(v)
+                        syncAdvanced()
+                        WidgetRefresh.updateAll(this@SettingsActivity)
+                    }
+                }
+                override fun onNothingSelected(parent: AdapterView<*>) {}
+            }
+        }
+
+        bindSpinner(spMaghrib, maghribModes, { prefs.maghribMode }, { prefs.maghribMode = it })
+        bindSpinner(spIsha, ishaModes, { prefs.ishaMode }, { prefs.ishaMode = it })
+        bindSpinner(spHighLat, highLats, { prefs.highLat }, { prefs.highLat = it })
+        syncAdvanced()
+
+        // Commit a value field when the user leaves it (or presses Done).
+        fun commitOnDone(et: EditText, commit: (String) -> Unit) {
+            et.setOnFocusChangeListener { _, hasFocus ->
+                if (!hasFocus) commit(et.text.toString())
+            }
+            et.setOnEditorActionListener { _, _, _ ->
+                et.clearFocus()
+                true
+            }
+        }
+        commitOnDone(etMaghrib) { raw ->
+            val v = raw.toFloatOrNull() ?: return@commitOnDone
+            if (prefs.maghribMode == "angle") {
+                prefs.maghribAngle = v.coerceIn(0f, 10f)
+            } else {
+                prefs.maghribMinutes = v.toInt().coerceIn(0, 120)
+            }
+            syncAdvanced()
+            WidgetRefresh.updateAll(this)
+        }
+        commitOnDone(etIsha) { raw ->
+            val v = raw.toFloatOrNull() ?: return@commitOnDone
+            prefs.ishaMinutes = v.toInt().coerceIn(0, 240)
+            syncAdvanced()
+            WidgetRefresh.updateAll(this)
+        }
+
         sliderDuha.value = prefs.duhaOffsetMin.toFloat()
         tvDuhaOffset.text = getString(R.string.duha_offset_label, prefs.duhaOffsetMin)
         findViewById<RadioButton>(radioFor[prefs.methodPreset] ?: R.id.rbKemenag).isChecked = true
-        syncSliders()
 
+        // Picking a method prefills the advanced fields with that
+        // method's defaults (angles, Maghrib at sunset, angle-based
+        // Isha, no high-lat adjustment) — like the original — so
+        // turning defaults off afterwards keeps the same times.
         rgMethod.setOnCheckedChangeListener { _, checkedId ->
             prefs.methodExplicit = true
             val key = radioFor.entries.find { it.value == checkedId }?.key ?: "kemenag"
             prefs.methodPreset = key
             val method = CalculationMethods.forKey(key)
-            if (method.key != "custom") {
-                prefs.fajrAngle = method.fajrAngle.toFloat()
-                prefs.ishaAngle = method.ishaAngle.toFloat()
+            prefs.fajrAngle = method.fajrAngle.toFloat()
+            prefs.ishaAngle = method.ishaAngle.toFloat()
+            prefs.maghribMode = "time"
+            prefs.maghribMinutes = 0
+            prefs.ishaMode = "angle"
+            prefs.highLat = "none"
+            syncAdvanced()
+            WidgetRefresh.updateAll(this)
+        }
+
+        // "Use default settings" (0.0.7, the original's calc_default):
+        // ON hides the advanced fields and the method table wins; OFF
+        // shows them and the values above win. The method tune is
+        // folded into the user offsets on the OFF transition (and back
+        // out on ON, same method) so the times don't jump by the tune.
+        cbDefaults.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked == prefs.calcUseDefaults) return@setOnCheckedChangeListener
+            val method = CalculationMethods.forKey(prefs.methodPreset)
+            if (isChecked) {
+                if (prefs.calcTuneFoldedFrom == method.key) {
+                    prefs.foldMethodTune(method, foldIn = false)
+                } else {
+                    prefs.calcTuneFoldedFrom = null
+                }
+            } else {
+                if (prefs.calcTuneFoldedFrom == null) {
+                    prefs.foldMethodTune(method, foldIn = true)
+                }
             }
-            syncSliders()
+            prefs.calcUseDefaults = isChecked
+            syncAdvanced()
+            WidgetRefresh.updateAll(this)
         }
 
         sliderFajr.addOnChangeListener { _, value, fromUser ->
             if (!fromUser) return@addOnChangeListener
             prefs.fajrAngle = value
-            if (prefs.methodPreset != "custom") {
-                prefs.methodPreset = "custom"
-                prefs.methodExplicit = true
-                findViewById<RadioButton>(R.id.rbCustom).isChecked = true
-            }
+            WidgetRefresh.updateAll(this)
         }
 
         sliderIsha.addOnChangeListener { _, value, fromUser ->
             if (!fromUser) return@addOnChangeListener
             prefs.ishaAngle = value
-            if (prefs.methodPreset != "custom") {
-                prefs.methodPreset = "custom"
-                prefs.methodExplicit = true
-                findViewById<RadioButton>(R.id.rbCustom).isChecked = true
-            }
+            WidgetRefresh.updateAll(this)
         }
 
         sliderDuha.addOnChangeListener { _, value, _ ->
@@ -406,7 +521,8 @@ class SettingsActivity : AppCompatActivity() {
     //
     // The HSV-sliders + hex-input picker from the widget color picker
     // (0.0.5), in a dialog, writing ONLY prefs.customAccentArgb —
-    // the widget's own color (widgetColorArgb) is untouched. The
+    // the widget's own colors (the three separate text / background /
+    // highlight pickers, 0.0.7) are untouched. The
     // accent applies to the main screen (hero, nav buttons,
     // current-prayer highlight) on top of the preset theme; "Use theme
     // color" resets it (-1), the same reset pattern as the widget
@@ -687,16 +803,10 @@ class SettingsActivity : AppCompatActivity() {
             WidgetRefresh.updateAll(this)
         }
 
-        val cbSunrise = findViewById<CheckBox>(R.id.cbWidgetSunrise)
-        val cbDuha = findViewById<CheckBox>(R.id.cbWidgetDuha)
         val cbHijri = findViewById<CheckBox>(R.id.cbWidgetHijri)
         val cbLocation = findViewById<CheckBox>(R.id.cbWidgetLocation)
-        cbSunrise.isChecked = prefs.widgetShowSunrise
-        cbDuha.isChecked = prefs.widgetShowDuha
         cbHijri.isChecked = prefs.widgetShowHijri
         cbLocation.isChecked = prefs.widgetShowLocation
-        cbSunrise.setOnCheckedChangeListener { _, v -> prefs.widgetShowSunrise = v; WidgetRefresh.updateAll(this) }
-        cbDuha.setOnCheckedChangeListener { _, v -> prefs.widgetShowDuha = v; WidgetRefresh.updateAll(this) }
         cbHijri.setOnCheckedChangeListener { _, v -> prefs.widgetShowHijri = v; WidgetRefresh.updateAll(this) }
         cbLocation.setOnCheckedChangeListener { _, v -> prefs.widgetShowLocation = v; WidgetRefresh.updateAll(this) }
 
@@ -709,24 +819,117 @@ class SettingsActivity : AppCompatActivity() {
             WidgetRefresh.updateAll(this)
         }
 
-        when (prefs.widgetLabelLang) {
-            "id" -> findViewById<RadioButton>(R.id.rbLabelId).isChecked = true
-            "en" -> findViewById<RadioButton>(R.id.rbLabelEn).isChecked = true
-            else -> findViewById<RadioButton>(R.id.rbLabelSystem).isChecked = true
-        }
-        findViewById<RadioGroup>(R.id.rgWidgetLabelLang).setOnCheckedChangeListener { _, checkedId ->
-            prefs.widgetLabelLang = when (checkedId) {
-                R.id.rbLabelId -> "id"
-                R.id.rbLabelEn -> "en"
-                else -> "system"
+        // Prayer-label language (0.0.7): a dropdown over the five label
+        // sets, defaulting from the device language when unset.
+        val spLabel = findViewById<Spinner>(R.id.spLabelLang)
+        val labelOptions = WidgetLabels.LANGS
+        val labelNames = listOf(
+            getString(R.string.widget_label_system),
+            getString(R.string.widget_label_id),
+            getString(R.string.widget_label_en),
+            getString(R.string.widget_label_ar),
+            getString(R.string.widget_label_ms),
+            getString(R.string.widget_label_tr)
+        )
+        spLabel.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labelNames)
+        spLabel.setSelection(labelOptions.indexOf(prefs.widgetLabelLang).coerceIn(0, labelOptions.size - 1))
+        spLabel.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
+                val v = labelOptions[pos]
+                if (v != prefs.widgetLabelLang) {
+                    prefs.widgetLabelLang = v
+                    WidgetRefresh.updateAll(this@SettingsActivity)
+                }
             }
-            WidgetRefresh.updateAll(this)
+            override fun onNothingSelected(parent: AdapterView<*>) {}
         }
 
         val btnPreview = findViewById<Button>(R.id.btnPreviewWidget)
         btnPreview.setOnClickListener {
             startActivity(Intent(this, WidgetPreviewActivity::class.java))
         }
+        findViewById<Button>(R.id.btnResetWidget).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.reset_widget_title)
+                .setMessage(R.string.reset_widget_message)
+                .setPositiveButton(R.string.reset_widget) { _, _ ->
+                    prefs.resetWidgetSettings()
+                    // Fresh restart, not recreate(): recreate() restores
+                    // the old controls' view state after onCreate and
+                    // the listeners write the stale values back over
+                    // the reset prefs (see WidgetPreviewActivity).
+                    finish()
+                    startActivity(intent)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    /**
+     * Settings search (0.0.7): a field at the top live-filters the
+     * sections below by their title + subtitle text. Settings is a
+     * static ScrollView/LinearLayout, so the filter is built from the
+     * live view tree: each section header owns the views up to the
+     * next header, and the group's text is the collected text of all
+     * its TextViews (Buttons/CheckBoxes/RadioButtons are TextViews;
+     * the dynamic alarm-sound rows are collected at filter time).
+     * A non-matching group is GONE; an empty query shows everything.
+     * Rows stay directly tappable — that IS "tap the result to open
+     * it" — and a match scrolls the first visible group into view.
+     */
+    private fun setupSearch() {
+        val scroll = findViewById<ScrollView>(R.id.svSettings)
+        val root = findViewById<LinearLayout>(R.id.settingsRoot)
+        val search = findViewById<EditText>(R.id.etSearchSettings)
+        val headerIds = listOf(
+            R.id.tvHeaderLocation, R.id.tvHeaderMethod, R.id.tvHeaderAppearance,
+            R.id.tvHeaderFonts, R.id.tvHeaderOnline, R.id.tvHeaderAlarmSound,
+            R.id.tvHeaderAsr, R.id.tvHeaderBattery, R.id.tvHeaderWidget,
+            R.id.tvHeaderDefaults, R.id.tvHeaderNotif, R.id.tvHeaderDnd
+        )
+        fun collectText(v: View): List<String> {
+            val out = mutableListOf<String>()
+            when (v) {
+                is TextView -> v.text?.toString()?.let { out.add(it) }
+                is ViewGroup -> for (i in 0 until v.childCount) out.addAll(collectText(v.getChildAt(i)))
+            }
+            return out
+        }
+        data class Group(val header: View, val views: List<View>, val text: String)
+        val headerViews = headerIds.mapNotNull { root.findViewById<View>(it) }
+        val groups = headerViews.map { header ->
+            val start = root.indexOfChild(header)
+            val nextStart = headerViews.map { root.indexOfChild(it) }
+                .filter { it > start }.minOrNull() ?: root.childCount
+            val views = (start until nextStart).map { root.getChildAt(it) }
+            Group(header, views, views.flatMap { collectText(it) }.joinToString(" ").lowercase())
+        }
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val q = s?.toString()?.trim()?.lowercase() ?: ""
+                for (g in groups) {
+                    val show = q.isEmpty() || g.text.contains(q)
+                    for (v in g.views) {
+                        // The advanced calc container's visibility is
+                        // owned by "Use default settings", not the
+                        // search: never force it visible while defaults
+                        // are on, or the sliders would leak out.
+                        if (v.id == R.id.calcAdvancedContainer) {
+                            v.visibility = if (show && !prefs.calcUseDefaults) View.VISIBLE else View.GONE
+                        } else {
+                            v.visibility = if (show) View.VISIBLE else View.GONE
+                        }
+                    }
+                }
+                if (q.isNotEmpty()) {
+                    groups.firstOrNull { g -> g.views.any { it.visibility == View.VISIBLE } }
+                        ?.let { scroll.smoothScrollTo(0, it.header.top) }
+                }
+            }
+        })
     }
 
     // --- Global defaults for per-prayer settings (original PrayerPrefFragment
@@ -773,26 +976,57 @@ class SettingsActivity : AppCompatActivity() {
         cbAzan.isChecked = prefs.defaultAutoAzan
         cbSilent.setOnCheckedChangeListener { _, v -> prefs.defaultAutoSilent = v }
         cbAzan.setOnCheckedChangeListener { _, v -> prefs.defaultAutoAzan = v }
+
+        // "Alert notification" (0.0.7): the original's Default Alert
+        // multi-select dialog. The chosen set IS the default alert set
+        // (Prefs.defaultAlertSet) — the single source of truth: the
+        // per-prayer screen reads the same set through
+        // effectiveAlertEnabled, so a change here changes the
+        // per-prayer toggles and vice versa. OK reschedules the alarms.
+        fun syncAlertSummary() {
+            val set = prefs.defaultAlertSet
+            findViewById<TextView>(R.id.tvDefaultAlertPrayers).text =
+                if (set.isEmpty()) getString(R.string.default_alert_prayers_none)
+                else AlertPrayers.ALL.filter { it in set }.joinToString(", ") { prayerName(it) }
+        }
+        syncAlertSummary()
+        findViewById<Button>(R.id.btnDefaultAlertPrayers).setOnClickListener {
+            val checked = AlertPrayers.ALL.map { it in prefs.defaultAlertSet }.toBooleanArray()
+            val names = AlertPrayers.ALL.map { prayerName(it) }.toTypedArray()
+            AlertDialog.Builder(this)
+                .setTitle(R.string.default_alert_prayers)
+                .setMultiChoiceItems(names, checked) { _, which, isChecked ->
+                    checked[which] = isChecked
+                }
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    prefs.defaultAlertSet =
+                        AlertPrayers.ALL.filterIndexed { i, _ -> checked[i] }.toSet()
+                    syncAlertSummary()
+                    PrayerAlarmManager.scheduleAllAlarms(this)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
     }
 
     // --- Ongoing notification widget (original pref_notify) ---
+    // 0.0.7: the "App icon in statusbar" toggle is gone — the
+    // notification always uses a fully transparent small icon, so no
+    // icon can ever show again (see OngoingNotification).
     private fun setupNotifWidget() {
         val cbToggle = findViewById<CheckBox>(R.id.cbNotifWidget)
         val cbBg = findViewById<CheckBox>(R.id.cbNotifWidgetBg)
         val cbInverse = findViewById<CheckBox>(R.id.cbNotifWidgetInverse)
         val cbLocation = findViewById<CheckBox>(R.id.cbNotifWidgetLocation)
-        val cbIcon = findViewById<CheckBox>(R.id.cbNotifWidgetIcon)
         cbToggle.isChecked = prefs.notifWidget
         cbBg.isChecked = prefs.notifWidgetBg
         cbInverse.isChecked = prefs.notifWidgetInverse
         cbLocation.isChecked = prefs.notifWidgetLocation
-        cbIcon.isChecked = prefs.notifWidgetIcon
         val refresh = { OngoingNotification.update(this) }
         cbToggle.setOnCheckedChangeListener { _, v -> prefs.notifWidget = v; refresh() }
         cbBg.setOnCheckedChangeListener { _, v -> prefs.notifWidgetBg = v; refresh() }
         cbInverse.setOnCheckedChangeListener { _, v -> prefs.notifWidgetInverse = v; refresh() }
         cbLocation.setOnCheckedChangeListener { _, v -> prefs.notifWidgetLocation = v; refresh() }
-        cbIcon.setOnCheckedChangeListener { _, v -> prefs.notifWidgetIcon = v; refresh() }
     }
 
     // --- Test alert + Do-Not-Disturb access (original "Important" diagnostics) ---

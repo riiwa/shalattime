@@ -49,8 +49,29 @@ class DayTimesTest {
 
     @Test
     fun `nextIndex wraps to Fajr after Isha`() {
-        assertEquals(2, day.nextIndex(t(5, 0))) // next is Sunrise (index 2)
+        assertEquals(4, day.nextIndex(t(5, 0))) // next is Dhuhr, not Sunrise
         assertEquals(4, day.nextIndex(t(10, 0))) // next is Dhuhr
-        assertEquals(0, day.nextIndex(t(21, 0))) // after Isha → Fajr
+        assertEquals(1, day.nextIndex(t(21, 0))) // after Isha → Fajr
+    }
+
+    @Test
+    fun `nextIndex only ever returns one of the five fard prayers`() {
+        val fard = setOf(1, 4, 5, 6, 7) // Fajr, Dhuhr/Jumuah, Asr, Maghrib, Isha
+        var now = 0L
+        while (now < 24 * 3600 * 1000L) {
+            assertTrue("nextIndex($now) = ${day.nextIndex(now)}", day.nextIndex(now) in fard)
+            now += 5 * 60 * 1000L
+        }
+    }
+
+    @Test
+    fun `nextIndex edge cases - just after Fajr, after Maghrib, Friday Jumuah`() {
+        assertEquals(4, day.nextIndex(t(4, 16))) // just after Fajr → Dhuhr, not Sunrise/Duha
+        assertEquals(4, day.nextIndex(t(5, 50))) // between Sunrise and Duha → Dhuhr
+        assertEquals(7, day.nextIndex(t(18, 10))) // just after Maghrib → Isha
+        assertEquals(1, day.nextIndex(t(19, 27))) // just after Isha → tomorrow's Fajr
+        val friday = day.copy(isFriday = true)
+        assertEquals(4, friday.nextIndex(t(10, 0))) // Friday: the Jumuah slot
+        assertEquals(Prayer.JUMUAH, friday.list()[friday.nextIndex(t(10, 0))].prayer)
     }
 }

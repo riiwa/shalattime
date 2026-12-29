@@ -21,11 +21,15 @@ class CalculationMethodsTest {
     }
 
     @Test
-    fun `Sihat is 18 and 18 and uses the offline delta`() {
+    fun `Sihat is 19_5 and 17_5 with the original tune and uses the offline delta`() {
+        // Verified from the original's smali (SetDefaultCalc, country
+        // "ID"): 19.5°/17.5° + tune "0,-3,3,2,3,3,4". The old 18/18
+        // was wrong.
         val m = CalculationMethods.forKey("sihat")
-        assertEquals(18.0, m.fajrAngle, 0.0)
-        assertEquals(18.0, m.ishaAngle, 0.0)
+        assertEquals(19.5, m.fajrAngle, 0.0)
+        assertEquals(17.5, m.ishaAngle, 0.0)
         assertEquals(20, m.aladhanId)
+        assertEquals(listOf(0, -3, 3, 2, 3, 4), m.tune)
         assertTrue(CalculationMethods.usesOfflineDelta("sihat"))
     }
 

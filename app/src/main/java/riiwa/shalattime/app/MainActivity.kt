@@ -32,6 +32,7 @@ import riiwa.shalattime.app.location.Geocoder
 import riiwa.shalattime.app.location.LocationResolver
 import riiwa.shalattime.app.location.ResolvedLocation
 import riiwa.shalattime.app.notification.BatteryHelper
+import riiwa.shalattime.app.notification.PrayerAlarmManager
 import riiwa.shalattime.app.online.AladhanClient
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -170,11 +171,10 @@ class MainActivity : AppCompatActivity() {
         // Post the ongoing notification + arm its refresh on launch
         // (0.0.6): before this, nothing posted it until the user
         // visited Settings, rebooted, or placed a home-screen widget
-        // — a fresh install showed no notification at all, and the
-        // 15-min WorkManager safety net only existed once a widget
-        // was placed (PrayerWidget.onEnabled).
+        // — a fresh install showed no notification at all. The refresh
+        // itself is event-driven (0.0.7): one exact alarm at the next
+        // fard transition, no periodic work.
         riiwa.shalattime.app.widget.WidgetRefresh.updateAll(this)
-        riiwa.shalattime.app.widget.PrayerWidget.ensurePeriodicWork(this)
         // Apply the custom app accent to the nav buttons (0.0.6).
         applyAppAccent()
         scheduleUpdates()
@@ -340,7 +340,7 @@ class MainActivity : AppCompatActivity() {
         val indonesian = Locale.getDefault().language.let { it == "in" || it == "id" }
         tvHijri.text = HijriDate.displayHijri(
             System.currentTimeMillis(), loc.tzId, times.maghrib,
-            prefs.hijriShift, onlineHijri, indonesian
+            prefs.hijriShift, onlineHijri, indonesian, prefs.hijriRolloverMaghrib
         )
     }
 
@@ -594,6 +594,7 @@ class MainActivity : AppCompatActivity() {
             val time: TextView = view.findViewById(R.id.tvPrayerTime)
             val countdown: TextView = view.findViewById(R.id.tvCountdown)
             val tags: TextView = view.findViewById(R.id.tvTags)
+            val bell: android.widget.ImageButton = view.findViewById(R.id.ivBell)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -632,6 +633,44 @@ class MainActivity : AppCompatActivity() {
                 }
             } else {
                 holder.tags.visibility = View.GONE
+            }
+
+            // Alert bell (0.0.7, like the original's Clock tab): its own
+            // tap target, separate from the row tap. State = the same
+            // effectiveAlertEnabled the per-prayer screen and the
+            // "Alert notification" dialog read (single source of truth).
+            // Tapping flips that same store: the default set when this
+            // prayer uses defaults, its own stored toggle otherwise —
+            // then the alarms are rescheduled and the row rebinds (the
+            // "Alert" tag above follows the bell). Jumuah flips the
+            // JUMUAH entry, exactly like the dialog's Jumat checkbox.
+            if (alarmable) {
+                val alertOn = prefs.effectiveAlertEnabled(item.prayer)
+                holder.bell.visibility = View.VISIBLE
+                holder.bell.setColorFilter(
+                    if (alertOn) colorPrimary else colorOnSurface
+                )
+                holder.bell.alpha = if (alertOn) 1f else 0.4f
+                holder.bell.contentDescription = getString(
+                    if (alertOn) R.string.alert_on else R.string.alert_off
+                )
+                holder.bell.setOnClickListener {
+                    if (prefs.prayerUseDefaults(item.prayer)) {
+                        val set = prefs.defaultAlertSet.toMutableSet()
+                        if (item.prayer in set) set.remove(item.prayer)
+                        else set.add(item.prayer)
+                        prefs.defaultAlertSet = set
+                    } else {
+                        prefs.setPrayerAlertEnabled(
+                            item.prayer, !prefs.prayerAlertEnabled(item.prayer)
+                        )
+                    }
+                    PrayerAlarmManager.scheduleAllAlarms(this@MainActivity)
+                    notifyItemChanged(position)
+                }
+            } else {
+                holder.bell.visibility = View.GONE
+                holder.bell.setOnClickListener(null)
             }
 
             // Tap a row → per-prayer settings (original PrayerPrefFragment).

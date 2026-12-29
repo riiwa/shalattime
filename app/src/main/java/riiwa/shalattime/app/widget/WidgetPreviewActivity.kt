@@ -1,22 +1,24 @@
 package riiwa.shalattime.app.widget
 
+import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
-import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.GridLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.SeekBar
+import android.widget.Spinner
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.R
 import riiwa.shalattime.app.ThemeHelper
+import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.Prefs
 
 /**
@@ -29,22 +31,22 @@ import riiwa.shalattime.app.data.Prefs
  *
  * Stability: every control writes its pref and calls [refreshPreview],
  * which swaps the preview child in place inside the same container —
- * the activity is never recreated, the ScrollView keeps its position,
- * and the strip columns are fixed-weight with INVISIBLE (never GONE)
- * slots, so toggling an option cannot move anything else. The same
- * change is pushed to the real widgets via WidgetRefresh.updateAll,
- * so options apply live without removing and re-adding the widget.
+ * the activity is never recreated, the ScrollView keeps its position.
+ * Hidden columns are GONE (0.0.7), so the remaining columns re-lay out
+ * in the preview exactly as they do on the home screen. The same change
+ * is pushed to the real widgets via WidgetRefresh.updateAll, so options
+ * apply live without removing and re-adding the widget.
  *
- * Color picker: the original APK's model (19 Material groups in a grid
- * + a variant SeekBar, stored as a `Group_Variant` seal) re-implemented
- * here — see MaterialColors. "Default" follows the theme preset.
+ * Colors (0.0.7): three separate pickers — text, background, highlight
+ * — each opening the shared HSV + hex dialog ([WidgetColorPicker]).
+ * They replaced the single widget color picker (Material grid + inline
+ * HSV); the old color survives once via the Prefs migration into the
+ * background picker.
  */
 class WidgetPreviewActivity : AppCompatActivity() {
     private lateinit var prefs: Prefs
     private lateinit var scroll: ScrollView
     private lateinit var previewContainer: FrameLayout
-    private var selectedGroup = 9 // Green
-    private var selectedVariant = 5 // 500
     private var applyingProgrammatic = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,22 +57,19 @@ class WidgetPreviewActivity : AppCompatActivity() {
         scroll = findViewById(R.id.scrollOptions)
         previewContainer = findViewById(R.id.previewContainer)
 
-        // Restore the picker's selection from the stored color, if any.
-        MaterialColors.parseName(prefs.widgetColorName)?.let {
-            selectedGroup = it.first
-            selectedVariant = it.second
-        }
-
         setupBackground()
         setupOpacity()
-        setupColorPicker()
-        setupCustomColor()
+        setupWidgetColors()
         setupHighlight()
         setupDateFormat()
         setupToggles()
+        setupWidgetShown()
         setupTextSize()
+        setupWidgetFont()
+        setupWidgetFontWeight()
         setupClock()
         setupLabelLang()
+        setupResetWidget()
         refreshPreview()
     }
 
@@ -79,7 +78,14 @@ class WidgetPreviewActivity : AppCompatActivity() {
         val y = scroll.scrollY
         previewContainer.removeAllViews()
         val views = StripWidget.buildRemoteViews(this)
-        previewContainer.addView(views.apply(this, previewContainer))
+        // Inflate with the APPLICATION context, not the activity: the
+        // activity's Material inflater substitutes MaterialTextView
+        // for <TextView>, and MaterialTextView's setTextAppearance(int)
+        // is not usable from RemoteViews (ActionException — it crashed
+        // the preview in 0.0.7). The application context inflates
+        // plain framework TextViews, exactly like the launcher /
+        // SystemUI do for the real widget and notification strip.
+        previewContainer.addView(views.apply(applicationContext, previewContainer))
         scroll.post { scroll.scrollTo(0, y) }
         WidgetRefresh.updateAll(this)
     }
@@ -145,149 +151,56 @@ class WidgetPreviewActivity : AppCompatActivity() {
         })
     }
 
-    private fun setupColorPicker() {
-        val grid = findViewById<GridLayout>(R.id.gridColors)
-        val swatches = mutableListOf<View>()
-        for (g in MaterialColors.GROUPS.indices) {
-            val swatch = View(this).apply {
-                val size = (48 * resources.displayMetrics.density).toInt()
-                layoutParams = GridLayout.LayoutParams().apply {
-                    width = size
-                    height = size
-                    setMargins(6, 6, 6, 6)
-                }
-                setBackgroundColor(MaterialColors.colorFor(g, 5))
-                setOnClickListener {
-                    selectedGroup = g
-                    applyColor()
-                    markSelectedSwatch(swatches)
-                }
-            }
-            swatches.add(swatch)
-            grid.addView(swatch)
-        }
-        markSelectedSwatch(swatches)
-        val sbVariant = findViewById<SeekBar>(R.id.sbVariant)
-        sbVariant.progress = selectedVariant
-        sbVariant.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (!fromUser) return
-                selectedVariant = progress
-                applyColor()
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar) {}
-        })
-        findViewById<Button>(R.id.btnColorDefault).setOnClickListener {
-            prefs.widgetColorArgb = -1
-            prefs.customAccentArgb = -1
-            prefs.widgetColorName = "Default"
-            syncColorSummary()
-            refreshPreview()
-        }
-        syncColorSummary()
-    }
-
     /**
-     * Full custom color picker (0.0.5): HSV sliders + hex input,
-     * alongside the Material grid. The chosen color applies to the
-     * widget background/highlight (widgetColorArgb) AND the app theme
-     * accent (customAccentArgb), and both persist across restarts and
-     * widget re-adds because they live in prefs and are read back in
-     * onCreate/onUpdate. Reopening restores the HSV sliders + hex
-     * from the stored color — the old grid-only restore reset a
-     * custom color to Green.
+     * The three widget color pickers (0.0.7). Each row shows the current
+     * color (swatch + hex, or "Theme color" when unset) and opens the
+     * shared HSV + hex dialog; "Use default" in the dialog clears that
+     * picker. The colors apply to the strip, the live widget and the
+     * notification strip (same builder).
      */
-    private fun setupCustomColor() {
-        val sbHue = findViewById<SeekBar>(R.id.sbHue)
-        val sbSat = findViewById<SeekBar>(R.id.sbSat)
-        val sbVal = findViewById<SeekBar>(R.id.sbVal)
-        val etHex = findViewById<EditText>(R.id.etHex)
-        val preview = findViewById<View>(R.id.vwCustomPreview)
-
-        val stored = prefs.widgetColorArgb
-        if (stored != -1) {
-            val (h, s, v) = CustomColor.argbToHsv(stored)
-            sbHue.progress = h.toInt()
-            sbSat.progress = s.toInt()
-            sbVal.progress = v.toInt()
-            etHex.setText(CustomColor.formatHex(stored))
-            preview.setBackgroundColor(stored)
-        } else {
-            sbHue.progress = 140
-            sbSat.progress = 60
-            sbVal.progress = 55
-            val c = CustomColor.hsvToArgb(140f, 60f, 55f)
-            preview.setBackgroundColor(c)
-            etHex.setText(CustomColor.formatHex(c))
-        }
-
-        fun currentHsv() = CustomColor.hsvToArgb(
-            sbHue.progress.toFloat(), sbSat.progress.toFloat(), sbVal.progress.toFloat()
+    private fun setupWidgetColors() {
+        setupColorRow(
+            R.id.vwTextColorSwatch, R.id.tvTextColorSummary, R.id.btnPickTextColor,
+            R.string.widget_text_color,
+            { prefs.widgetTextColorArgb }, { prefs.widgetTextColorArgb = it }
         )
-        val listener = object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (!fromUser) return
-                val c = currentHsv()
-                preview.setBackgroundColor(c)
-                etHex.setText(CustomColor.formatHex(c))
+        setupColorRow(
+            R.id.vwBgColorSwatch, R.id.tvBgColorSummary, R.id.btnPickBgColor,
+            R.string.widget_bg_color,
+            { prefs.widgetBgColorArgb }, { prefs.widgetBgColorArgb = it }
+        )
+        setupColorRow(
+            R.id.vwHighlightColorSwatch, R.id.tvHighlightColorSummary, R.id.btnPickHighlightColor,
+            R.string.widget_highlight_color,
+            { prefs.widgetHighlightColorArgb }, { prefs.widgetHighlightColorArgb = it }
+        )
+    }
+
+    private fun setupColorRow(
+        swatchId: Int, summaryId: Int, buttonId: Int, titleRes: Int,
+        get: () -> Int, set: (Int) -> Unit
+    ) {
+        val swatch = findViewById<View>(swatchId)
+        val summary = findViewById<TextView>(summaryId)
+        fun sync() {
+            val c = get()
+            if (c == -1) {
+                summary.text = getString(R.string.widget_color_default_summary, prefs.themePreset)
+                summary.setTextColor(Color.parseColor("#888888"))
+                swatch.setBackgroundColor(ThemeHelper.presetPrimary(this, prefs.themePreset))
+            } else {
+                summary.text = CustomColor.formatHex(c)
+                summary.setTextColor(c)
+                swatch.setBackgroundColor(c)
             }
-            override fun onStartTrackingTouch(seekBar: SeekBar) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar) {}
         }
-        sbHue.setOnSeekBarChangeListener(listener)
-        sbSat.setOnSeekBarChangeListener(listener)
-        sbVal.setOnSeekBarChangeListener(listener)
-
-        findViewById<Button>(R.id.btnApplyCustomColor).setOnClickListener {
-            val typed = etHex.text.toString()
-            val fromHex = CustomColor.parseHex(typed)
-            when {
-                fromHex != null -> {
-                    val (h, s, v) = CustomColor.argbToHsv(fromHex)
-                    sbHue.progress = h.toInt()
-                    sbSat.progress = s.toInt()
-                    sbVal.progress = v.toInt()
-                    applyCustomColor(fromHex)
-                }
-                typed.isBlank() -> applyCustomColor(currentHsv())
-                else -> Toast.makeText(this, R.string.color_invalid_hex, Toast.LENGTH_SHORT).show()
+        sync()
+        findViewById<Button>(buttonId).setOnClickListener {
+            WidgetColorPicker.show(this, getString(titleRes), get()) { picked ->
+                set(picked)
+                sync()
+                refreshPreview()
             }
-        }
-    }
-
-    private fun applyCustomColor(color: Int) {
-        prefs.widgetColorArgb = color
-        prefs.customAccentArgb = color
-        prefs.widgetColorName = "Custom ${CustomColor.formatHex(color)}"
-        syncColorSummary()
-        refreshPreview()
-    }
-
-    private fun markSelectedSwatch(swatches: List<View>) {
-        for ((i, v) in swatches.withIndex()) {
-            v.alpha = if (i == selectedGroup && prefs.widgetColorArgb != -1) 1.0f else 0.55f
-            // Selected swatch gets a white outline via elevation + full alpha.
-            v.elevation = if (i == selectedGroup) 8f else 0f
-        }
-    }
-
-    private fun applyColor() {
-        prefs.widgetColorArgb = MaterialColors.colorFor(selectedGroup, selectedVariant)
-        prefs.widgetColorName = MaterialColors.nameFor(selectedGroup, selectedVariant)
-        syncColorSummary()
-        refreshPreview()
-    }
-
-    private fun syncColorSummary() {
-        val summary = findViewById<TextView>(R.id.tvColorSummary)
-        if (prefs.widgetColorArgb == -1) {
-            summary.text = getString(R.string.widget_color_default_summary, prefs.themePreset)
-            summary.setTextColor(Color.parseColor("#888888"))
-        } else {
-            summary.text = prefs.widgetColorName.replace("_", " ")
-            summary.setTextColor(prefs.widgetColorArgb)
         }
     }
 
@@ -323,10 +236,53 @@ class WidgetPreviewActivity : AppCompatActivity() {
                 refreshPreview()
             }
         }
-        bind(R.id.cbOptSunrise, { prefs.widgetShowSunrise }, { prefs.widgetShowSunrise = it })
-        bind(R.id.cbOptDuha, { prefs.widgetShowDuha }, { prefs.widgetShowDuha = it })
         bind(R.id.cbOptHijri, { prefs.widgetShowHijri }, { prefs.widgetShowHijri = it })
         bind(R.id.cbOptLocation, { prefs.widgetShowLocation }, { prefs.widgetShowLocation = it })
+    }
+
+    /**
+     * "Widget to display" (0.0.7): the original's multi-choice dialog.
+     * The chosen set is the single source of truth for strip columns;
+     * OK saves it, re-renders the preview and pushes it to the real
+     * widgets (and the notification strip, same builder).
+     */
+    private fun setupWidgetShown() {
+        val summary = findViewById<TextView>(R.id.tvWidgetShownSummary)
+        fun sync() {
+            val shown = prefs.widgetShownPrayers
+            summary.text = if (shown.isEmpty()) getString(R.string.widget_shown_none)
+            else WidgetShown.ALL.filter { it in shown }.joinToString(", ") { prayerName(it) }
+        }
+        sync()
+        findViewById<Button>(R.id.btnWidgetShown).setOnClickListener {
+            val checked = WidgetShown.ALL.map { it in prefs.widgetShownPrayers }.toBooleanArray()
+            val names = WidgetShown.ALL.map { prayerName(it) }.toTypedArray()
+            AlertDialog.Builder(this)
+                .setTitle(R.string.widget_to_display)
+                .setMultiChoiceItems(names, checked) { _, which, isChecked ->
+                    checked[which] = isChecked
+                }
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    prefs.widgetShownPrayers =
+                        WidgetShown.ALL.filterIndexed { i, _ -> checked[i] }.toSet()
+                    sync()
+                    refreshPreview()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun prayerName(prayer: Prayer): String = when (prayer) {
+        Prayer.IMSAK -> getString(R.string.prayer_imsak)
+        Prayer.FAJR -> getString(R.string.prayer_fajr)
+        Prayer.SUNRISE -> getString(R.string.prayer_sunrise)
+        Prayer.DUHA -> getString(R.string.prayer_duha)
+        Prayer.DHUHR -> getString(R.string.prayer_dhuhr)
+        Prayer.JUMUAH -> getString(R.string.prayer_jumuah)
+        Prayer.ASR -> getString(R.string.prayer_asr)
+        Prayer.MAGHRIB -> getString(R.string.prayer_maghrib)
+        Prayer.ISHA -> getString(R.string.prayer_isha)
     }
 
     private fun setupTextSize() {
@@ -346,6 +302,49 @@ class WidgetPreviewActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupWidgetFont() {
+        // Bundled fonts live in the strip layout (font resources in XML
+        // need API 26+), so on older devices only the system font is
+        // offered; layoutRes() falls back the same way.
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) {
+            for (id in listOf(R.id.rbFontNotoSans, R.id.rbFontAmiri, R.id.rbFontKfgqpc, R.id.rbFontScheherazade)) {
+                findViewById<RadioButton>(id).visibility = android.view.View.GONE
+            }
+        }
+        val rg = findViewById<RadioGroup>(R.id.rgOptFont)
+        val ids = mapOf(
+            "system" to R.id.rbFontSystem,
+            "noto_sans" to R.id.rbFontNotoSans,
+            "amiri" to R.id.rbFontAmiri,
+            "kfgqpc" to R.id.rbFontKfgqpc,
+            "scheherazade" to R.id.rbFontScheherazade
+        )
+        findViewById<RadioButton>(
+            ids[WidgetStripFont.fontOrDefault(prefs.widgetFont)] ?: R.id.rbFontSystem
+        ).isChecked = true
+        rg.setOnCheckedChangeListener { _, checkedId ->
+            prefs.widgetFont = ids.entries.firstOrNull { it.value == checkedId }?.key ?: "system"
+            refreshPreview()
+        }
+    }
+
+    private fun setupWidgetFontWeight() {
+        val rg = findViewById<RadioGroup>(R.id.rgOptFontWeight)
+        when (WidgetStripFont.weightOrDefault(prefs.widgetFontWeight)) {
+            "bold" -> findViewById<RadioButton>(R.id.rbWeightBold).isChecked = true
+            "regular" -> findViewById<RadioButton>(R.id.rbWeightRegular).isChecked = true
+            else -> findViewById<RadioButton>(R.id.rbWeightDefault).isChecked = true
+        }
+        rg.setOnCheckedChangeListener { _, checkedId ->
+            prefs.widgetFontWeight = when (checkedId) {
+                R.id.rbWeightBold -> "bold"
+                R.id.rbWeightRegular -> "regular"
+                else -> "default"
+            }
+            refreshPreview()
+        }
+    }
+
     private fun setupClock() {
         val rg = findViewById<RadioGroup>(R.id.rgOptClock)
         if (prefs.widgetClock24) {
@@ -360,19 +359,52 @@ class WidgetPreviewActivity : AppCompatActivity() {
     }
 
     private fun setupLabelLang() {
-        val rg = findViewById<RadioGroup>(R.id.rgOptLabelLang)
-        when (prefs.widgetLabelLang) {
-            "id" -> findViewById<RadioButton>(R.id.rbLabelId).isChecked = true
-            "en" -> findViewById<RadioButton>(R.id.rbLabelEn).isChecked = true
-            else -> findViewById<RadioButton>(R.id.rbLabelSystem).isChecked = true
-        }
-        rg.setOnCheckedChangeListener { _, checkedId ->
-            prefs.widgetLabelLang = when (checkedId) {
-                R.id.rbLabelId -> "id"
-                R.id.rbLabelEn -> "en"
-                else -> "system"
+        val sp = findViewById<Spinner>(R.id.spOptLabelLang)
+        val options = WidgetLabels.LANGS
+        val labels = listOf(
+            getString(R.string.widget_label_system),
+            getString(R.string.widget_label_id),
+            getString(R.string.widget_label_en),
+            getString(R.string.widget_label_ar),
+            getString(R.string.widget_label_ms),
+            getString(R.string.widget_label_tr)
+        )
+        sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
+        sp.setSelection(options.indexOf(prefs.widgetLabelLang).coerceIn(0, options.size - 1))
+        sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
+                val v = options[pos]
+                if (v != prefs.widgetLabelLang) {
+                    prefs.widgetLabelLang = v
+                    refreshPreview()
+                }
             }
-            refreshPreview()
+            override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
+    }
+
+    /**
+     * "Reset widget" (0.0.7): one tap restores ALL widget settings to
+     * defaults (Prefs.resetWidgetSettings), behind a confirmation
+     * dialog so it can't be hit by accident. The activity restarts
+     * fresh so every control re-reads the reset prefs — NOT recreate():
+     * recreate() restores the old controls' view state after onCreate,
+     * and the change listeners write those stale values back over the
+     * reset prefs (weight and label language survived the reset that
+     * way). A fresh start has no saved state to restore.
+     */
+    private fun setupResetWidget() {
+        findViewById<Button>(R.id.btnResetWidget).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.reset_widget_title)
+                .setMessage(R.string.reset_widget_message)
+                .setPositiveButton(R.string.reset_widget) { _, _ ->
+                    prefs.resetWidgetSettings()
+                    finish()
+                    startActivity(intent)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
         }
     }
 }

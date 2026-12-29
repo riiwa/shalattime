@@ -10,12 +10,17 @@ import java.util.Calendar
  * Shared widget refresh: updates every widget type and keeps one exact
  * alarm armed at the next transition.
  *
- * Follows al-azan-compose: an exact NON-wakeup alarm (RTC, not
- * RTC_WAKEUP) at the earliest of {next prayer, next midnight} + 1 s,
- * with a non-future guard — the widget must not wake the device just to
- * repaint. WorkManager's 15-min periodic update is the safety net.
- * (Prayer notification alarms are separate and DO use wakeup exact
- * alarms — those must fire while the device sleeps.)
+ * Battery-friendly (0.0.7): updates are EVENT-DRIVEN only — one exact
+ * non-wakeup alarm (RTC, not RTC_WAKEUP, allowed while idle) at the
+ * earliest of {next fard prayer, next midnight} + 1 s. There is no
+ * periodic WorkManager job, no repeating alarm and no per-minute tick
+ * for the widget/notification anymore; the 15-min safety net is gone.
+ * The widget must not wake the device just to repaint. (Prayer
+ * notification alarms are separate and DO use wakeup exact alarms —
+ * those must fire while the device sleeps.)
+ *
+ * Remaining triggers: the exact alarm, BOOT_COMPLETED, app launch,
+ * manual refresh, and any setting/city change (each calls updateAll).
  */
 object WidgetRefresh {
 
@@ -47,10 +52,10 @@ object WidgetRefresh {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         try {
-            alarmManager.setExact(AlarmManager.RTC, at, pendingIntent)
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC, at, pendingIntent)
         } catch (e: SecurityException) {
             // SCHEDULE_EXACT_ALARM denied: inexact alarm still refreshes
-            // the widget within the WorkManager 15-min safety net.
+            // the widget at the next transition (just later in Doze).
             alarmManager.set(AlarmManager.RTC, at, pendingIntent)
         }
     }

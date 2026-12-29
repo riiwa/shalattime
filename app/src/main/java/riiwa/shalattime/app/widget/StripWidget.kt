@@ -39,9 +39,9 @@ import java.util.TimeZone
  *
  * Times come from the offline engine, or from the cached Aladhan response
  * when online times are enabled (widgets never do network themselves).
- * Refresh: exact non-wakeup alarm at the next prayer/midnight + 1 s
- * (WidgetRefresh), 15-min WorkManager safety net. Taps (0.0.5, see
- * [WidgetTapTargets]): the top line (Hijri date + location icon +
+ * Refresh: exact non-wakeup alarm at the next fard transition or
+ * midnight + 1 s (WidgetRefresh) — no periodic polling (0.0.7).
+ * Taps (0.0.5, see [WidgetTapTargets]): the top line (Hijri date + location icon +
  * location label) opens the widget settings screen; a prayer time or
  * label opens the wake popup for that prayer (the original's
  * WidgetActivity); anywhere else on the widget opens the main screen.
@@ -58,8 +58,8 @@ class StripWidget : AppWidgetProvider() {
     }
 
     override fun onEnabled(context: Context) {
-        // Periodic 15-min refresh (same unique work as the other widgets).
-        PrayerWidget.ensurePeriodicWork(context)
+        // Nothing periodic to arm (0.0.7): the exact alarm is armed by
+        // every buildRemoteViews call, including the first update.
     }
 
     companion object {
@@ -90,7 +90,16 @@ class StripWidget : AppWidgetProvider() {
             val times = loadTimes(context, prefs, loc, today)
             val hijri = loadHijri(context, prefs, today, times)
 
-            val views = RemoteViews(context.packageName, R.layout.widget_strip)
+            val views = RemoteViews(
+                context.packageName,
+                // Widget font (0.0.7): the layout is chosen per font —
+                // the variant's TextViews carry android:fontFamily.
+                // (The first implementation used setTextAppearance via
+                // RemoteViews; that is NOT remotable — AOSP TextView has
+                // no @RemotableViewMethod on it — and it crashed the
+                // preview. See WidgetStripFont.)
+                WidgetStripFont.layoutRes(prefs.widgetFont, android.os.Build.VERSION.SDK_INT)
+            )
             views.setInt(R.id.stripRoot, "setBackgroundColor", colors.background)
 
             // --- Top line: Hijri date + navigation arrow + location, left-aligned like
@@ -143,15 +152,27 @@ class StripWidget : AppWidgetProvider() {
                 val (prayer, time) = list[i]
                 val timeId = timeIds[i]
                 val labelId = labelIds[i]
-                if (!StripState.isVisible(i, prefs.widgetShowSunrise, prefs.widgetShowDuha)) {
-                    views.setViewVisibility(timeId, View.INVISIBLE)
-                    views.setViewVisibility(labelId, View.INVISIBLE)
+                // "Widget to display" (0.0.7): a hidden column is GONE,
+                // not INVISIBLE, so the remaining columns re-lay out and
+                // fill the strip — no dead gaps, no clipping. The
+                // highlight/next indices still come from the full list,
+                // so a hidden next prayer just has no box to land on.
+                if (prayer !in prefs.widgetShownPrayers) {
+                    views.setViewVisibility(timeId, View.GONE)
+                    views.setViewVisibility(labelId, View.GONE)
                     continue
                 }
                 views.setViewVisibility(timeId, View.VISIBLE)
                 views.setViewVisibility(labelId, View.VISIBLE)
-                views.setTextViewText(timeId, fmt.format(java.util.Date(time)))
-                views.setTextViewText(labelId, prayerLabel(context, prefs, prayer))
+                // Widget font weight (0.0.7): bold comes from a StyleSpan
+                // in the text (ParcelableSpan — survives the parcel to
+                // the host); the layout carries no textStyle on these
+                // rows. setCharSequence("setText") is the same call
+                // setTextViewText makes.
+                views.setCharSequence(timeId, "setText",
+                    WidgetStripFont.styled(fmt.format(java.util.Date(time)), prefs.widgetFontWeight, true))
+                views.setCharSequence(labelId, "setText",
+                    WidgetStripFont.styled(prayerLabel(context, prefs, prayer), prefs.widgetFontWeight, false))
                 views.setFloat(timeId, "setTextSize", timeSize)
                 views.setFloat(labelId, "setTextSize", labelSize)
                 when (state.cells[i]) {
@@ -260,50 +281,22 @@ class StripWidget : AppWidgetProvider() {
                 if (now >= times.maghrib) base = HijriDate.nextDay(base)
                 HijriDate.shiftDays(base, prefs.hijriShift)
             } else {
-                HijriDate.forMoment(now, today.timeZone.id, times.maghrib, prefs.hijriShift)
+                HijriDate.forMoment(now, today.timeZone.id, times.maghrib, prefs.hijriShift, prefs.hijriRolloverMaghrib)
             }
             return WidgetDateFormat.format(h, today, prefs.widgetDateFormat, indonesian)
         }
 
         /**
-         * Prayer label in the widget's chosen language. "system" follows
-         * the device locale via the string resources; "id"/"en" use the
-         * reference screenshot's spellings (Subuh, Zuhur, Asar, Magrib…)
-         * and the English ones (Fajr, Dhuhr, Asr, Maghrib…).
+         * Prayer label in the widget's chosen language (0.0.7: the set
+         * lives in [WidgetLabels] — ID, EN, AR, MS, TR — and "system"
+         * follows the device locale). The same builder feeds the home
+         * widget and the notification strip, so both show the same set.
          */
         private fun prayerLabel(context: Context, prefs: Prefs, prayer: Prayer): String {
-            val lang = when (prefs.widgetLabelLang) {
-                "id" -> "id"
-                "en" -> "en"
-                else -> if (Locale.getDefault().language.let { it == "in" || it == "id" }) "id" else "en"
-            }
-            return if (lang == "id") {
-                when (prayer) {
-                    Prayer.IMSAK -> "Imsak"
-                    Prayer.FAJR -> "Subuh"
-                    Prayer.SUNRISE -> "Terbit"
-                    Prayer.DUHA -> "Duha"
-                    Prayer.DHUHR -> "Zuhur"
-                    Prayer.JUMUAH -> "Jumat"
-                    Prayer.ASR -> "Asar"
-                    Prayer.MAGHRIB -> "Magrib"
-                    Prayer.ISHA -> "Isya"
-                }
-            } else {
-                // Hardcoded: the point of the explicit setting is to
-                // override the device locale, so resources won't do.
-                when (prayer) {
-                    Prayer.IMSAK -> "Imsak"
-                    Prayer.FAJR -> "Fajr"
-                    Prayer.SUNRISE -> "Sunrise"
-                    Prayer.DUHA -> "Duha"
-                    Prayer.DHUHR -> "Dhuhr"
-                    Prayer.JUMUAH -> "Jumuah"
-                    Prayer.ASR -> "Asr"
-                    Prayer.MAGHRIB -> "Maghrib"
-                    Prayer.ISHA -> "Isha"
-                }
-            }
+            val lang = WidgetLabels.resolveLang(
+                prefs.widgetLabelLang, java.util.Locale.getDefault().language
+            )
+            return WidgetLabels.label(lang, prayer)
         }
     }
 }

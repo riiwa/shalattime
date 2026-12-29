@@ -36,7 +36,7 @@
     <string name="use_gps">Gunakan GPS</string>
     <string name="calculation_method">Metode perhitungan</string>
     <string name="kemenag_indonesia">Kemenag Indonesia (20°/18°)</string>
-    <string name="sihat_kemenag">Sihat Kemenag (18°/18°)</string>
+    <string name="sihat_kemenag">Sihat Kemenag (19.5°/17.5°)</string>
     <string name="method_mwl">Muslim World League (18°/17°)</string>
     <string name="method_isna">ISNA Amerika Utara (15°/15°)</string>
     <string name="method_egypt">Otoritas Umum Mesir (19,5°/17,5°)</string>
@@ -386,7 +386,6 @@
     <string name="notif_widget_bgr">Latar notifikasi</string>
     <string name="notif_widget_inverse">Warna teks terbalik</string>
     <string name="notif_widget_location">Tampilkan tanggal dan lokasi</string>
-    <string name="notif_widget_icon">Tampilkan ikon di notifikasi</string>
     <string name="test_alert">Kirim pengingat uji</string>
     <string name="test_alert_sent">Pengingat uji terkirim.</string>
     <string name="dnd_title">Akses Jangan Ganggu</string>

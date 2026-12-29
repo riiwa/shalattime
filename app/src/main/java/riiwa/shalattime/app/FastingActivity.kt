@@ -66,7 +66,8 @@ class FastingActivity : AppCompatActivity() {
             timeZone = TimeZone.getTimeZone(tzId)
         }
         val hijri = HijriDate.forMoment(
-            System.currentTimeMillis(), tzId, dayTimes.maghrib, prefs.hijriShift
+            System.currentTimeMillis(), tzId, dayTimes.maghrib, prefs.hijriShift,
+            prefs.hijriRolloverMaghrib
         )
         val indonesian = Locale.getDefault().language.let { it == "in" || it == "id" }
         val dayOfWeek = todayCal.get(Calendar.DAY_OF_WEEK)

@@ -123,6 +123,9 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_margin="2dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:maxLines="1"
                 android:text="@string/hijri_shift_minus2" />
 
             <Button
@@ -132,6 +135,9 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_margin="2dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:maxLines="1"
                 android:text="@string/hijri_shift_minus" />
 
             <Button
@@ -141,6 +147,9 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_margin="2dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:maxLines="1"
                 android:text="@string/hijri_shift_0" />
 
             <Button
@@ -150,6 +159,9 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_margin="2dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:maxLines="1"
                 android:text="@string/hijri_shift_plus" />
 
             <Button
@@ -159,9 +171,37 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_margin="2dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:maxLines="1"
                 android:text="@string/hijri_shift_plus2" />
 
         </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/hijri_shift_days"
+            android:textSize="12sp"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <!-- "Update Hijri date at Maghrib" (0.0.7, the original's General
+             setting): ON = the Hijri day starts at sunset, OFF = midnight.
+             Default ON. The shift above still applies on top. -->
+        <CheckBox
+            android:id="@+id/cbHijriRollover"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/hijri_rollover_maghrib" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/hijri_rollover_maghrib_desc"
+            android:textSize="12sp"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <TextView
             android:layout_width="wrap_content"

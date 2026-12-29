@@ -110,10 +110,14 @@ object OngoingNotification {
         // README's notification note for what the system still forces
         // on 12+).
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(
-                if (prefs.notifWidgetIcon) R.mipmap.ic_launcher
-                else android.R.drawable.ic_lock_idle_alarm
-            )
+            // 0.0.7: always the fully transparent small icon. A
+            // notification must have a small icon to post, so "no icon"
+            // means an invisible one — the shade shows only the strip.
+            // (The old toggle picked the launcher icon or an alarm
+            // clock here; both are gone. The system may still draw its
+            // own app-name/time header on some OEM shades — that is
+            // system chrome, not our icon; see README.)
+            .setSmallIcon(R.drawable.ic_blank)
             .setCustomContentView(views)
             .setCustomBigContentView(views)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)

@@ -53,14 +53,22 @@ class StripStateTest {
     }
 
     @Test
-    fun `visibility toggles hide only Sunrise and Duha`() {
-        assertFalse(StripState.isVisible(1, showSunrise = false, showDuha = true))
-        assertFalse(StripState.isVisible(2, showSunrise = true, showDuha = false))
-        assertTrue(StripState.isVisible(1, showSunrise = true, showDuha = false))
-        assertTrue(StripState.isVisible(2, showSunrise = false, showDuha = true))
-        for (i in listOf(0, 3, 4, 5, 6)) {
-            assertTrue(StripState.isVisible(i, showSunrise = false, showDuha = false))
-        }
+    fun `next is fard-only - Sunrise and Duha are never next`() {
+        // 05:00 (after Fajr, before Sunrise) → Dhuhr, not Sunrise.
+        assertEquals(3, StripState.compute(times, t(5, 0)).nextIndex)
+        // 05:50 (after Sunrise, before Duha) → Dhuhr, not Duha.
+        assertEquals(3, StripState.compute(times, t(5, 50)).nextIndex)
+        // Just after Fajr → Dhuhr.
+        assertEquals(3, StripState.compute(times, t(4, 16)).nextIndex)
+        // After Maghrib → Isha.
+        assertEquals(6, StripState.compute(times, t(18, 30)).nextIndex)
+    }
+
+    @Test
+    fun `highlightNext after Fajr moves the highlight to Dhuhr`() {
+        val r = StripState.compute(times, t(5, 0), highlightNext = true)
+        assertEquals(3, r.highlightIndex) // Dhuhr (next), not Sunrise (current window)
+        assertEquals(3, r.nextIndex)
     }
 
     @Test

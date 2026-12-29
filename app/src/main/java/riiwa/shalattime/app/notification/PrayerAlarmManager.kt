@@ -24,9 +24,15 @@ object PrayerAlarmManager {
 
         try {
             val times = calc.calculate(loc.lat, loc.lon, cal)
+            // On Friday the Dhuhr slot IS Jumuah: the alert check uses
+            // the Friday prayer, so the default set's Jumat row (off by
+            // default) can silence the Friday alert while Zuhur alerts
+            // on other days. The alarm fires at the same Dhuhr time.
+            val isFriday = cal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
+            val dhuhrPrayer = if (isFriday) Prayer.JUMUAH else Prayer.DHUHR
             val prayers = listOf(
                 Prayer.FAJR to times.fajr,
-                Prayer.DHUHR to times.dhuhr,
+                dhuhrPrayer to times.dhuhr,
                 Prayer.ASR to times.asr,
                 Prayer.MAGHRIB to times.maghrib,
                 Prayer.ISHA to times.isha

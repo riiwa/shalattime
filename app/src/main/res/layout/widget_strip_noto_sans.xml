@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Main strip widget, 0.0.3: matches the user's reference screenshot
+     exactly — Hijri + pin + district/city on ONE left-aligned top line,
+     one row of times, a solid divider, then one row of labels, tight
+     full-bleed padding. 0.0.4: the top-line mark is the reference's
+     navigation arrow (ic_location_arrow, not a pin), and the divider
+     sits flush under the times row (marginTop 0) so the highlighted
+     column's inverted box touches the line, as in the reference.
+     Font variant (0.0.7): identical to widget_strip.xml except every
+     TextView carries android:fontFamily="@font/noto_sans_regular" (Noto Sans) — the font
+     is chosen at RemoteViews build time because setTextAppearance
+     is not remotable (see WidgetStripFont). Weight comes from a
+     StyleSpan in the cell text, never from textStyle here.
+     Layout stability rules (bridge draft A, verified against the
+     original WidgetBuilder): 7 equal-weight columns, hidden
+     columns are INVISIBLE (slot kept, nothing reflows), top-row items are
+     INVISIBLE when off (position kept) and the whole top row is GONE only
+     when both are off. Colors are set in code (StripWidget) so the widget
+     follows the theme / custom widget color. Only RemoteViews-safe views. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/stripRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp"
+    android:paddingTop="2dp"
+    android:paddingBottom="4dp"
+    android:background="#1F1F1F">
+
+    <LinearLayout
+        android:id="@+id/stripTopRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/tvStripHijri"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"  android:fontFamily="@font/noto_sans_regular"/>
+
+        <ImageView
+            android:id="@+id/ivStripLocationIcon"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_marginStart="4dp"
+            android:src="@drawable/ic_location_arrow"
+            android:contentDescription="@string/location" />
+
+        <TextView
+            android:id="@+id/tvStripLocation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="2dp"
+            android:textSize="12sp"
+            android:textColor="#B0B0B0"  android:fontFamily="@font/noto_sans_regular"/>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/stripTimes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="4dp">
+
+        <TextView android:id="@+id/tvTimeFajr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:textColor="#FFFFFF" android:paddingVertical="4dp" android:paddingHorizontal="1dp" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+        <TextView android:id="@+id/tvTimeSunrise" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:textColor="#FFFFFF" android:paddingVertical="4dp" android:paddingHorizontal="1dp" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+        <TextView android:id="@+id/tvTimeDuha" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:textColor="#FFFFFF" android:paddingVertical="4dp" android:paddingHorizontal="1dp" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+        <TextView android:id="@+id/tvTimeDhuhr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:textColor="#FFFFFF" android:paddingVertical="4dp" android:paddingHorizontal="1dp" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+        <TextView android:id="@+id/tvTimeAsr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:textColor="#FFFFFF" android:paddingVertical="4dp" android:paddingHorizontal="1dp" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+        <TextView android:id="@+id/tvTimeMaghrib" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:textColor="#FFFFFF" android:paddingVertical="4dp" android:paddingHorizontal="1dp" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+        <TextView android:id="@+id/tvTimeIsha" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="14sp" android:textColor="#FFFFFF" android:paddingVertical="4dp" android:paddingHorizontal="1dp" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/stripDivider"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_marginTop="0dp"
+        android:background="#FFFFFF" />
+
+    <LinearLayout
+        android:id="@+id/stripLabels"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="3dp">
+
+        <TextView android:id="@+id/tvLabelFajr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="#B0B0B0" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+        <TextView android:id="@+id/tvLabelSunrise" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="#B0B0B0" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+        <TextView android:id="@+id/tvLabelDuha" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="#B0B0B0" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+        <TextView android:id="@+id/tvLabelDhuhr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="#B0B0B0" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+        <TextView android:id="@+id/tvLabelAsr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="#B0B0B0" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+        <TextView android:id="@+id/tvLabelMaghrib" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="#B0B0B0" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+        <TextView android:id="@+id/tvLabelIsha" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textSize="11sp" android:textColor="#B0B0B0" android:maxLines="1"  android:fontFamily="@font/noto_sans_regular"/>
+
+    </LinearLayout>
+
+</LinearLayout>

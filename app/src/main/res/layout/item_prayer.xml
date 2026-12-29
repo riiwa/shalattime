@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginVertical="4dp"
+    app:cardCornerRadius="20dp"
     app:cardElevation="2dp">
 
     <LinearLayout
@@ -16,7 +17,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
             <TextView
                 android:id="@+id/tvPrayerName"
@@ -39,6 +41,21 @@
                 android:layout_marginStart="12dp"
                 android:textSize="14sp"
                 android:textColor="#666"
+                android:visibility="gone" />
+
+            <!-- Alert bell (0.0.7, like the original's Clock tab): its
+                 own tap target — tapping it toggles this prayer's alert
+                 notification; the row tap still opens per-prayer
+                 settings. Shown only for alarmable prayers (the five
+                 fard + Jumuah); Imsak / Sunrise / Duha have no alert. -->
+            <ImageButton
+                android:id="@+id/ivBell"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_bell"
+                android:contentDescription="@string/alert_off"
                 android:visibility="gone" />
 
         </LinearLayout>

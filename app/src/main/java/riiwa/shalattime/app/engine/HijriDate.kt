@@ -61,13 +61,18 @@ object HijriDate {
      * Hijri date for a moment in time, with the maghrib day-start rule
      * (al-azan-compose): after today's Maghrib the Hijri day has flipped,
      * so the date is tomorrow's. [shift] is the user's ±1 day adjustment.
+     * [rolloverAtMaghrib] is the 0.0.7 toggle (default ON, the original's
+     * General setting): when OFF the day flips at midnight instead.
      * The result is a calculated civil date (±1 day vs Kemenag rukyat).
      */
-    fun forMoment(nowMillis: Long, tzId: String, maghribMillis: Long, shift: Int = 0): Hijri {
+    fun forMoment(
+        nowMillis: Long, tzId: String, maghribMillis: Long, shift: Int = 0,
+        rolloverAtMaghrib: Boolean = true
+    ): Hijri {
         val tz = TimeZone.getTimeZone(tzId)
         val cal = Calendar.getInstance(tz).apply {
             timeInMillis = nowMillis
-            if (nowMillis >= maghribMillis) add(Calendar.DAY_OF_MONTH, 1)
+            if (rolloverAtMaghrib && nowMillis >= maghribMillis) add(Calendar.DAY_OF_MONTH, 1)
             if (shift != 0) add(Calendar.DAY_OF_MONTH, shift)
         }
         return fromGregorian(cal)
@@ -99,17 +104,19 @@ object HijriDate {
      * The Hijri date to DISPLAY for a moment: online value when available
      * (Aladhan cross-check), else the local calculation; the maghrib
      * day-start rule and the user's ±1 day shift apply to both.
+     * [rolloverAtMaghrib] OFF means the day flips at midnight instead.
      */
     fun displayHijri(
         nowMillis: Long, tzId: String, maghribMillis: Long,
-        shift: Int, online: Hijri?, indonesian: Boolean
+        shift: Int, online: Hijri?, indonesian: Boolean,
+        rolloverAtMaghrib: Boolean = true
     ): String {
         val h = if (online != null) {
             var base = online
-            if (nowMillis >= maghribMillis) base = nextDay(base)
+            if (rolloverAtMaghrib && nowMillis >= maghribMillis) base = nextDay(base)
             shiftDays(base, shift)
         } else {
-            forMoment(nowMillis, tzId, maghribMillis, shift)
+            forMoment(nowMillis, tzId, maghribMillis, shift, rolloverAtMaghrib)
         }
         return format(h, indonesian)
     }

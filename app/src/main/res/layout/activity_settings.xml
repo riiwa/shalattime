@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/svSettings"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
@@ -8,16 +9,29 @@
     android:padding="16dp">
 
     <LinearLayout
+        android:id="@+id/settingsRoot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <!-- Settings search (0.0.7): live-filters the sections below. -->
+        <EditText
+            android:id="@+id/etSearchSettings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/settings_search_hint"
+            android:inputType="text"
+            android:imeOptions="actionSearch"
+            android:layout_marginBottom="8dp" />
+
         <TextView
+            android:id="@+id/tvHeaderLocation"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/location"
             android:textSize="18sp"
             android:textStyle="bold"
+            android:textColor="?attr/colorPrimary"
             android:layout_marginBottom="8dp" />
 
         <Button
@@ -41,12 +55,14 @@
             android:layout_marginBottom="24dp" />
 
         <TextView
+            android:id="@+id/tvHeaderMethod"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/calculation_method"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp" 
+            android:textColor="?attr/colorPrimary"/>
 
         <RadioGroup
             android:id="@+id/rgMethod"
@@ -104,37 +120,138 @@
 
         </RadioGroup>
 
-        <TextView
-            android:id="@+id/tvFajrAngle"
+        <!-- Advanced calculation (0.0.7, the original's Calc settings):
+             the Fajr/Isha angle sliders live here now, shown only when
+             "Use default settings" is OFF; the Duha offset stays outside
+             (it is a Duha setting, not a method setting). -->
+        <CheckBox
+            android:id="@+id/cbCalcDefaults"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/fajr_angle"
-            android:textSize="16sp" />
-
-        <com.google.android.material.slider.Slider
-            android:id="@+id/sliderFajr"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:valueFrom="12"
-            android:valueTo="22"
-            android:stepSize="0.5"
-            android:value="20" />
+            android:text="@string/calc_use_defaults" />
 
         <TextView
-            android:id="@+id/tvIshaAngle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/isha_angle"
-            android:textSize="16sp" />
+            android:text="@string/calc_use_defaults_desc"
+            android:textSize="13sp"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:layout_marginBottom="8dp" />
 
-        <com.google.android.material.slider.Slider
-            android:id="@+id/sliderIsha"
+        <LinearLayout
+            android:id="@+id/calcAdvancedContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:valueFrom="12"
-            android:valueTo="22"
-            android:stepSize="0.5"
-            android:value="18" />
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/calc_advanced"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/tvFajrAngle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/fajr_angle"
+                android:textSize="16sp" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/sliderFajr"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:valueFrom="12"
+                android:valueTo="22"
+                android:stepSize="0.5"
+                android:value="20" />
+
+            <TextView
+                android:id="@+id/tvIshaAngle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/isha_angle"
+                android:textSize="16sp" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/sliderIsha"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:valueFrom="12"
+                android:valueTo="22"
+                android:stepSize="0.5"
+                android:value="18" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/maghrib_calc"
+                android:textSize="16sp"
+                android:layout_marginTop="8dp" />
+
+            <Spinner
+                android:id="@+id/spMaghribMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/tvMaghribValueLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/maghrib_value_minutes"
+                android:textSize="14sp"
+                android:layout_marginTop="4dp" />
+
+            <EditText
+                android:id="@+id/etMaghribValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="numberDecimal"
+                android:text="0" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/isha_calc"
+                android:textSize="16sp"
+                android:layout_marginTop="8dp" />
+
+            <Spinner
+                android:id="@+id/spIshaMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/tvIshaValueLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/isha_value_angle"
+                android:textSize="14sp"
+                android:layout_marginTop="4dp" />
+
+            <EditText
+                android:id="@+id/etIshaValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="numberDecimal"
+                android:text="18" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/high_lat"
+                android:textSize="16sp"
+                android:layout_marginTop="8dp" />
+
+            <Spinner
+                android:id="@+id/spHighLat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvDuhaOffset"
@@ -154,12 +271,14 @@
             android:layout_marginBottom="24dp" />
 
         <TextView
+            android:id="@+id/tvHeaderAppearance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/appearance"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp" 
+            android:textColor="?attr/colorPrimary"/>
 
         <TextView
             android:layout_width="wrap_content"
@@ -240,41 +359,62 @@
             android:text="@string/custom_color"
             android:textSize="16sp" />
 
+        <!-- 0.0.7: two lines — swatch + label on the first, buttons on
+             the second — so the label never wraps. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
+            android:orientation="vertical"
             android:layout_marginBottom="8dp">
 
-            <View
-                android:id="@+id/vwAccentPreview"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_margin="2dp" />
-
-            <TextView
-                android:id="@+id/tvAccentHex"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:textSize="16sp" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-            <Button
-                android:id="@+id/btnPickAccent"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_margin="2dp"
-                android:text="@string/pick_color" />
+                <View
+                    android:id="@+id/vwAccentPreview"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_margin="2dp" />
 
-            <Button
-                android:id="@+id/btnResetAccent"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
+                <TextView
+                    android:id="@+id/tvAccentHex"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:textSize="16sp"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="2dp"
-                android:text="@string/use_theme_color" />
+                android:orientation="horizontal"
+                android:layout_marginTop="4dp">
+
+                <Button
+                    android:id="@+id/btnPickAccent"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_margin="2dp"
+                    android:text="@string/pick_color" />
+
+                <Button
+                    android:id="@+id/btnResetAccent"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_margin="2dp"
+                    android:text="@string/use_theme_color" />
+
+            </LinearLayout>
 
         </LinearLayout>
 
@@ -345,12 +485,14 @@
         </RadioGroup>
 
         <TextView
+            android:id="@+id/tvHeaderFonts"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/font_settings"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp" 
+            android:textColor="?attr/colorPrimary"/>
 
         <TextView
             android:layout_width="wrap_content"
@@ -423,12 +565,14 @@
              calculated-dates note) — it no longer lives here. -->
 
         <TextView
+            android:id="@+id/tvHeaderOnline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/online_times"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp" 
+            android:textColor="?attr/colorPrimary"/>
 
         <CheckBox
             android:id="@+id/cbOnlineTimes"
@@ -445,12 +589,14 @@
             android:layout_marginBottom="24dp" />
 
         <TextView
+            android:id="@+id/tvHeaderAlarmSound"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/alarm_sound"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp" 
+            android:textColor="?attr/colorPrimary"/>
 
         <LinearLayout
             android:id="@+id/alarmSoundContainer"
@@ -460,12 +606,14 @@
             android:layout_marginBottom="24dp" />
 
         <TextView
+            android:id="@+id/tvHeaderAsr"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/asr_juristic"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp" 
+            android:textColor="?attr/colorPrimary"/>
 
         <RadioGroup
             android:id="@+id/rgAsr"
@@ -489,12 +637,14 @@
         </RadioGroup>
 
         <TextView
+            android:id="@+id/tvHeaderBattery"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/battery_optimization"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp" 
+            android:textColor="?attr/colorPrimary"/>
 
         <TextView
             android:id="@+id/tvBatteryStatus"
@@ -512,12 +662,14 @@
             android:layout_marginBottom="24dp" />
 
         <TextView
+            android:id="@+id/tvHeaderWidget"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_settings"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp" 
+            android:textColor="?attr/colorPrimary"/>
 
         <TextView
             android:layout_width="wrap_content"
@@ -551,18 +703,6 @@
                 android:text="@string/widget_transparent" />
 
         </RadioGroup>
-
-        <CheckBox
-            android:id="@+id/cbWidgetSunrise"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/show_sunrise" />
-
-        <CheckBox
-            android:id="@+id/cbWidgetDuha"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/show_duha" />
 
         <CheckBox
             android:id="@+id/cbWidgetHijri"
@@ -611,32 +751,11 @@
             android:textSize="16sp"
             android:layout_marginTop="8dp" />
 
-        <RadioGroup
-            android:id="@+id/rgWidgetLabelLang"
+        <Spinner
+            android:id="@+id/spLabelLang"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="16dp">
-
-            <RadioButton
-                android:id="@+id/rbLabelSystem"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/widget_label_system" />
-
-            <RadioButton
-                android:id="@+id/rbLabelId"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/widget_label_id" />
-
-            <RadioButton
-                android:id="@+id/rbLabelEn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/widget_label_en" />
-
-        </RadioGroup>
+            android:layout_marginBottom="16dp" />
 
         <Button
             android:id="@+id/btnPreviewWidget"
@@ -645,14 +764,24 @@
             android:layout_height="wrap_content"
             android:text="@string/preview_widget" />
 
+        <Button
+            android:id="@+id/btnResetWidget"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/reset_widget" />
+
         <TextView
+            android:id="@+id/tvHeaderDefaults"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/default_settings"
             android:textSize="18sp"
             android:textStyle="bold"
             android:layout_marginTop="24dp"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp" 
+            android:textColor="?attr/colorPrimary"/>
 
         <TextView
             android:id="@+id/tvDefaultAlertMinutes"
@@ -692,16 +821,34 @@
             android:id="@+id/cbDefaultAutoAzan"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/default_auto_azan"
+            android:text="@string/default_auto_azan" />
+
+        <!-- Alert notification (0.0.7): which prayers fire an alert by
+             default — the original's Default Alert multi-select dialog. -->
+        <TextView
+            android:id="@+id/tvDefaultAlertPrayers"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:layout_marginTop="8dp" />
+
+        <Button
+            android:id="@+id/btnDefaultAlertPrayers"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/default_alert_prayers"
             android:layout_marginBottom="24dp" />
 
         <TextView
+            android:id="@+id/tvHeaderNotif"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/notif_widget_title"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp" 
+            android:textColor="?attr/colorPrimary"/>
 
         <CheckBox
             android:id="@+id/cbNotifWidget"
@@ -725,22 +872,18 @@
             android:id="@+id/cbNotifWidgetLocation"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/notif_widget_location" />
-
-        <CheckBox
-            android:id="@+id/cbNotifWidgetIcon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/notif_widget_icon"
+            android:text="@string/notif_widget_location"
             android:layout_marginBottom="24dp" />
 
         <TextView
+            android:id="@+id/tvHeaderDnd"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/dnd_title"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="8dp" 
+            android:textColor="?attr/colorPrimary"/>
 
         <TextView
             android:id="@+id/tvDndStatus"

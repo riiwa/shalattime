@@ -57,7 +57,8 @@ object ThemeHelper {
     }
 
     /** App accent (0.0.5): the custom color from the picker, else the
-     * preset primary. The widget's own accent stays [Prefs.widgetColorArgb]. */
+     * preset primary. The widget's own colors are the three separate
+     * pickers (Prefs.widgetTextColorArgb / Bg / Highlight, 0.0.7). */
     fun accentColor(context: Context, prefs: Prefs): Int =
         if (prefs.customAccentArgb != -1) prefs.customAccentArgb
         else presetPrimary(context, prefs.themePreset)
@@ -152,18 +153,24 @@ object ThemeHelper {
      * Explicit colors for RemoteViews, which cannot resolve theme attributes.
      * bgStyle: dark | light | transparent (from prefs).
      *
-     * 0.0.3: the accent is the custom widget color when one is picked
-     * (Prefs.widgetColorArgb, -1 = follow the theme preset); the background
-     * alpha comes from prefs.widgetBgOpacity (0–100); the highlight is the
-     * reference's inverted box (box = text color, text = background color)
-     * instead of the theme-colored box; the divider is solid text color.
+     * 0.0.7: the three separate pickers drive this. Text color (when
+     * picked) is the text; muted is the same color at reduced alpha.
+     * Background color (when picked) is the background base. Highlight
+     * color (when picked) is the accent; else the text color, else the
+     * preset primary. Anything unpicked falls back to the old scheme.
      */
     fun widgetColors(context: Context, prefs: Prefs, bgOverride: String? = null): WidgetColors {
         val night = isNight(context)
-        val custom = prefs.widgetColorArgb
-        val accent = if (custom != -1) custom else presetPrimary(context, prefs.themePreset)
-        val accentText = if (custom != -1) {
-            riiwa.shalattime.app.widget.MaterialColors.onColor(custom)
+        val customText = prefs.widgetTextColorArgb
+        val customBg = prefs.widgetBgColorArgb
+        val customHl = prefs.widgetHighlightColorArgb
+        val accent = when {
+            customHl != -1 -> customHl
+            customText != -1 -> customText
+            else -> presetPrimary(context, prefs.themePreset)
+        }
+        val accentText = if (customHl != -1 || customText != -1) {
+            MaterialColors.onColor(accent)
         } else {
             presetOnPrimary(context, prefs.themePreset)
         }
@@ -177,52 +184,59 @@ object ThemeHelper {
                 android.graphics.Color.blue(color)
             )
         }
+        fun mutedOf(text: Int): Int = withAlpha(text, 69)
         return when (bgOverride ?: prefs.widgetBg) {
             "light" -> {
-                val bg = withAlpha(Color.WHITE, opacity)
+                val bg = withAlpha(if (customBg != -1) customBg else Color.WHITE, opacity)
+                val text = if (customText != -1) customText else Color.parseColor("#1A1A1A")
                 WidgetColors(
                     background = bg,
-                    text = Color.parseColor("#1A1A1A"),
-                    muted = Color.parseColor("#666666"),
+                    text = text,
+                    muted = if (customText != -1) mutedOf(text) else Color.parseColor("#666666"),
                     accent = accent,
                     accentText = accentText,
-                    divider = Color.parseColor("#1A1A1A"),
-                    // Inverted box on light: black box, white text.
-                    highlightBox = Color.parseColor("#1A1A1A"),
-                    highlightText = Color.WHITE
+                    divider = text,
+                    // Inverted box on light: black box, white text — or the picked highlight.
+                    highlightBox = if (customHl != -1) customHl else Color.parseColor("#1A1A1A"),
+                    highlightText = if (customHl != -1) MaterialColors.onColor(customHl) else Color.WHITE
                 )
             }
             "transparent" -> if (night) {
-                val bg = withAlpha(Color.parseColor("#1F1F1F"), opacity)
+                val bg = withAlpha(if (customBg != -1) customBg else Color.parseColor("#1F1F1F"), opacity)
+                val text = if (customText != -1) customText else Color.WHITE
                 WidgetColors(
                     background = bg,
-                    text = Color.WHITE, muted = Color.parseColor("#B0B0B0"),
+                    text = text, muted = if (customText != -1) mutedOf(text) else Color.parseColor("#B0B0B0"),
                     accent = accent, accentText = accentText,
-                    divider = Color.WHITE,
-                    highlightBox = Color.WHITE, highlightText = Color.parseColor("#1F1F1F")
+                    divider = text,
+                    highlightBox = if (customHl != -1) customHl else Color.WHITE,
+                    highlightText = if (customHl != -1) MaterialColors.onColor(customHl) else Color.parseColor("#1F1F1F")
                 )
             } else {
-                val bg = withAlpha(Color.WHITE, opacity)
+                val bg = withAlpha(if (customBg != -1) customBg else Color.WHITE, opacity)
+                val text = if (customText != -1) customText else Color.parseColor("#1A1A1A")
                 WidgetColors(
                     background = bg,
-                    text = Color.parseColor("#1A1A1A"), muted = Color.parseColor("#666666"),
+                    text = text, muted = if (customText != -1) mutedOf(text) else Color.parseColor("#666666"),
                     accent = accent, accentText = accentText,
-                    divider = Color.parseColor("#1A1A1A"),
-                    highlightBox = Color.parseColor("#1A1A1A"), highlightText = Color.WHITE
+                    divider = text,
+                    highlightBox = if (customHl != -1) customHl else Color.parseColor("#1A1A1A"),
+                    highlightText = if (customHl != -1) MaterialColors.onColor(customHl) else Color.WHITE
                 )
             }
             else -> { // dark (default, matches the reference strip)
-                val bg = withAlpha(Color.parseColor("#1F1F1F"), opacity)
+                val bg = withAlpha(if (customBg != -1) customBg else Color.parseColor("#1F1F1F"), opacity)
+                val text = if (customText != -1) customText else Color.WHITE
                 WidgetColors(
                     background = bg,
-                    text = Color.WHITE,
-                    muted = Color.parseColor("#B0B0B0"),
+                    text = text,
+                    muted = if (customText != -1) mutedOf(text) else Color.parseColor("#B0B0B0"),
                     accent = accent,
                     accentText = accentText,
-                    divider = Color.WHITE,
-                    // Reference inverted box: white box, black text.
-                    highlightBox = Color.WHITE,
-                    highlightText = Color.parseColor("#1F1F1F")
+                    divider = text,
+                    // Reference inverted box: white box, black text — or the picked highlight.
+                    highlightBox = if (customHl != -1) customHl else Color.WHITE,
+                    highlightText = if (customHl != -1) MaterialColors.onColor(customHl) else Color.parseColor("#1F1F1F")
                 )
             }
         }
@@ -233,41 +247,51 @@ object ThemeHelper {
      * [widgetColors] (0.0.3 behavior); only the strip uses the
      * solid / translucent / transparent modes.
      *
-     * Background: the widget color picker (Prefs.widgetColorArgb, -1 =
-     * Default) is the solid color; Default falls back to the legacy
-     * base shade (dark #1F1F1F, or white when the legacy choice was
-     * light). Solid renders it opaque, translucent at the opacity
-     * SeekBar value, transparent renders no background at all.
-     *
-     * Text: on the solid/translucent background the text follows the
-     * background's luminance (MaterialColors.onColor), so any picked
-     * color stays readable; on transparent the text is light (white),
-     * matching the reference screenshot on a dark wallpaper. The
-     * highlight stays the reference's inverted box (box = text color,
-     * text on it = the background color); the divider is solid text
-     * color.
+     * 0.0.7: three separate pickers replace the single widget color.
+     * - Background: the bg picker is the solid color; Default falls
+     *   back to the legacy base shade (dark #1F1F1F, or white when the
+     *   legacy choice was light). Solid renders it opaque, translucent
+     *   at the opacity SeekBar value, transparent renders no background.
+     * - Text: the text picker wins when set (muted = same color at
+     *   reduced alpha); else the text follows the background's
+     *   luminance (MaterialColors.onColor), so any picked background
+     *   stays readable; on transparent the text is light (white),
+     *   matching the reference screenshot on a dark wallpaper.
+     * - Highlight: the highlight picker wins (box = picked color, text
+     *   on it = onColor); else the reference's inverted box (box = text
+     *   color, text on it = the background color); the divider is solid
+     *   text color.
      *
      * @param bgOverride "dark" | "light" forces the base shade AND
      * the text scheme — the ongoing notification uses it so the strip
      * matches the notification card (dark text on a light card in
      * day mode, light text at night). The caller still overrides the
-     * background itself afterwards.
+     * background itself afterwards, so a picked bg color does NOT
+     * apply under an override; a picked TEXT or HIGHLIGHT color does
+     * (the notification shares the same builder, so the strip looks
+     * the same there as on the home screen).
      */
     fun stripWidgetColors(context: Context, prefs: Prefs, bgOverride: String? = null): WidgetColors {
-        val custom = prefs.widgetColorArgb
-        val accent = if (custom != -1) custom else presetPrimary(context, prefs.themePreset)
-        val accentText = if (custom != -1) {
-            MaterialColors.onColor(custom)
+        val customText = prefs.widgetTextColorArgb
+        val customBg = prefs.widgetBgColorArgb
+        val customHl = prefs.widgetHighlightColorArgb
+        val accent = when {
+            customHl != -1 -> customHl
+            customText != -1 -> customText
+            else -> presetPrimary(context, prefs.themePreset)
+        }
+        val accentText = if (customHl != -1 || customText != -1) {
+            MaterialColors.onColor(accent)
         } else {
             presetOnPrimary(context, prefs.themePreset)
         }
         val mode = WidgetBackground.resolveMode(
             prefs.widgetBgModeStored, prefs.widgetBg, prefs.widgetBgOpacity, prefs.hasWidgetBg
         )
-        // Base shade: the override wins, then the picked color, then
+        // Base shade: the override wins, then the picked bg color, then
         // the legacy dark/light shade (Default color).
         val baseShade = bgOverride ?: prefs.widgetBg
-        val base = if (custom != -1 && bgOverride == null) custom
+        val base = if (customBg != -1 && bgOverride == null) customBg
         else if (baseShade == "light") Color.WHITE
         else Color.parseColor("#1F1F1F")
         val alpha = if (bgOverride != null) 255
@@ -277,15 +301,21 @@ object ThemeHelper {
         )
         // Dark text when the shade is light, or when the background
         // color is light; transparent defaults to light text (the
-        // reference look on a dark wallpaper).
+        // reference look on a dark wallpaper). A picked text color
+        // wins over all of this.
         val darkText = when {
             bgOverride == "light" -> true
             bgOverride == "dark" -> false
             mode == WidgetBackground.MODE_TRANSPARENT -> false
             else -> MaterialColors.onColor(base) == Color.BLACK
         }
-        val text = if (darkText) Color.parseColor("#1A1A1A") else Color.WHITE
-        val muted = if (darkText) Color.parseColor("#666666") else Color.parseColor("#B0B0B0")
+        val text = if (customText != -1) customText
+        else if (darkText) Color.parseColor("#1A1A1A") else Color.WHITE
+        val muted = if (customText != -1) withAlpha(customText, 176)
+        else if (darkText) Color.parseColor("#666666") else Color.parseColor("#B0B0B0")
+        val highlightBox = if (customHl != -1) customHl else text
+        val highlightText = if (customHl != -1) MaterialColors.onColor(customHl)
+        else if (darkText) Color.WHITE else Color.parseColor("#1F1F1F")
         return WidgetColors(
             background = withAlpha(base, alpha),
             text = text,
@@ -293,10 +323,8 @@ object ThemeHelper {
             accent = accent,
             accentText = accentText,
             divider = text,
-            // Inverted box: box = text color, text on it = background
-            // color (dark on a white box, white on a dark box).
-            highlightBox = text,
-            highlightText = if (darkText) Color.WHITE else Color.parseColor("#1F1F1F")
+            highlightBox = highlightBox,
+            highlightText = highlightText
         )
     }
 

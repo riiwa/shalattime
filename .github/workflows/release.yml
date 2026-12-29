@@ -43,7 +43,7 @@ jobs:
             "${{ secrets.KEY_PASSWORD }}" > keystore.properties
 
       - name: Run unit tests
-        # 113 tests, all passing locally (see TESTING.md for the manual run).
+        # ~161 tests in 0.0.7 (see TESTING.md for the manual run).
         # PrayerTimesTest covers the previously-unused Kotlin engine,
         # whose Asr/timezone bugs were fixed in 0.0.2.
         run: ./gradlew testDebugUnitTest --stacktrace

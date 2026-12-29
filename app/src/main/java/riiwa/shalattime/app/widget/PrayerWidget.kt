@@ -7,9 +7,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
 import riiwa.shalattime.app.MainActivity
 import riiwa.shalattime.app.R
 import riiwa.shalattime.app.ThemeHelper
@@ -24,7 +21,6 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import java.util.concurrent.TimeUnit
 
 /**
  * Next-prayer widget (kept as the second widget option beside the strip).
@@ -40,27 +36,18 @@ class PrayerWidget : AppWidgetProvider() {
     }
 
     override fun onEnabled(context: Context) {
-        ensurePeriodicWork(context)
+        // 0.0.7: no periodic work anymore — the exact alarm is armed by
+        // every updateWidget call (next fard transition or midnight).
         scheduleNextPrayerAlarm(context)
     }
 
     override fun onDisabled(context: Context) {
-        WorkManager.getInstance(context).cancelUniqueWork("prayer_widget_update")
         // Note: the exact widget alarm is left armed; it fires once and
         // reschedules only if a widget is still present (updateAll no-ops).
     }
 
     companion object {
         private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-
-        fun ensurePeriodicWork(context: Context) {
-            val workRequest = PeriodicWorkRequestBuilder<WidgetUpdateWorker>(15, TimeUnit.MINUTES).build()
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                "prayer_widget_update",
-                ExistingPeriodicWorkPolicy.KEEP,
-                workRequest
-            )
-        }
 
         fun updateWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
             val prefs = Prefs(context)

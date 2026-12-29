@@ -36,7 +36,7 @@
     <string name="use_gps">Use GPS</string>
     <string name="calculation_method">Calculation method</string>
     <string name="kemenag_indonesia">Kemenag Indonesia (20°/18°)</string>
-    <string name="sihat_kemenag">Sihat Kemenag (18°/18°)</string>
+    <string name="sihat_kemenag">Sihat Kemenag (19.5°/17.5°)</string>
     <string name="method_mwl">Muslim World League (18°/17°)</string>
     <string name="method_isna">ISNA North America (15°/15°)</string>
     <string name="method_egypt">Egyptian General Authority (19.5°/17.5°)</string>
@@ -114,9 +114,12 @@
     <string name="gregorian">Gregorian</string>
     <string name="today">Today</string>
     <string name="hijri_shift">Hijri date adjustment</string>
-    <string name="hijri_shift_minus">−1 day</string>
-    <string name="hijri_shift_0">No shift</string>
-    <string name="hijri_shift_plus">+1 day</string>
+    <string name="hijri_shift_minus">−1</string>
+    <string name="hijri_shift_0">0</string>
+    <string name="hijri_shift_plus">+1</string>
+    <string name="hijri_shift_days">Shift in days — 0 means no shift</string>
+    <string name="hijri_rollover_maghrib">Update Hijri date at Maghrib</string>
+    <string name="hijri_rollover_maghrib_desc">When on, the Hijri day starts at sunset (Maghrib). When off, it starts at midnight.</string>
     <string name="hijri_calculated_note">Hijri dates are calculated (civil); they may differ by ±1 day from rukyat-based dates.</string>
 
     <!-- Online times -->
@@ -330,6 +333,29 @@
     <string name="widget_label_system">Follow system language</string>
     <string name="widget_label_id">Indonesian (Subuh, Zuhur…)</string>
     <string name="widget_label_en">English (Fajr, Dhuhr…)</string>
+    <string name="widget_label_ar">Arabic (الفجر…)</string>
+    <string name="widget_label_ms">Malay (Subuh, Zohor…)</string>
+    <string name="widget_label_tr">Turkish (Sabah, Öğle…)</string>
+    <string name="widget_font">Widget font</string>
+    <string name="widget_font_system">System default</string>
+    <string name="widget_font_noto_sans">Noto Sans</string>
+    <string name="widget_font_amiri">Amiri</string>
+    <string name="widget_font_kfgqpc">KFGQPC Uthmanic Hafs</string>
+    <string name="widget_font_scheherazade">Scheherazade New</string>
+    <string name="widget_font_weight">Widget text weight</string>
+    <string name="widget_weight_default">Default (times bold, labels regular)</string>
+    <string name="widget_weight_bold">Bold</string>
+    <string name="widget_weight_regular">Regular</string>
+    <string name="widget_text_color">Text color</string>
+    <string name="widget_bg_color">Background color</string>
+    <string name="widget_highlight_color">Highlight color</string>
+    <string name="widget_to_display">Widget to display</string>
+    <string name="widget_shown_none">None selected</string>
+    <string name="reset_widget">Reset widget</string>
+    <string name="reset_widget_title">Reset widget?</string>
+    <string name="reset_widget_message">All widget settings return to their defaults: background, colors, text size, font, labels, shown prayers and toggles.</string>
+    <string name="alert_on">Alert on</string>
+    <string name="alert_off">Alert off</string>
 
     <!-- 0.0.3: Imsak / Jumuah -->
     <string name="prayer_imsak">Imsak</string>
@@ -389,7 +415,6 @@
     <string name="notif_widget_bgr">Notification background</string>
     <string name="notif_widget_inverse">Inverse text color</string>
     <string name="notif_widget_location">Show date and location</string>
-    <string name="notif_widget_icon">Show icon in notification</string>
     <string name="test_alert">Send test alert</string>
     <string name="test_alert_sent">Test alert sent.</string>
     <string name="dnd_title">Do Not Disturb access</string>
@@ -399,7 +424,34 @@
     <string name="asr_juristic">Asr juristic method</string>
     <string name="asr_shafi">Shafi (shadow ×1)</string>
     <string name="asr_hanafi">Hanafi (shadow ×2)</string>
-    <string name="hijri_shift_minus2">−2 days</string>
-    <string name="hijri_shift_plus2">+2 days</string>
+    <string name="hijri_shift_minus2">−2</string>
+    <string name="hijri_shift_plus2">+2</string>
     <string name="dismiss">Dismiss</string>
+
+    <!-- 0.0.7: settings search -->
+    <string name="settings_search_hint">Search settings…</string>
+
+    <!-- 0.0.7: advanced calculation -->
+    <string name="calc_use_defaults">Use default settings</string>
+    <string name="calc_use_defaults_desc">When on, the chosen method’s own angles are used. Turn it off to adjust the calculation yourself.</string>
+    <string name="calc_advanced">Advanced calculation</string>
+    <string name="maghrib_calc">Maghrib calculation</string>
+    <string name="maghrib_time_based">Time-based (after sunset)</string>
+    <string name="maghrib_angle_based">Angle-based</string>
+    <string name="maghrib_value_minutes">Minutes after sunset</string>
+    <string name="maghrib_value_angle">Angle below horizon (°)</string>
+    <string name="isha_calc">Isya calculation</string>
+    <string name="isha_angle_based">Angle-based</string>
+    <string name="isha_time_based">Time-based (after Maghrib)</string>
+    <string name="isha_value_angle">Angle below horizon (°)</string>
+    <string name="isha_value_minutes">Minutes after Maghrib</string>
+    <string name="high_lat">High latitude adjustment</string>
+    <string name="high_lat_none">No adjustment</string>
+    <string name="high_lat_middle">Middle of the night</string>
+    <string name="high_lat_seventh">One seventh of the night</string>
+    <string name="high_lat_angle">Angle-based</string>
+
+    <!-- 0.0.7: default alert set -->
+    <string name="default_alert_prayers">Alert notification</string>
+    <string name="default_alert_prayers_none">No prayers selected</string>
 </resources>

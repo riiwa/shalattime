@@ -10,11 +10,12 @@ package riiwa.shalattime.app.widget
  *   (Prefs.widgetBgOpacity, 0–100), never a hardcoded value.
  * - "transparent": no background at all (alpha 0).
  *
- * The "solid color" is the widget color picker (Prefs.widgetColorArgb,
- * -1 = Default): picking a color sets the background; Default keeps
- * the legacy dark/light base shade. Dark/light is no longer a mode of
- * its own — any shade is pickable, and the text color follows the
- * background's luminance (MaterialColors.onColor).
+ * The "solid color" is the widget background color picker
+ * (Prefs.widgetBgColorArgb, -1 = Default): picking a color sets the
+ * background; Default keeps the legacy dark/light base shade. Dark/light
+ * is no longer a mode of its own — any shade is pickable, and the text
+ * color follows the background's luminance (MaterialColors.onColor)
+ * unless the text picker overrides it.
  *
  * Default is transparent, like the user's reference screenshot.
  * Migration from 0.0.3 is by derivation, not by rewriting prefs:

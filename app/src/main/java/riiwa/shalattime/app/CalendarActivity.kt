@@ -16,6 +16,7 @@ import riiwa.shalattime.app.data.Prefs
 import riiwa.shalattime.app.data.TimetableFile
 import riiwa.shalattime.app.engine.HijriDate
 import riiwa.shalattime.app.location.LocationResolver
+import riiwa.shalattime.app.widget.WidgetRefresh
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -102,6 +103,16 @@ class CalendarActivity : AppCompatActivity() {
         // on the displayed Hijri date and the widget. The buttons
         // highlight the current shift; a tap rebuilds the grid.
         setupHijriShift()
+        // "Update Hijri date at Maghrib" (0.0.7, the original's General
+        // setting, next to the shift it composes with): a tap rebuilds
+        // the grid and the widget, so the evening date visibly flips.
+        val cbRollover = findViewById<android.widget.CheckBox>(R.id.cbHijriRollover)
+        cbRollover.isChecked = prefs.hijriRolloverMaghrib
+        cbRollover.setOnCheckedChangeListener { _, v ->
+            prefs.hijriRolloverMaghrib = v
+            rebuild()
+            WidgetRefresh.updateAll(this)
+        }
 
         rebuild()
     }
@@ -220,7 +231,7 @@ class CalendarActivity : AppCompatActivity() {
         val hijriText = if (isToday) {
             HijriDate.displayHijri(
                 System.currentTimeMillis(), loc.tzId, times.maghrib,
-                prefs.hijriShift, null, indonesian
+                prefs.hijriShift, null, indonesian, prefs.hijriRolloverMaghrib
             )
         } else {
             HijriDate.format(
