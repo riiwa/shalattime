@@ -8,7 +8,6 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.DayTimes
 import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.Prefs
@@ -30,7 +29,7 @@ import java.util.TimeZone
  * intent), qibla, share. No ads (the original showed a banner here for
  * non-premium users; there is nothing to show). Shown on the lock screen.
  */
-class WakeActivity : AppCompatActivity() {
+class WakeActivity : BaseActivity() {
     private var player: MediaPlayer? = null
     private var playing = false
     private lateinit var prefs: Prefs

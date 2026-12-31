@@ -15,7 +15,8 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import riiwa.shalattime.app.AppLocale
+import riiwa.shalattime.app.BaseActivity
 import riiwa.shalattime.app.R
 import riiwa.shalattime.app.ThemeHelper
 import riiwa.shalattime.app.data.Prayer
@@ -43,7 +44,7 @@ import riiwa.shalattime.app.data.Prefs
  * HSV); the old color survives once via the Prefs migration into the
  * background picker.
  */
-class WidgetPreviewActivity : AppCompatActivity() {
+class WidgetPreviewActivity : BaseActivity() {
     private lateinit var prefs: Prefs
     private lateinit var scroll: ScrollView
     private lateinit var previewContainer: FrameLayout
@@ -67,6 +68,7 @@ class WidgetPreviewActivity : AppCompatActivity() {
         setupTextSize()
         setupWidgetFont()
         setupWidgetFontWeight()
+        setupPerElementFonts()
         setupClock()
         setupLabelLang()
         setupResetWidget()
@@ -345,6 +347,87 @@ class WidgetPreviewActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupPerElementFonts() {
+        setupElementFont(
+            R.id.spOptFontTimes, R.id.rgOptWeightTimes,
+            R.id.rbWeightTimesInherit, R.id.rbWeightTimesDefault, R.id.rbWeightTimesBold, R.id.rbWeightTimesRegular,
+            { prefs.widgetFontTimes }, { prefs.widgetFontTimes = it },
+            { prefs.widgetWeightTimes }, { prefs.widgetWeightTimes = it }
+        )
+        setupElementFont(
+            R.id.spOptFontLabels, R.id.rgOptWeightLabels,
+            R.id.rbWeightLabelsInherit, R.id.rbWeightLabelsDefault, R.id.rbWeightLabelsBold, R.id.rbWeightLabelsRegular,
+            { prefs.widgetFontLabels }, { prefs.widgetFontLabels = it },
+            { prefs.widgetWeightLabels }, { prefs.widgetWeightLabels = it }
+        )
+        setupElementFont(
+            R.id.spOptFontHeader, R.id.rgOptWeightHeader,
+            R.id.rbWeightHeaderInherit, R.id.rbWeightHeaderDefault, R.id.rbWeightHeaderBold, R.id.rbWeightHeaderRegular,
+            { prefs.widgetFontHeader }, { prefs.widgetFontHeader = it },
+            { prefs.widgetWeightHeader }, { prefs.widgetWeightHeader = it }
+        )
+    }
+
+    private fun setupElementFont(
+        spinnerId: Int, rgId: Int,
+        inheritId: Int, defaultId: Int, boldId: Int, regularId: Int,
+        getFont: () -> String?, setFont: (String?) -> Unit,
+        getWeight: () -> String?, setWeight: (String?) -> Unit
+    ) {
+        val sp = findViewById<Spinner>(spinnerId)
+        val keys: List<String?> = if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) {
+            listOf(null, "system")
+        } else {
+            listOf(null, "system", "noto_sans", "amiri", "kfgqpc", "scheherazade")
+        }
+        val labels = keys.map { key ->
+            when (key) {
+                null -> getString(R.string.widget_follow_global)
+                "system" -> getString(R.string.widget_font_system)
+                "noto_sans" -> getString(R.string.widget_font_noto_sans)
+                "amiri" -> getString(R.string.widget_font_amiri)
+                "kfgqpc" -> getString(R.string.widget_font_kfgqpc)
+                "scheherazade" -> getString(R.string.widget_font_scheherazade)
+                else -> key
+            }
+        }
+        sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
+        val curFont = getFont()
+        val selIdx = keys.indexOf(if (curFont.isNullOrEmpty()) null else curFont).coerceAtLeast(0)
+        sp.setSelection(selIdx)
+        sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
+                val chosen = keys[pos]
+                val normalizedPrev = getFont()?.takeIf { it.isNotEmpty() }
+                if (chosen != normalizedPrev) {
+                    setFont(chosen)
+                    refreshPreview()
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
+
+        val rg = findViewById<RadioGroup>(rgId)
+        val curWeight = getWeight()?.takeIf { it.isNotEmpty() }
+        val checkedId = when (curWeight) {
+            "default" -> defaultId
+            "bold" -> boldId
+            "regular" -> regularId
+            else -> inheritId
+        }
+        findViewById<RadioButton>(checkedId).isChecked = true
+        rg.setOnCheckedChangeListener { _, id ->
+            val next = when (id) {
+                defaultId -> "default"
+                boldId -> "bold"
+                regularId -> "regular"
+                else -> null
+            }
+            setWeight(next)
+            refreshPreview()
+        }
+    }
+
     private fun setupClock() {
         val rg = findViewById<RadioGroup>(R.id.rgOptClock)
         if (prefs.widgetClock24) {
@@ -361,14 +444,13 @@ class WidgetPreviewActivity : AppCompatActivity() {
     private fun setupLabelLang() {
         val sp = findViewById<Spinner>(R.id.spOptLabelLang)
         val options = WidgetLabels.LANGS
-        val labels = listOf(
-            getString(R.string.widget_label_system),
-            getString(R.string.widget_label_id),
-            getString(R.string.widget_label_en),
-            getString(R.string.widget_label_ar),
-            getString(R.string.widget_label_ms),
-            getString(R.string.widget_label_tr)
-        )
+        val labels = options.map { code ->
+            if (code == "system") getString(R.string.widget_label_system)
+            else {
+                val opt = AppLocale.LANGUAGES.firstOrNull { it.code == code }
+                if (opt != null) AppLocale.displayName(opt) else code
+            }
+        }
         sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
         sp.setSelection(options.indexOf(prefs.widgetLabelLang).coerceIn(0, options.size - 1))
         sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {

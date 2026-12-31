@@ -57,13 +57,35 @@ class WidgetLabelsTest {
         assertEquals("ar", WidgetLabels.resolveLang("system", "ar"))
         assertEquals("ms", WidgetLabels.resolveLang("system", "ms"))
         assertEquals("tr", WidgetLabels.resolveLang("system", "tr"))
-        assertEquals("en", WidgetLabels.resolveLang("system", "fr"))
+        assertEquals("fr", WidgetLabels.resolveLang("system", "fr"))
+        assertEquals("en", WidgetLabels.resolveLang("system", "sv"))
         assertEquals("en", WidgetLabels.resolveLang("system", null))
-        assertEquals("en", WidgetLabels.resolveLang(null, "de"))
+        assertEquals("de", WidgetLabels.resolveLang(null, "de"))
+        assertEquals("en", WidgetLabels.resolveLang(null, "sv"))
         // An explicit choice beats the locale.
         assertEquals("ar", WidgetLabels.resolveLang("ar", "in"))
         assertEquals("tr", WidgetLabels.resolveLang("tr", "en"))
         // Unknown stored values fall back to the locale.
         assertEquals("id", WidgetLabels.resolveLang("xx", "in"))
+    }
+
+    @Test
+    fun `all fifteen languages have a non-blank label for every prayer`() {
+        assertEquals(16, WidgetLabels.LANGS.size) // "system" + 15 languages
+        for (lang in WidgetLabels.LANGS.filter { it != "system" }) {
+            for (prayer in Prayer.values()) {
+                val l = WidgetLabels.label(lang, prayer)
+                assertTrue("$lang/$prayer is blank", l.isNotBlank())
+            }
+        }
+    }
+
+    @Test
+    fun `resolveLang obeys explicit widget choice over app language over system locale`() {
+        assertEquals("ar", WidgetLabels.resolveLang("ar", "zh", "id"))
+        assertEquals("zh", WidgetLabels.resolveLang("system", "zh", "id"))
+        assertEquals("id", WidgetLabels.resolveLang("system", "system", "in"))
+        assertEquals("ur", WidgetLabels.resolveLang("system", "ur", "en"))
+        assertEquals("en", WidgetLabels.resolveLang("system", "system", "xx"))
     }
 }

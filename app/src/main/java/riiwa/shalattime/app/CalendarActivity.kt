@@ -8,7 +8,6 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import riiwa.shalattime.app.data.DayTimes
@@ -30,7 +29,7 @@ import java.util.TimeZone
  * Today is highlighted; tap a day to see its prayer times.
  * Hijri dates are calculated civil dates (±1 day vs Kemenag rukyat).
  */
-class CalendarActivity : AppCompatActivity() {
+class CalendarActivity : BaseActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var tvTitle: TextView

@@ -195,6 +195,11 @@ class Prefs(context: Context) {
         get() = prefs.getString("ui_font", "system") ?: "system"
         set(value) = prefs.edit().putString("ui_font", value).apply()
 
+    // --- App language (0.0.8; 15 languages + "system") ---
+    var appLanguage: String
+        get() = prefs.getString("app_language", "system") ?: "system"
+        set(value) = prefs.edit().putString("app_language", value).apply()
+
     // --- Online prayer times (Aladhan, opt-in) ---
     var onlineTimes: Boolean
         get() = prefs.getBoolean("online_times", false)
@@ -354,12 +359,37 @@ class Prefs(context: Context) {
 
     /**
      * Strip-widget text weight (0.0.7): default (times bold, labels
-     * regular — the reference look) | bold (both rows bold) | regular
-     * (both rows regular).
+     * regular, header regular) | bold | regular.
      */
     var widgetFontWeight: String
         get() = prefs.getString("widget_font_weight", "default") ?: "default"
         set(value) = prefs.edit().putString("widget_font_weight", value).apply()
+
+    // --- Per-element strip-widget font & weight (0.0.8) ---
+    // Null/empty means "inherit the global widgetFont / widgetFontWeight".
+    var widgetFontTimes: String?
+        get() = prefs.getString("widget_font_times", null)
+        set(value) = prefs.edit().putString("widget_font_times", value).apply()
+
+    var widgetWeightTimes: String?
+        get() = prefs.getString("widget_weight_times", null)
+        set(value) = prefs.edit().putString("widget_weight_times", value).apply()
+
+    var widgetFontLabels: String?
+        get() = prefs.getString("widget_font_labels", null)
+        set(value) = prefs.edit().putString("widget_font_labels", value).apply()
+
+    var widgetWeightLabels: String?
+        get() = prefs.getString("widget_weight_labels", null)
+        set(value) = prefs.edit().putString("widget_weight_labels", value).apply()
+
+    var widgetFontHeader: String?
+        get() = prefs.getString("widget_font_header", null)
+        set(value) = prefs.edit().putString("widget_font_header", value).apply()
+
+    var widgetWeightHeader: String?
+        get() = prefs.getString("widget_weight_header", null)
+        set(value) = prefs.edit().putString("widget_weight_header", value).apply()
 
     // --- Strip widget, 0.0.3 (original-apk options) ---
     /** Highlight the NEXT prayer instead of the current one (original hlg_next). */
@@ -423,6 +453,12 @@ class Prefs(context: Context) {
             .putString("widget_label_lang", "system")
             .putString("widget_font", "system")
             .putString("widget_font_weight", "default")
+            .remove("widget_font_times")
+            .remove("widget_weight_times")
+            .remove("widget_font_labels")
+            .remove("widget_weight_labels")
+            .remove("widget_font_header")
+            .remove("widget_weight_header")
             .putBoolean("widget_hlg_next", false)
             .putString("widget_shown_prayers", WidgetShown.toCsv(WidgetShown.DEFAULTS))
             .putInt("widget_text_color_argb", -1)

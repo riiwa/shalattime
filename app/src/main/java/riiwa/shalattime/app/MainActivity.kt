@@ -12,7 +12,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -40,7 +39,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : BaseActivity() {
     private lateinit var prefs: Prefs
     private lateinit var tvLocation: TextView
     private lateinit var tvLocationNote: TextView
@@ -66,6 +65,7 @@ class MainActivity : AppCompatActivity() {
     private var appliedTextSize = ""
     private var appliedUiFont = ""
     private var appliedAccent = -1
+    private var appliedLanguage = ""
     /** The location-permission rationale dialog is showing — 0.0.6
      * guard: onCreate used to stack two of them (maybeAsk... and the
      * silent launch refresh both called askLocationPermissionNow). */
@@ -89,6 +89,7 @@ class MainActivity : AppCompatActivity() {
         appliedTextSize = prefs.textSize
         appliedUiFont = AppFonts.uiFontOrDefault(prefs.uiFont)
         appliedAccent = prefs.customAccentArgb
+        appliedLanguage = prefs.appLanguage
         FontManager.applyUiFont(findViewById(android.R.id.content), prefs)
 
         tvLocation = findViewById(R.id.tvLocation)
@@ -268,7 +269,8 @@ class MainActivity : AppCompatActivity() {
         if (prefs.themePreset != appliedPreset || prefs.themeMode != appliedMode ||
             prefs.textSize != appliedTextSize ||
             AppFonts.uiFontOrDefault(prefs.uiFont) != appliedUiFont ||
-            prefs.customAccentArgb != appliedAccent
+            prefs.customAccentArgb != appliedAccent ||
+            prefs.appLanguage != appliedLanguage
         ) {
             recreate()
             return
@@ -337,7 +339,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateHijri(times: DayTimes) {
         val loc = location ?: return
-        val indonesian = Locale.getDefault().language.let { it == "in" || it == "id" }
+        val indonesian = AppLocale.effectiveCode(prefs.appLanguage) == "id"
         tvHijri.text = HijriDate.displayHijri(
             System.currentTimeMillis(), loc.tzId, times.maghrib,
             prefs.hijriShift, onlineHijri, indonesian, prefs.hijriRolloverMaghrib

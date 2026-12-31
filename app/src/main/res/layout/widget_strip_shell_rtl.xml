@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Per-element RemoteViews strip shell (0.0.8):
+     Child TextViews are added via RemoteViews.addView after removeAllViews
+     so each element (header, times, labels) carries its own fontFamily
+     without a 5x5x5 layout explosion, and every update freshly inflates
+     the child views even when an OEM host calls reapply() on the shell.
+     RemoteViews.setTextViewTypeface / setTextViewTextAppearance do NOT
+     exist in android.widget.RemoteViews (verified via javap on SDK 34). -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/stripRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layoutDirection="rtl"
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp"
+    android:paddingTop="2dp"
+    android:paddingBottom="4dp"
+    android:background="#1F1F1F">
+
+    <LinearLayout
+        android:id="@+id/stripTopRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical" />
+
+    <LinearLayout
+        android:id="@+id/stripTimes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="4dp" />
+
+    <TextView
+        android:id="@+id/stripDivider"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_marginTop="0dp"
+        android:background="#FFFFFF" />
+
+    <LinearLayout
+        android:id="@+id/stripLabels"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="3dp" />
+
+</LinearLayout>

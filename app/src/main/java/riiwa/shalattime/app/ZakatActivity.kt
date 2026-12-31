@@ -9,7 +9,6 @@ import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.TrackerStore
 import riiwa.shalattime.app.data.ZakatEngine
 import riiwa.shalattime.app.online.GoldPriceClient
@@ -31,7 +30,7 @@ import java.util.Locale
  * Fitrah follows the Indonesian MUI convention: 2.5 kg of rice (or 3.5 L)
  * per person — the Shafii 1 sha' is ~2.5–2.7 kg; MUI uses 2.5 kg.
  */
-class ZakatActivity : AppCompatActivity() {
+class ZakatActivity : BaseActivity() {
 
     private lateinit var store: TrackerStore
     private lateinit var etWealth: EditText

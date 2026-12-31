@@ -12,28 +12,31 @@ import androidx.core.content.res.ResourcesCompat
 import riiwa.shalattime.app.data.Prefs
 
 /**
- * Loads and applies the user's font choices (0.0.5).
+ * Loads and applies the user's font choices (0.0.5, extended 0.0.8).
  *
- * - UI text: the device's system font by default — nothing is forced
- *   on the UI. When the user picks Noto Sans, that becomes the UI
- *   typeface. Either way, on API 29+ the typeface is built as a
- *   fallback chain (primary + bundled Noto Sans + Noto Naskh Arabic)
- *   with [Typeface.CustomFallbackBuilder], so a glyph the primary font
- *   lacks still renders from a bundled fallback instead of a tofu box.
- *   Below API 29 the platform's own fallback applies and the bundled
- *   fonts are used directly where a specific script needs them.
- * - Quran Arabic: the chosen Quran font (Amiri / KFGQPC / Scheherazade
- *   New) with Noto Naskh Arabic as the fallback for any glyph it does
- *   not cover (e.g. in duas).
- * - Monospace views (prayer times, countdowns) are left alone:
- *   [applyUiFont] skips any TextView whose typeface is MONOSPACE.
+ * 0.0.8 Unicode coverage fix:
+ * A bundled `res/font` file is NOT automatically in Android's system
+ * fallback chain. Previously, when `uiFont == "system"`, `applyUiFont`
+ * returned early — leaving Arabic/Urdu/Persian/Chinese/Bengali/Hindi
+ * UI TextViews completely dependent on whatever fonts the ROM shipped
+ * (so minimal AOSP / custom ROMs rendered tofu boxes).
  *
- * Typefaces are cached per resource id; [ResourcesCompat.getFont] is
- * the pre-29 path and the fallback for a failed chain build.
+ * Now:
+ * - On API 29+, `CustomFallbackBuilder` chains:
+ *     primary → noto_naskh_arabic → noto_sans_cjk_sc_subset
+ *             → noto_sans_bengali → noto_sans_devanagari
+ *             → setSystemFallback("sans-serif")
+ * - When `uiFont == "system"`, pure Latin TextViews still keep the
+ *   device's own font untouched. Only when the app language OR the
+ *   TextView's own text uses Arabic/Urdu/Persian, CJK, Bengali, or
+ *   Devanagari does `applyUiFont` install the bundled fallback chain.
+ * - Below API 29, the script-specific bundled font is used directly
+ *   for CJK/Bengali/Devanagari/Arabic TextViews when needed.
  */
 object FontManager {
 
     private val cache = mutableMapOf<Int, Typeface?>()
+    private val chainCache = mutableMapOf<String, Typeface?>()
 
     private fun fontRes(context: Context, resId: Int): Typeface? {
         return cache.getOrPut(resId) {
@@ -49,20 +52,27 @@ object FontManager {
     private fun chained(
         context: Context, primaryRes: Int, vararg fallbackRes: Int
     ): Typeface? {
-        if (Build.VERSION.SDK_INT < 29) return fontRes(context, primaryRes)
-        return try {
-            val primary = FontFamily.Builder(
-                Font.Builder(context.resources, primaryRes).build()
-            ).build()
-            val builder = Typeface.CustomFallbackBuilder(primary)
-            for (res in fallbackRes) {
-                builder.addCustomFallback(
-                    FontFamily.Builder(Font.Builder(context.resources, res).build()).build()
-                )
+        val cacheKey = "$primaryRes:" + fallbackRes.joinToString(",")
+        return chainCache.getOrPut(cacheKey) {
+            if (Build.VERSION.SDK_INT < 29) {
+                fontRes(context, primaryRes)
+            } else {
+                try {
+                    val primary = FontFamily.Builder(
+                        Font.Builder(context.resources, primaryRes).build()
+                    ).build()
+                    val builder = Typeface.CustomFallbackBuilder(primary)
+                    for (res in fallbackRes) {
+                        builder.addCustomFallback(
+                            FontFamily.Builder(Font.Builder(context.resources, res).build()).build()
+                        )
+                    }
+                    builder.setSystemFallback("sans-serif")
+                    builder.build()
+                } catch (e: Exception) {
+                    fontRes(context, primaryRes)
+                }
             }
-            builder.build()
-        } catch (e: Exception) {
-            fontRes(context, primaryRes)
         }
     }
 
@@ -80,39 +90,81 @@ object FontManager {
     fun quranTypeface(context: Context, fontKey: String, bold: Boolean = false): Typeface {
         val key = AppFonts.quranFontOrDefault(fontKey)
         val primary = chained(
-            context, quranRes(key, bold), R.font.noto_naskh_arabic_regular
+            context, quranRes(key, bold),
+            R.font.noto_naskh_arabic_regular,
+            R.font.noto_sans_regular,
+            R.font.noto_sans_cjk_sc_subset
         ) ?: return Typeface.DEFAULT
         return if (bold && key == "kfgqpc") Typeface.create(primary, Typeface.BOLD) else primary
+    }
+
+    /** Typeface with full bundled script fallback chain (Latin + Arabic/Urdu/Persian + CJK + Bengali + Hindi). */
+    fun uiFallbackTypeface(context: Context, bold: Boolean = false): Typeface {
+        val primary = if (bold) R.font.noto_sans_bold else R.font.noto_sans_regular
+        return chained(
+            context, primary,
+            R.font.noto_naskh_arabic_regular,
+            R.font.noto_sans_cjk_sc_subset,
+            R.font.noto_sans_bengali_regular,
+            R.font.noto_sans_devanagari_regular
+        ) ?: if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
     }
 
     /** Typeface for UI text, per the user's UI font (system default if unset). */
     fun uiTypeface(context: Context, prefs: Prefs? = null, bold: Boolean = false): Typeface {
         val key = AppFonts.uiFontOrDefault(prefs?.uiFont)
         if (key == "system") return if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-        val res = if (bold) R.font.noto_sans_bold else R.font.noto_sans_regular
-        return chained(context, res, R.font.noto_naskh_arabic_regular)
-            ?: if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        return uiFallbackTypeface(context, bold)
+    }
+
+    /** Pre-API 29 direct font for non-Latin scripts when system font may miss glyphs. */
+    private fun scriptTypefacePre29(context: Context, text: CharSequence?, bold: Boolean): Typeface? {
+        val res = when {
+            AppLocale.hasCjk(text) -> R.font.noto_sans_cjk_sc_subset
+            AppLocale.hasBengali(text) -> R.font.noto_sans_bengali_regular
+            AppLocale.hasDevanagari(text) -> R.font.noto_sans_devanagari_regular
+            AppLocale.hasArabic(text) -> R.font.noto_naskh_arabic_regular
+            else -> return null
+        }
+        val tf = fontRes(context, res) ?: return null
+        return if (bold) Typeface.create(tf, Typeface.BOLD) else tf
+    }
+
+    private fun needsBundledScriptFont(text: CharSequence?, appLangCode: String): Boolean {
+        if (appLangCode in setOf("ar", "ur", "fa", "zh", "bn", "hi")) return true
+        return AppLocale.hasArabic(text) || AppLocale.hasCjk(text) ||
+            AppLocale.hasBengali(text) || AppLocale.hasDevanagari(text)
     }
 
     /**
-     * Apply the UI font to every TextView under [root] (recursively),
-     * skipping monospace views (times/countdowns keep their font).
-     * No-op when the UI font is the system default.
+     * Apply the UI font + bundled script fallbacks to every TextView under [root]
+     * (recursively), skipping monospace views (times/countdowns keep their font).
      */
     fun applyUiFont(root: View, prefs: Prefs) {
-        if (AppFonts.uiFontOrDefault(prefs.uiFont) == "system") return
-        applyTo(root, prefs)
+        val useNoto = AppFonts.uiFontOrDefault(prefs.uiFont) != "system"
+        val appLang = AppLocale.effectiveCode(prefs.appLanguage)
+        applyTo(root, useNoto, appLang)
     }
 
-    private fun applyTo(view: View, prefs: Prefs) {
+    private fun applyTo(view: View, useNoto: Boolean, appLang: String) {
         if (view is TextView) {
             val tf = view.typeface
             if (tf != null && tf == Typeface.MONOSPACE) return
             val bold = tf?.isBold == true
-            view.typeface = uiTypeface(view.context, prefs, bold)
+            val text = view.text
+            if (useNoto || needsBundledScriptFont(text, appLang)) {
+                val chosen = if (Build.VERSION.SDK_INT >= 29) {
+                    uiFallbackTypeface(view.context, bold)
+                } else {
+                    scriptTypefacePre29(view.context, text, bold)
+                        ?: if (useNoto) uiFallbackTypeface(view.context, bold)
+                        else null
+                }
+                if (chosen != null) view.typeface = chosen
+            }
         }
         if (view is ViewGroup) {
-            for (i in 0 until view.childCount) applyTo(view.getChildAt(i), prefs)
+            for (i in 0 until view.childCount) applyTo(view.getChildAt(i), useNoto, appLang)
         }
     }
 }

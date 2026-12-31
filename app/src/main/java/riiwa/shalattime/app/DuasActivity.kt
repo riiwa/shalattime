@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.Prefs
 
 /**
@@ -12,7 +11,7 @@ import riiwa.shalattime.app.data.Prefs
  * Offline, bundled; see Duas.kt for sourcing. Arabic lines use the
  * user's Quran font (0.0.5) with the Noto Naskh fallback behind it.
  */
-class DuasActivity : AppCompatActivity() {
+class DuasActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)

@@ -333,3 +333,18 @@ consent to. Two permissions were added in 0.0.3, both with a genuine
 feature behind them: `ACCESS_NOTIFICATION_POLICY` (auto-silent changes
 Do Not Disturb; granted by the user in Settings) and
 `USE_FULL_SCREEN_INTENT` (the wake/alarm popup).
+
+## Fonts added in 0.0.8
+
+- **Noto Sans CJK SC (subset)** — `app/src/main/res/font/noto_sans_cjk_sc_subset.otf` (166,532 bytes)
+  - Source: `/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc` (index 2: `Noto Sans CJK SC / Regular`, Debian/Ubuntu `fonts-noto-cjk` package, upstream https://github.com/notofonts/noto-cjk).
+  - License: SIL Open Font License, Version 1.1 (verified from TTC `name` table ID 13).
+  - Subsetted with `fontTools.subset` to cover all Simplified Chinese codepoints used in `values-zh-rCN/strings.xml`, `WidgetLabels.kt`, font-test rows, and common CJK UI/calendar punctuation (264 unique non-ASCII chars + ASCII 0x20–0x7E).
+
+- **Noto Sans Bengali** — `app/src/main/res/font/noto_sans_bengali_regular.ttf` (201,964 bytes)
+  - Source: `/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf` (upstream https://github.com/notofonts/bengali).
+  - License: SIL Open Font License, Version 1.1 (verified from TTF `name` table ID 13).
+
+- **Noto Sans Devanagari** — `app/src/main/res/font/noto_sans_devanagari_regular.ttf` (229,336 bytes)
+  - Source: `/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf` (upstream https://github.com/notofonts/devanagari).
+  - License: SIL Open Font License, Version 1.1 (verified from TTF `name` table ID 13).

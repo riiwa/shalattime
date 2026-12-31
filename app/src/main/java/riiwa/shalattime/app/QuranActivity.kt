@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import riiwa.shalattime.app.data.Prefs
@@ -18,7 +17,7 @@ import riiwa.shalattime.app.data.TrackerStore
  * + Indonesian translation (Kementerian Agama RI, via AlQuranCloud).
  * Tap a surah to read; bookmarks listed at the top. No audio in 0.0.2.
  */
-class QuranActivity : AppCompatActivity() {
+class QuranActivity : BaseActivity() {
 
     private lateinit var store: TrackerStore
     private lateinit var prefs: Prefs

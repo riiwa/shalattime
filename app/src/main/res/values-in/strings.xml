@@ -114,9 +114,9 @@
     <string name="gregorian">Masehi</string>
     <string name="today">Hari ini</string>
     <string name="hijri_shift">Penyesuaian tanggal Hijriah</string>
-    <string name="hijri_shift_minus">−1 hari</string>
-    <string name="hijri_shift_0">Tanpa geser</string>
-    <string name="hijri_shift_plus">+1 hari</string>
+    <string name="hijri_shift_minus">−1</string>
+    <string name="hijri_shift_0">0</string>
+    <string name="hijri_shift_plus">+1</string>
     <string name="hijri_calculated_note">Tanggal Hijriah dihitung (hisab); bisa berbeda ±1 hari dari tanggal rukyat.</string>
 
     <!-- Online times -->
@@ -395,7 +395,67 @@
     <string name="asr_juristic">Metode fikih Asar</string>
     <string name="asr_shafi">Syafi\'i (bayangan ×1)</string>
     <string name="asr_hanafi">Hanafi (bayangan ×2)</string>
-    <string name="hijri_shift_minus2">−2 hari</string>
-    <string name="hijri_shift_plus2">+2 hari</string>
+    <string name="hijri_shift_minus2">−2</string>
+    <string name="hijri_shift_plus2">+2</string>
     <string name="dismiss">Tutup</string>
+
+    <!-- 0.0.7 keys added for ID completeness in 0.0.8 -->
+    <string name="hijri_rollover_maghrib">Perbarui tanggal Hijriah saat Maghrib</string>
+    <string name="hijri_rollover_maghrib_desc">Saat aktif, hari Hijriah dimulai saat matahari terbenam (Maghrib). Saat mati, dimulai tengah malam.</string>
+    <string name="widget_label_ar">Arab (الفجر…)</string>
+    <string name="widget_label_ms">Melayu (Subuh, Zohor…)</string>
+    <string name="widget_label_tr">Turki (Sabah, Öğle…)</string>
+    <string name="widget_font">Font widget</string>
+    <string name="widget_font_system">Default sistem</string>
+    <string name="widget_font_noto_sans">Noto Sans</string>
+    <string name="widget_font_amiri">Amiri</string>
+    <string name="widget_font_kfgqpc">KFGQPC Uthmanic Hafs</string>
+    <string name="widget_font_scheherazade">Scheherazade New</string>
+    <string name="widget_font_weight">Ketebalan teks widget</string>
+    <string name="widget_weight_default">Default (waktu tebal, label biasa)</string>
+    <string name="widget_weight_bold">Tebal</string>
+    <string name="widget_weight_regular">Biasa</string>
+    <string name="widget_text_color">Warna teks</string>
+    <string name="widget_bg_color">Warna latar</string>
+    <string name="widget_highlight_color">Warna sorotan</string>
+    <string name="widget_to_display">Tampilan widget</string>
+    <string name="widget_shown_none">Tidak ada yang dipilih</string>
+    <string name="reset_widget">Atur ulang widget</string>
+    <string name="reset_widget_title">Atur ulang widget?</string>
+    <string name="reset_widget_message">Semua pengaturan widget kembali ke bawaan: latar, warna, ukuran teks, font, label, waktu salat yang ditampilkan, dan opsi lainnya.</string>
+    <string name="alert_on">Pengingat aktif</string>
+    <string name="alert_off">Pengingat mati</string>
+    <string name="settings_search_hint">Cari pengaturan…</string>
+    <string name="calc_use_defaults">Gunakan pengaturan bawaan</string>
+    <string name="calc_use_defaults_desc">Saat aktif, sudut metode yang dipilih digunakan. Matikan untuk menyesuaikan perhitungan sendiri.</string>
+    <string name="calc_advanced">Perhitungan lanjutan</string>
+    <string name="maghrib_calc">Perhitungan Maghrib</string>
+    <string name="maghrib_time_based">Berdasarkan waktu (setelah terbenam)</string>
+    <string name="maghrib_angle_based">Berdasarkan sudut</string>
+    <string name="maghrib_value_minutes">Menit setelah matahari terbenam</string>
+    <string name="maghrib_value_angle">Sudut di bawah ufuk (°)</string>
+    <string name="isha_calc">Perhitungan Isya</string>
+    <string name="isha_angle_based">Berdasarkan sudut</string>
+    <string name="isha_time_based">Berdasarkan waktu (setelah Maghrib)</string>
+    <string name="isha_value_angle">Sudut di bawah ufuk (°)</string>
+    <string name="isha_value_minutes">Menit setelah Maghrib</string>
+    <string name="high_lat">Penyesuaian lintang tinggi</string>
+    <string name="high_lat_none">Tanpa penyesuaian</string>
+    <string name="high_lat_middle">Pertengahan malam</string>
+    <string name="high_lat_seventh">Sepertujuh malam</string>
+    <string name="high_lat_angle">Berdasarkan sudut</string>
+    <string name="default_alert_prayers">Notifikasi pengingat</string>
+    <string name="default_alert_prayers_none">Tidak ada salat yang dipilih</string>
+
+    <!-- 0.0.8: app language -->
+    <string name="app_language">Bahasa</string>
+    <string name="lang_system">Ikuti bahasa sistem</string>
+
+    <!-- 0.0.8: per-element widget fonts -->
+    <string name="widget_follow_global">Ikuti bawaan global</string>
+    <string name="widget_font_times_title">Font &amp; ketebalan waktu sholat</string>
+    <string name="widget_font_labels_title">Font &amp; ketebalan label sholat</string>
+    <string name="widget_font_header_title">Font &amp; ketebalan header</string>
+    <string name="widget_weight_default_bold">Default (tebal)</string>
+    <string name="widget_weight_default_regular">Default (biasa)</string>
 </resources>

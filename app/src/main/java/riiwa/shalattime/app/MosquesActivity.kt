@@ -9,7 +9,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import riiwa.shalattime.app.data.Prefs
@@ -27,7 +26,7 @@ import java.util.Locale
  * (marked cached) when the network fails. No map view in 0.0.2 — list +
  * distance + compass direction + open-in-external-maps intent instead.
  */
-class MosquesActivity : AppCompatActivity() {
+class MosquesActivity : BaseActivity() {
 
     private lateinit var store: TrackerStore
     private lateinit var prefs: Prefs

@@ -4,11 +4,10 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.TypedValue
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.Prefs
 
 /** "More" hub: the v0.0.2 features live here so the main prayer list stays clean. */
-class MoreActivity : AppCompatActivity() {
+class MoreActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeHelper.apply(this)

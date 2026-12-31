@@ -454,4 +454,28 @@
     <!-- 0.0.7: default alert set -->
     <string name="default_alert_prayers">Alert notification</string>
     <string name="default_alert_prayers_none">No prayers selected</string>
+
+    <!-- 0.0.8: app language -->
+    <string name="app_language">Language</string>
+    <string name="lang_system">Follow system language</string>
+
+    <!-- 0.0.8: per-element widget fonts -->
+    <string name="widget_follow_global">Follow global default</string>
+    <string name="widget_font_times_title">Prayer times font &amp; weight</string>
+    <string name="widget_font_labels_title">Prayer labels font &amp; weight</string>
+    <string name="widget_font_header_title">Header font &amp; weight</string>
+    <string name="widget_weight_default_bold">Default (bold)</string>
+    <string name="widget_weight_default_regular">Default (regular)</string>
+
+    <!-- 0.0.8: extended Unicode coverage font tests -->
+    <string name="font_test_urdu_label">Urdu (extended Arabic)</string>
+    <string name="font_test_urdu">نماز کے اوقات: فجر، ظہر، عصر، مغرب، عشاء — جمعہ مبارک، پگڑی، چاند، جھنڈا، ڑ، ٹ، ڈ</string>
+    <string name="font_test_persian_label">Persian / Farsi (extended Arabic)</string>
+    <string name="font_test_persian">اوقات شرعی: صبح، ظهر، عصر، مغرب، عشاء — پژوهش، گفتگو، چهره‌پردازی، ژاله</string>
+    <string name="font_test_chinese_label">Chinese Simplified (bundled subset)</string>
+    <string name="font_test_chinese">礼拜时间：晨礼、晌礼、晡礼、昏礼、宵礼 — 设置、语言、朝向、日历</string>
+    <string name="font_test_bengali_label">Bengali (bundled font)</string>
+    <string name="font_test_bengali">নামাজের সময়: ফজর, যোহর, আসর, মাগরিব, ইশা — সেটিংস, ভাষা, কিবলা</string>
+    <string name="font_test_hindi_label">Hindi / Devanagari (bundled font)</string>
+    <string name="font_test_hindi">नमाज़ का समय: फ़ज्र, ज़ुहर, अस्र, मग़रिब, इशा — सेटिंग्स, भाषा, क़िबला</string>
 </resources>

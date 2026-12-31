@@ -55,8 +55,13 @@ object OngoingNotification {
         // in day mode, light text at night), otherwise the upcoming
         // times are invisible on the card.
         val forceBg = if (ThemeHelper.isNight(context)) "dark" else "light"
-        val colors = ThemeHelper.stripWidgetColors(context, prefs, forceBg)
-        val views = StripWidget.buildRemoteViews(context, forceBg = forceBg)
+        val views = StripWidget.buildRemoteViews(
+            context,
+            forceBg = forceBg,
+            inverseText = prefs.notifWidgetInverse,
+            forceHideTopRow = !prefs.notifWidgetLocation,
+            forceShowTopRow = prefs.notifWidgetLocation
+        )
         if (prefs.notifWidgetBg) {
             // Opaque card background (the original's notification_bgr).
             views.setInt(R.id.stripRoot, "setBackgroundColor", if (ThemeHelper.isNight(context)) {
@@ -66,32 +71,6 @@ object OngoingNotification {
             })
         } else {
             views.setInt(R.id.stripRoot, "setBackgroundColor", Color.TRANSPARENT)
-        }
-        if (prefs.notifWidgetInverse) {
-            // Swap text/muted (the original's notification_inverse).
-            val timeIds = listOf(
-                R.id.tvTimeFajr, R.id.tvTimeSunrise, R.id.tvTimeDuha, R.id.tvTimeDhuhr,
-                R.id.tvTimeAsr, R.id.tvTimeMaghrib, R.id.tvTimeIsha
-            )
-            val labelIds = listOf(
-                R.id.tvLabelFajr, R.id.tvLabelSunrise, R.id.tvLabelDuha, R.id.tvLabelDhuhr,
-                R.id.tvLabelAsr, R.id.tvLabelMaghrib, R.id.tvLabelIsha
-            )
-            views.setTextColor(R.id.tvStripHijri, colors.muted)
-            views.setTextColor(R.id.tvStripLocation, colors.text)
-            for (id in timeIds) views.setTextColor(id, colors.muted)
-            for (id in labelIds) views.setTextColor(id, colors.text)
-        }
-        if (!prefs.notifWidgetLocation) {
-            // One toggle for the whole top row, like the original's
-            // "Show date and location" (default OFF): with it off the
-            // notification is just the times row, divider and labels.
-            views.setViewVisibility(R.id.stripTopRow, View.GONE)
-        } else {
-            views.setViewVisibility(R.id.stripTopRow, View.VISIBLE)
-            views.setViewVisibility(R.id.tvStripHijri, View.VISIBLE)
-            views.setViewVisibility(R.id.ivStripLocationIcon, View.VISIBLE)
-            views.setViewVisibility(R.id.tvStripLocation, View.VISIBLE)
         }
         val intent = Intent(context, MainActivity::class.java)
         val pending = PendingIntent.getActivity(

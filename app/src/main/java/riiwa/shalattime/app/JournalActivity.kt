@@ -6,7 +6,6 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.Prefs
 import riiwa.shalattime.app.data.TrackerStore
 import riiwa.shalattime.app.location.LocationResolver
@@ -15,7 +14,7 @@ import java.util.Date
 import java.util.Locale
 
 /** Prayer journal: per-day checklist of the 5 prayers, a short note, streaks. */
-class JournalActivity : AppCompatActivity() {
+class JournalActivity : BaseActivity() {
 
     private lateinit var store: TrackerStore
     private lateinit var prefs: Prefs

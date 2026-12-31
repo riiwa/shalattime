@@ -3,29 +3,48 @@ package riiwa.shalattime.app.widget
 import riiwa.shalattime.app.data.Prayer
 
 /**
- * Strip-widget prayer labels by country/language (0.0.7).
+ * Strip-widget prayer labels in all 15 supported languages (0.0.8;
+ * expanded from 5 in 0.0.7).
  *
- * Pure, no Android dependency, so it is unit-testable. The strip's
- * [StripWidget.prayerLabel] delegates here, so the widget times row,
- * labels row AND the notification strip (same RemoteViews builder) all
- * show the same set. "system" follows the device language: Indonesian
- * → Indonesian, Arabic → Arabic, Malay → Malay, Turkish → Turkish,
- * anything else → English.
+ * Pure, no Android dependency, so it is unit-testable.
+ * Order matches the app language picker (Muslim-majority first).
+ * Resolution chain:
+ * 1. Explicit widget label-language choice (if != "system")
+ * 2. App language choice (if != "system")
+ * 3. Device locale language
+ * 4. English fallback
  */
 object WidgetLabels {
 
-    val LANGS = listOf("system", "id", "en", "ar", "ms", "tr")
+    val LANGS = listOf(
+        "system", "id", "ar", "ms", "tr", "ur", "fa", "bn", "fr",
+        "en", "es", "pt", "ru", "zh", "hi", "de"
+    )
 
-    /** Resolve the stored choice + device language to a label language. */
-    fun resolveLang(stored: String?, localeLanguage: String?): String {
-        if (stored != null && stored != "system" && stored in LANGS) return stored
-        return when (localeLanguage) {
-            "in", "id" -> "id"
-            "ar" -> "ar"
-            "ms" -> "ms"
-            "tr" -> "tr"
-            else -> "en"
+    /** Normalize device/ISO language tag to a supported label key. */
+    private fun normalize(lang: String?): String? = when (lang?.lowercase()) {
+        null, "", "system" -> null
+        "in", "id" -> "id"
+        "zh-cn", "zh_cn", "zh-hans", "zh" -> "zh"
+        else -> {
+            val base = lang.lowercase().substringBefore('-').substringBefore('_')
+            if (base in LANGS && base != "system") base else null
         }
+    }
+
+    /** Resolve stored widget choice + device language (0.0.7 compatible). */
+    fun resolveLang(stored: String?, localeLanguage: String?): String =
+        resolveLang(stored, appLanguage = null, localeLanguage = localeLanguage)
+
+    /** Resolve stored widget choice + app language + device language (0.0.8). */
+    fun resolveLang(stored: String?, appLanguage: String?, localeLanguage: String?): String {
+        val explicit = normalize(stored)
+        if (explicit != null) return explicit
+        val fromApp = normalize(appLanguage)
+        if (fromApp != null) return fromApp
+        val fromLocale = normalize(localeLanguage)
+        if (fromLocale != null) return fromLocale
+        return "en"
     }
 
     /** One prayer label in one language. */
@@ -73,6 +92,116 @@ object WidgetLabels {
             Prayer.ASR -> "İkindi"
             Prayer.MAGHRIB -> "Akşam"
             Prayer.ISHA -> "Yatsı"
+        }
+        "ur" -> when (prayer) {
+            Prayer.IMSAK -> "امساک"
+            Prayer.FAJR -> "فجر"
+            Prayer.SUNRISE -> "طلوع"
+            Prayer.DUHA -> "چاشت"
+            Prayer.DHUHR -> "ظہر"
+            Prayer.JUMUAH -> "جمعہ"
+            Prayer.ASR -> "عصر"
+            Prayer.MAGHRIB -> "مغرب"
+            Prayer.ISHA -> "عشاء"
+        }
+        "fa" -> when (prayer) {
+            Prayer.IMSAK -> "امساک"
+            Prayer.FAJR -> "صبح"
+            Prayer.SUNRISE -> "طلوع"
+            Prayer.DUHA -> "ضحی"
+            Prayer.DHUHR -> "ظهر"
+            Prayer.JUMUAH -> "جمعه"
+            Prayer.ASR -> "عصر"
+            Prayer.MAGHRIB -> "مغرب"
+            Prayer.ISHA -> "عشاء"
+        }
+        "bn" -> when (prayer) {
+            Prayer.IMSAK -> "ইমসাক"
+            Prayer.FAJR -> "ফজর"
+            Prayer.SUNRISE -> "সূর্যোদয়"
+            Prayer.DUHA -> "দুহা"
+            Prayer.DHUHR -> "যোহর"
+            Prayer.JUMUAH -> "জুমা"
+            Prayer.ASR -> "আসর"
+            Prayer.MAGHRIB -> "মাগরিব"
+            Prayer.ISHA -> "ইশা"
+        }
+        "fr" -> when (prayer) {
+            Prayer.IMSAK -> "Imsak"
+            Prayer.FAJR -> "Fajr"
+            Prayer.SUNRISE -> "Lever"
+            Prayer.DUHA -> "Douha"
+            Prayer.DHUHR -> "Dhuhr"
+            Prayer.JUMUAH -> "Joumou'a"
+            Prayer.ASR -> "Asr"
+            Prayer.MAGHRIB -> "Maghrib"
+            Prayer.ISHA -> "Isha"
+        }
+        "es" -> when (prayer) {
+            Prayer.IMSAK -> "Imsak"
+            Prayer.FAJR -> "Fajr"
+            Prayer.SUNRISE -> "Alba"
+            Prayer.DUHA -> "Duha"
+            Prayer.DHUHR -> "Dhuhr"
+            Prayer.JUMUAH -> "Yumu'ah"
+            Prayer.ASR -> "Asr"
+            Prayer.MAGHRIB -> "Maghrib"
+            Prayer.ISHA -> "Isha"
+        }
+        "pt" -> when (prayer) {
+            Prayer.IMSAK -> "Imsak"
+            Prayer.FAJR -> "Fajr"
+            Prayer.SUNRISE -> "Nascer"
+            Prayer.DUHA -> "Duha"
+            Prayer.DHUHR -> "Dhuhr"
+            Prayer.JUMUAH -> "Jumuah"
+            Prayer.ASR -> "Asr"
+            Prayer.MAGHRIB -> "Maghrib"
+            Prayer.ISHA -> "Isha"
+        }
+        "ru" -> when (prayer) {
+            Prayer.IMSAK -> "Имсак"
+            Prayer.FAJR -> "Фаджр"
+            Prayer.SUNRISE -> "Восход"
+            Prayer.DUHA -> "Духа"
+            Prayer.DHUHR -> "Зухр"
+            Prayer.JUMUAH -> "Джума"
+            Prayer.ASR -> "Аср"
+            Prayer.MAGHRIB -> "Магриб"
+            Prayer.ISHA -> "Иша"
+        }
+        "zh" -> when (prayer) {
+            Prayer.IMSAK -> "封斋"
+            Prayer.FAJR -> "晨礼"
+            Prayer.SUNRISE -> "日出"
+            Prayer.DUHA -> "杜哈"
+            Prayer.DHUHR -> "晌礼"
+            Prayer.JUMUAH -> "聚礼"
+            Prayer.ASR -> "晡礼"
+            Prayer.MAGHRIB -> "昏礼"
+            Prayer.ISHA -> "宵礼"
+        }
+        "hi" -> when (prayer) {
+            Prayer.IMSAK -> "इमसाक"
+            Prayer.FAJR -> "फ़ज्र"
+            Prayer.SUNRISE -> "सूर्योदय"
+            Prayer.DUHA -> "दुहा"
+            Prayer.DHUHR -> "ज़ुहर"
+            Prayer.JUMUAH -> "जुमा"
+            Prayer.ASR -> "अस्र"
+            Prayer.MAGHRIB -> "मग़रिब"
+            Prayer.ISHA -> "इशा"
+        }
+        "de" -> when (prayer) {
+            Prayer.IMSAK -> "Imsak"
+            Prayer.FAJR -> "Fadschr"
+            Prayer.SUNRISE -> "Aufgang"
+            Prayer.DUHA -> "Duha"
+            Prayer.DHUHR -> "Dhuhr"
+            Prayer.JUMUAH -> "Dschum'a"
+            Prayer.ASR -> "Asr"
+            Prayer.MAGHRIB -> "Maghrib"
+            Prayer.ISHA -> "Ischa"
         }
         else -> when (prayer) {
             Prayer.IMSAK -> "Imsak"

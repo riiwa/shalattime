@@ -64,4 +64,41 @@ class WidgetStripFontTest {
         assertEquals("system", WidgetStripFont.fontOrDefault("bogus"))
         assertEquals("default", WidgetStripFont.weightOrDefault("bogus"))
     }
+
+    @Test
+    fun `per-element font and weight fallback chain`() {
+        assertEquals("amiri", WidgetStripFont.resolveFont("amiri", "noto_sans"))
+        assertEquals("noto_sans", WidgetStripFont.resolveFont(null, "noto_sans"))
+        assertEquals("noto_sans", WidgetStripFont.resolveFont("", "noto_sans"))
+        assertEquals("system", WidgetStripFont.resolveFont("bogus", "also_bogus"))
+        assertEquals("bold", WidgetStripFont.resolveWeight("bold", "regular"))
+        assertEquals("regular", WidgetStripFont.resolveWeight(null, "regular"))
+        assertEquals("default", WidgetStripFont.resolveWeight(null, null))
+    }
+
+    @Test
+    fun `per-element default weights keep times bold, labels regular, header regular`() {
+        assertTrue(WidgetStripFont.isBold("default", WidgetStripFont.Element.TIMES))
+        assertFalse(WidgetStripFont.isBold("default", WidgetStripFont.Element.LABELS))
+        assertFalse(WidgetStripFont.isBold("default", WidgetStripFont.Element.HEADER))
+        assertTrue(WidgetStripFont.isBold("bold", WidgetStripFont.Element.HEADER))
+        assertFalse(WidgetStripFont.isBold("regular", WidgetStripFont.Element.TIMES))
+    }
+
+    @Test
+    fun `shell layout picks RTL variant when rtl is true`() {
+        assertEquals(R.layout.widget_strip_shell, WidgetStripFont.shellLayoutRes(false))
+        assertEquals(R.layout.widget_strip_shell_rtl, WidgetStripFont.shellLayoutRes(true))
+    }
+
+    @Test
+    fun `per-element child layouts map fonts and auto-select CJK subset on API 26 plus`() {
+        assertEquals(R.layout.strip_cell_time_amiri, WidgetStripFont.timeCellLayout("amiri", 30))
+        assertEquals(R.layout.strip_cell_time_system, WidgetStripFont.timeCellLayout("amiri", 25))
+        assertEquals(R.layout.strip_cell_label_noto_sans, WidgetStripFont.labelCellLayout("noto_sans", 30, "Fajr"))
+        assertEquals(R.layout.strip_cell_label_cjk, WidgetStripFont.labelCellLayout("amiri", 30, "晨礼"))
+        assertEquals(R.layout.strip_header_hijri_scheherazade, WidgetStripFont.headerHijriLayout("scheherazade", 30, "Rajab 21"))
+        assertEquals(R.layout.strip_header_hijri_cjk, WidgetStripFont.headerHijriLayout("system", 30, "伊斯兰历"))
+        assertEquals(R.layout.strip_header_location_kfgqpc, WidgetStripFont.headerLocationLayout("kfgqpc", 30, "Jakarta"))
+    }
 }

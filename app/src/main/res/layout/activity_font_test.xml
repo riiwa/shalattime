@@ -39,6 +39,21 @@
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/font_test_symbols_label" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
         <TextView android:id="@+id/tvTestSymbols" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/font_test_symbols" android:textSize="20sp" android:layout_marginBottom="16dp" />
 
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/font_test_urdu_label" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestUrdu" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/font_test_urdu" android:textSize="20sp" android:textAlignment="viewEnd" android:layout_marginBottom="12dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/font_test_persian_label" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestPersian" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/font_test_persian" android:textSize="20sp" android:textAlignment="viewEnd" android:layout_marginBottom="12dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/font_test_chinese_label" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestChinese" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/font_test_chinese" android:textSize="18sp" android:layout_marginBottom="12dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/font_test_bengali_label" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestBengali" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/font_test_bengali" android:textSize="18sp" android:layout_marginBottom="12dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/font_test_hindi_label" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
+        <TextView android:id="@+id/tvTestHindi" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/font_test_hindi" android:textSize="18sp" android:layout_marginBottom="16dp" />
+
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Amiri" android:textSize="13sp" android:textStyle="bold" android:textColor="?attr/colorOnSurfaceVariant" />
         <TextView android:id="@+id/tvTestAmiri" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="22sp" android:textAlignment="viewEnd" android:layout_marginBottom="12dp" />
 

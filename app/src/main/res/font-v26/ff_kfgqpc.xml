@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-weight font; bold is synthesized by StyleSpan(Typeface.BOLD). -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font android:font="@font/kfgqpc_hafs" android:fontStyle="normal" android:fontWeight="400" />
+</font-family>

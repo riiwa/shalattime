@@ -2,7 +2,6 @@ package riiwa.shalattime.app
 
 import android.os.Bundle
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.Prefs
 
 /**
@@ -17,7 +16,7 @@ import riiwa.shalattime.app.data.Prefs
  * UI rows use the UI font (system default unless Noto Sans is picked);
  * Arabic rows use the Quran font with the Noto Naskh fallback behind it.
  */
-class FontTestActivity : AppCompatActivity() {
+class FontTestActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeHelper.apply(this)
         super.onCreate(savedInstanceState)
@@ -36,6 +35,12 @@ class FontTestActivity : AppCompatActivity() {
         set(R.id.tvTestDua, quran)
         set(R.id.tvTestHijri, quran)
         set(R.id.tvTestSymbols, ui)
+        val fallback = FontManager.uiFallbackTypeface(this)
+        set(R.id.tvTestUrdu, fallback)
+        set(R.id.tvTestPersian, fallback)
+        set(R.id.tvTestChinese, fallback)
+        set(R.id.tvTestBengali, fallback)
+        set(R.id.tvTestHindi, fallback)
         // One row per Quran font, for side-by-side comparison (explicit
         // keys — the user's stored choice is never touched).
         val bismillah = getString(R.string.font_preview_bismillah)

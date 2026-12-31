@@ -20,7 +20,6 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.slider.Slider
 import riiwa.shalattime.app.data.AlertPrayers
 import riiwa.shalattime.app.data.CalculationMethods
@@ -39,7 +38,7 @@ import riiwa.shalattime.app.widget.WidgetLabels
 import riiwa.shalattime.app.widget.WidgetPreviewActivity
 import riiwa.shalattime.app.widget.WidgetRefresh
 
-class SettingsActivity : AppCompatActivity() {
+class SettingsActivity : BaseActivity() {
     private lateinit var prefs: Prefs
 
     // Custom timetable file (0.0.6): the file text picked via the
@@ -486,6 +485,7 @@ class SettingsActivity : AppCompatActivity() {
                 recreate()
             }
         }
+        setupLanguage()
         setupCustomAccent()
 
         when (prefs.themeMode) {
@@ -514,6 +514,32 @@ class SettingsActivity : AppCompatActivity() {
                 else -> "medium"
             }
             recreate()
+        }
+    }
+
+    // --- App language (0.0.8: 15 languages, Muslim-majority first) ---
+    private fun setupLanguage() {
+        val sp = findViewById<Spinner>(R.id.spAppLanguage)
+        val codes = AppLocale.CODES
+        val names = codes.map { code ->
+            if (code == "system") getString(R.string.lang_system)
+            else {
+                val opt = AppLocale.LANGUAGES.firstOrNull { it.code == code }
+                if (opt != null) AppLocale.displayName(opt) else code
+            }
+        }
+        sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
+        sp.setSelection(codes.indexOf(AppLocale.normalizeCode(prefs.appLanguage)).coerceAtLeast(0))
+        sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
+                val chosen = codes[pos]
+                if (chosen != AppLocale.normalizeCode(prefs.appLanguage)) {
+                    prefs.appLanguage = chosen
+                    WidgetRefresh.updateAll(this@SettingsActivity)
+                    recreate()
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>) {}
         }
     }
 
@@ -819,18 +845,16 @@ class SettingsActivity : AppCompatActivity() {
             WidgetRefresh.updateAll(this)
         }
 
-        // Prayer-label language (0.0.7): a dropdown over the five label
-        // sets, defaulting from the device language when unset.
+        // Prayer-label language (0.0.8: all 15 languages; "system" follows app language).
         val spLabel = findViewById<Spinner>(R.id.spLabelLang)
         val labelOptions = WidgetLabels.LANGS
-        val labelNames = listOf(
-            getString(R.string.widget_label_system),
-            getString(R.string.widget_label_id),
-            getString(R.string.widget_label_en),
-            getString(R.string.widget_label_ar),
-            getString(R.string.widget_label_ms),
-            getString(R.string.widget_label_tr)
-        )
+        val labelNames = labelOptions.map { code ->
+            if (code == "system") getString(R.string.widget_label_system)
+            else {
+                val opt = AppLocale.LANGUAGES.firstOrNull { it.code == code }
+                if (opt != null) AppLocale.displayName(opt) else code
+            }
+        }
         spLabel.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labelNames)
         spLabel.setSelection(labelOptions.indexOf(prefs.widgetLabelLang).coerceIn(0, labelOptions.size - 1))
         spLabel.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {

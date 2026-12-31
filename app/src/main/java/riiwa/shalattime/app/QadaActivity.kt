@@ -9,7 +9,6 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.TrackerStore
 
 /**
@@ -19,7 +18,7 @@ import riiwa.shalattime.app.data.TrackerStore
  * last-change audit per row, long-press to set the count directly.
  * Persisted locally.
  */
-class QadaActivity : AppCompatActivity() {
+class QadaActivity : BaseActivity() {
 
     private lateinit var store: TrackerStore
     private lateinit var tvTotal: TextView

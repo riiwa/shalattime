@@ -4,7 +4,6 @@ import android.hardware.SensorManager
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.Prefs
 import riiwa.shalattime.app.location.LocationResolver
 import riiwa.shalattime.app.qibla.CompassSensor
@@ -26,7 +25,7 @@ import kotlin.math.abs
  * exists, with aligned/turn guidance and a calibration hint.
  * Bearing math is unchanged ([Qibla]: 295° / 7920 km for Jakarta).
  */
-class QiblaActivity : AppCompatActivity() {
+class QiblaActivity : BaseActivity() {
     private lateinit var prefs: Prefs
     private lateinit var compassView: QiblaCompassView
     private lateinit var tvStatus: TextView

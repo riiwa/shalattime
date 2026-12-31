@@ -54,7 +54,7 @@
             android:id="@+id/rgOptBg"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:layout_marginBottom="8dp">
 
             <RadioButton android:id="@+id/rbOptSolid" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_solid" />
@@ -214,7 +214,7 @@
             android:id="@+id/rgOptHighlight"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:layout_marginBottom="16dp">
 
             <RadioButton android:id="@+id/rbHlgCurrent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_hlg_current" />
@@ -295,9 +295,9 @@
             android:orientation="horizontal"
             android:layout_marginBottom="16dp">
 
-            <RadioButton android:id="@+id/rbSizeSmall" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/size_small" />
-            <RadioButton android:id="@+id/rbSizeMedium" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/size_medium" />
-            <RadioButton android:id="@+id/rbSizeLarge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/size_large" />
+            <RadioButton android:id="@+id/rbSizeSmall" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="0dp" android:maxLines="1" android:ellipsize="end" android:text="@string/size_small" />
+            <RadioButton android:id="@+id/rbSizeMedium" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="0dp" android:maxLines="1" android:ellipsize="end" android:text="@string/size_medium" />
+            <RadioButton android:id="@+id/rbSizeLarge" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="0dp" android:maxLines="1" android:ellipsize="end" android:text="@string/size_large" />
 
         </RadioGroup>
 
@@ -316,8 +316,8 @@
             android:orientation="horizontal"
             android:layout_marginBottom="16dp">
 
-            <RadioButton android:id="@+id/rbClock24" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/clock_24h" />
-            <RadioButton android:id="@+id/rbClock12" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/clock_12h" />
+            <RadioButton android:id="@+id/rbClock24" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="0dp" android:maxLines="1" android:ellipsize="end" android:text="@string/clock_24h" />
+            <RadioButton android:id="@+id/rbClock12" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="0dp" android:maxLines="1" android:ellipsize="end" android:text="@string/clock_12h" />
 
         </RadioGroup>
 
@@ -356,12 +356,97 @@
             android:id="@+id/rgOptFontWeight"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:layout_marginBottom="16dp">
 
-            <RadioButton android:id="@+id/rbWeightDefault" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_weight_default" />
-            <RadioButton android:id="@+id/rbWeightBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_weight_bold" />
-            <RadioButton android:id="@+id/rbWeightRegular" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_weight_regular" />
+            <RadioButton android:id="@+id/rbWeightDefault" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_default" />
+            <RadioButton android:id="@+id/rbWeightBold" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_bold" />
+            <RadioButton android:id="@+id/rbWeightRegular" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_regular" />
+
+        </RadioGroup>
+
+        <!-- Per-element font & weight overrides (0.0.8) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_font_times_title"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <Spinner
+            android:id="@+id/spOptFontTimes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp" />
+
+        <RadioGroup
+            android:id="@+id/rgOptWeightTimes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="12dp">
+
+            <RadioButton android:id="@+id/rbWeightTimesInherit" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_follow_global" />
+            <RadioButton android:id="@+id/rbWeightTimesDefault" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_default_bold" />
+            <RadioButton android:id="@+id/rbWeightTimesBold" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_bold" />
+            <RadioButton android:id="@+id/rbWeightTimesRegular" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_regular" />
+
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_font_labels_title"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <Spinner
+            android:id="@+id/spOptFontLabels"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp" />
+
+        <RadioGroup
+            android:id="@+id/rgOptWeightLabels"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="12dp">
+
+            <RadioButton android:id="@+id/rbWeightLabelsInherit" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_follow_global" />
+            <RadioButton android:id="@+id/rbWeightLabelsDefault" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_default_regular" />
+            <RadioButton android:id="@+id/rbWeightLabelsBold" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_bold" />
+            <RadioButton android:id="@+id/rbWeightLabelsRegular" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_regular" />
+
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_font_header_title"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <Spinner
+            android:id="@+id/spOptFontHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp" />
+
+        <RadioGroup
+            android:id="@+id/rgOptWeightHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="16dp">
+
+            <RadioButton android:id="@+id/rbWeightHeaderInherit" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_follow_global" />
+            <RadioButton android:id="@+id/rbWeightHeaderDefault" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_default_regular" />
+            <RadioButton android:id="@+id/rbWeightHeaderBold" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_bold" />
+            <RadioButton android:id="@+id/rbWeightHeaderRegular" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_regular" />
 
         </RadioGroup>
 

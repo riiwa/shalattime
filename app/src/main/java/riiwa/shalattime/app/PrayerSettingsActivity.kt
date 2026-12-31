@@ -6,7 +6,6 @@ import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.Prefs
 import riiwa.shalattime.app.notification.PrayerAlarmManager
@@ -18,7 +17,7 @@ import riiwa.shalattime.app.notification.PrayerAlarmManager
  * on/off + sound, and "use defaults" (the global defaults in Settings).
  * Every change reschedules the alarms immediately.
  */
-class PrayerSettingsActivity : AppCompatActivity() {
+class PrayerSettingsActivity : BaseActivity() {
     private lateinit var prefs: Prefs
     private var prayer: Prayer = Prayer.FAJR
 

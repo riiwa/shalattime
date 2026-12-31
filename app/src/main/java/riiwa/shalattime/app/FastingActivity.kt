@@ -6,7 +6,6 @@ import android.widget.Button
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.DayTimes
 import riiwa.shalattime.app.data.Prefs
 import riiwa.shalattime.app.data.TimetableFile
@@ -24,7 +23,7 @@ import java.util.TimeZone
  * Bidh 13/14/15 Hijri). Suhoor end = Fajr, iftar = Maghrib from the
  * user's location prayer times. Streaks + history, all local.
  */
-class FastingActivity : AppCompatActivity() {
+class FastingActivity : BaseActivity() {
 
     private lateinit var store: TrackerStore
     private lateinit var prefs: Prefs

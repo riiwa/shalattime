@@ -280,6 +280,19 @@
             android:layout_marginBottom="8dp" 
             android:textColor="?attr/colorPrimary"/>
 
+        <!-- App language (0.0.8): 15 languages, Muslim-majority first -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_language"
+            android:textSize="16sp" />
+
+        <Spinner
+            android:id="@+id/spAppLanguage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -433,20 +446,32 @@
 
             <RadioButton
                 android:id="@+id/rbModeSystem"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:text="@string/mode_system" />
 
             <RadioButton
                 android:id="@+id/rbModeLight"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:text="@string/mode_light" />
 
             <RadioButton
                 android:id="@+id/rbModeDark"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:text="@string/mode_dark" />
 
         </RadioGroup>
@@ -466,20 +491,32 @@
 
             <RadioButton
                 android:id="@+id/rbSizeSmall"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:text="@string/size_small" />
 
             <RadioButton
                 android:id="@+id/rbSizeMedium"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:text="@string/size_medium" />
 
             <RadioButton
                 android:id="@+id/rbSizeLarge"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:text="@string/size_large" />
 
         </RadioGroup>
@@ -619,7 +656,7 @@
             android:id="@+id/rgAsr"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:layout_marginBottom="24dp">
 
             <RadioButton
@@ -681,7 +718,7 @@
             android:id="@+id/rgWidgetBg"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:layout_marginBottom="8dp">
 
             <RadioButton
@@ -732,14 +769,22 @@
 
             <RadioButton
                 android:id="@+id/rbClock24"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:text="@string/clock_24h" />
 
             <RadioButton
                 android:id="@+id/rbClock12"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:text="@string/clock_12h" />
 
         </RadioGroup>

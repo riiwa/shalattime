@@ -8,14 +8,13 @@ import android.os.Vibrator
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import riiwa.shalattime.app.data.Prefs
 
 /**
  * Tasbih (dhikr) counter: big tap area, count, 3 preset dhikrs at 33x,
  * counts persist per dhikr, optional vibration on each tap.
  */
-class TasbihActivity : AppCompatActivity() {
+class TasbihActivity : BaseActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var tvDhikrArabic: TextView
