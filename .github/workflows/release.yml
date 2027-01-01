@@ -2,8 +2,8 @@ name: Release
 
 # Primary build for ShalatTime (Gradle cannot run in the sandbox, so CI
 # is where the real Gradle build happens). Pushes to main build the APK;
-# pushing a v* tag also publishes it as a GitHub pre-release (private
-# repo — the APK is not distributed publicly). The signed APK is always
+# pushing a v* tag also publishes it as a GitHub pre-release (public
+# repo — pre-releases are public on GitHub). The signed APK is always
 # uploaded as a workflow artifact.
 on:
   push:

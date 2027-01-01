@@ -284,15 +284,15 @@ app/src/main/
 
 ## Build — GitHub Actions is PRIMARY
 
-Private repo: **https://github.com/riiwa/shalattime**
+Public repo: **https://github.com/riiwa/shalattime** (public since 2027-01-01, MIT License)
 Workflow `.github/workflows/release.yml` runs `./gradlew assembleRelease`
 on ubuntu-latest (JDK 17, `android-actions/setup-android`), signs with the
 keystore from GitHub Actions secrets (`ANDROID_KEYSTORE_BASE64`,
 `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` — set via `gh secret set`,
 values never printed or logged), uploads the signed APK as a workflow
 artifact. On a `v*` tag the release job publishes a **pre-release**
-(`prerelease: true`) with the APK attached. The APK is **not** distributed
-anywhere public — private repo + workflow artifact only.
+(`prerelease: true`) with the APK attached. Pre-releases are public on
+GitHub; the APK is also kept as a workflow artifact.
 
 ```bash
 gh repo create riiwa/shalattime --private   # already done
@@ -328,6 +328,15 @@ Prerequisites (already set up on this VM): JDK 21 at
 `keystore.properties` + `*.jks` — never committed, never printed). Note the
 keystore is new, not the original app's key — do not publish as an update
 to the original app.
+
+**Signing-key rotation (2027-01-01):** versions 0.0.1–0.0.10 were signed with
+the key created 2026-12-29. When the repo went public, that key's password
+was found in the (then private) git history, so the history was scrubbed
+and the key was rotated anyway — GitHub still serves pre-rewrite commits by
+SHA, so the old password cannot be treated as purged. Versions after 0.0.10
+use the new key (created 2027-01-01). The signing certificate changed, so
+moving from 0.0.10 or earlier to a post-rotation version requires
+uninstall + reinstall; a direct update will fail signature verification.
 
 ### Verify an APK
 ```bash
