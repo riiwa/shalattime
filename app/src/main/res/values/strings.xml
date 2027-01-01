@@ -467,6 +467,15 @@
     <string name="app_language">Language</string>
     <string name="lang_system">Follow system language</string>
 
+    <!-- 0.0.10: Indonesian spelling + custom prayer names -->
+    <string name="id_spelling">Prayer name spelling</string>
+    <string name="id_spelling_ebi">Baku (Zuhur, Asar, Magrib)</string>
+    <string name="id_spelling_kemenag">Kemenag (Dhuhur, Ashar, Maghrib)</string>
+    <string name="id_spelling_desc">Indonesian language only.</string>
+    <string name="custom_names_title">Custom prayer names</string>
+    <string name="custom_names_desc">Leave empty to restore the preset name. Max 20 characters. Long names are shortened on the widget.</string>
+    <string name="custom_names_reset">Reset all to preset</string>
+
     <!-- 0.0.8: per-element widget fonts -->
     <string name="widget_follow_global">Follow global default</string>
     <string name="widget_font_times_title">Prayer times font &amp; weight</string>

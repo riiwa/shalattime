@@ -19,6 +19,38 @@ import riiwa.shalattime.app.data.Prayer
  */
 object WidgetLabels {
 
+    /**
+     * Indonesian spelling systems (0.0.10): "ebi" is the Baku/KBBI
+     * spelling (Zuhur, Asar, Magrib), "kemenag" is the Kemenag
+     * spelling (Dhuhur, Ashar, Maghrib). Only Indonesian is affected;
+     * every other language ignores the spelling. Default is "ebi".
+     */
+    const val SPELLING_EBI = "ebi"
+    const val SPELLING_KEMENAG = "kemenag"
+
+    /** Max length of a custom prayer name (0.0.10): long names must
+     * not break the no-scroll main screen or the strip widget — the
+     * rows already ellipsize, this caps the stored value as well. */
+    const val MAX_CUSTOM_NAME_LEN = 20
+
+    /**
+     * Clean a raw custom prayer name for storage / display (0.0.10).
+     * Trims whitespace; blank (or null) means "no custom name" and
+     * returns null so the caller falls back to the preset; newlines
+     * and other control characters are stripped (a name is one line);
+     * anything longer than [MAX_CUSTOM_NAME_LEN] is truncated.
+     */
+    fun sanitizeCustomName(raw: String?): String? {
+        val stripped = raw?.filter { it.code >= 0x20 && it.code != 0x7F }.orEmpty()
+        val trimmed = stripped.trim()
+        if (trimmed.isEmpty()) return null
+        return trimmed.take(MAX_CUSTOM_NAME_LEN)
+    }
+
+    /** Normalize a stored spelling value: anything unknown is "ebi". */
+    fun normalizeSpelling(raw: String?): String =
+        if (raw == SPELLING_KEMENAG) SPELLING_KEMENAG else SPELLING_EBI
+
     val LANGS = listOf(
         "system", "id", "ar", "ms", "tr", "ur", "fa", "bn", "fr",
         "en", "es", "pt", "ru", "zh", "hi", "de"
@@ -50,8 +82,31 @@ object WidgetLabels {
         return "en"
     }
 
-    /** One prayer label in one language. */
-    fun label(lang: String, prayer: Prayer): String = when (lang) {
+    /**
+     * One prayer label in one language.
+     *
+     * @param spelling "ebi" (default, Baku/KBBI) or "kemenag" —
+     *   only Indonesian is affected; other languages ignore it.
+     * @param customName a user custom name for this prayer (0.0.10):
+     *   when non-blank (after [sanitizeCustomName]) it wins over
+     *   both spelling presets, for that prayer only.
+     */
+    fun label(
+        lang: String,
+        prayer: Prayer,
+        spelling: String = SPELLING_EBI,
+        customName: String? = null
+    ): String {
+        sanitizeCustomName(customName)?.let { return it }
+        if (lang == "id" && normalizeSpelling(spelling) == SPELLING_KEMENAG) {
+            when (prayer) {
+                Prayer.DHUHR -> return "Dhuhur"
+                Prayer.ASR -> return "Ashar"
+                Prayer.MAGHRIB -> return "Maghrib"
+                else -> Unit
+            }
+        }
+        return when (lang) {
         "id" -> when (prayer) {
             Prayer.IMSAK -> "Imsak"
             Prayer.FAJR -> "Subuh"
@@ -216,6 +271,7 @@ object WidgetLabels {
             Prayer.ASR -> "Asr"
             Prayer.MAGHRIB -> "Maghrib"
             Prayer.ISHA -> "Isha"
+        }
         }
     }
 }

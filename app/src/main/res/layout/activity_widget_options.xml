@@ -501,6 +501,30 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp" />
 
+        <!-- Indonesian spelling (0.0.10): EBI vs Kemenag, Indonesian only -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/id_spelling"
+            android:tag="section:id_spelling"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <Spinner
+            android:id="@+id/spOptIdSpelling"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/id_spelling_desc"
+            android:textSize="12sp"
+            android:textColor="#888888"
+            android:layout_marginBottom="10dp" />
+
         <Button
             android:id="@+id/btnResetWidget"
             style="@style/Widget.Material3.Button.OutlinedButton"

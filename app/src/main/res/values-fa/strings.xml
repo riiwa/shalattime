@@ -182,6 +182,15 @@
     <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
     <string name="show_jumuah">نمایش جمعه در روز جمعه</string>
     <string name="show_jumuah_desc">در صورت خاموش بودن، روز جمعه ظهر نمایش داده می‌شود (نماز جمعه بر مردان واجب است، نه بر زنان)</string>
+    <!-- 0.0.10: Indonesian spelling + custom prayer names -->
+    <string name="id_spelling">املای نام‌های نماز</string>
+    <string name="id_spelling_ebi">Baku (Zuhur, Asar, Magrib)</string>
+    <string name="id_spelling_kemenag">Kemenag (Dhuhur, Ashar, Maghrib)</string>
+    <string name="id_spelling_desc">فقط برای زبان اندونزیایی.</string>
+    <string name="custom_names_title">نام‌های سفارشی نماز</string>
+    <string name="custom_names_desc">برای بازگشت به نام پیش‌فرض خالی بگذارید. حداکثر ۲۰ نویسه. نام‌های طولانی روی ویجت کوتاه می‌شوند.</string>
+    <string name="custom_names_reset">بازنشانی همه به پیش‌فرض</string>
+
     <string name="widget_search_hint">جستجو در گزینه‌های ویجت</string>
     <string name="widget_search_empty">گزینه‌ای مطابقت ندارد</string>
     <string name="drawer_open">باز کردن منو</string>

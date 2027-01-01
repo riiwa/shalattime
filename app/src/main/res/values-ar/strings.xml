@@ -182,6 +182,15 @@
     <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
     <string name="show_jumuah">إظهار الجمعة يوم الجمعة</string>
     <string name="show_jumuah_desc">عند الإيقاف، يعرض يوم الجمعة الظهر (الجمعة واجبة على الرجال، وليست واجبة على النساء)</string>
+    <!-- 0.0.10: Indonesian spelling + custom prayer names -->
+    <string name="id_spelling">إملاء أسماء الصلوات</string>
+    <string name="id_spelling_ebi">Baku (Zuhur, Asar, Magrib)</string>
+    <string name="id_spelling_kemenag">Kemenag (Dhuhur, Ashar, Maghrib)</string>
+    <string name="id_spelling_desc">للغة الإندونيسية فقط.</string>
+    <string name="custom_names_title">أسماء الصلوات المخصصة</string>
+    <string name="custom_names_desc">اتركه فارغًا لاستعادة الاسم الافتراضي. 20 حرفًا كحد أقصى. يتم تقصير الأسماء الطويلة على الودجت.</string>
+    <string name="custom_names_reset">إعادة الكل إلى الافتراضي</string>
+
     <string name="widget_search_hint">ابحث في خيارات الودجت</string>
     <string name="widget_search_empty">لا توجد خيارات مطابقة</string>
     <string name="drawer_open">فتح القائمة</string>

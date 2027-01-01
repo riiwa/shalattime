@@ -182,6 +182,15 @@
     <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
     <string name="show_jumuah">周五显示主麻</string>
     <string name="show_jumuah_desc">关闭时，周五显示晌礼（主麻对男性是主命，对女性不是）</string>
+    <!-- 0.0.10: Indonesian spelling + custom prayer names -->
+    <string name="id_spelling">礼拜名称拼写</string>
+    <string name="id_spelling_ebi">Baku (Zuhur, Asar, Magrib)</string>
+    <string name="id_spelling_kemenag">Kemenag (Dhuhur, Ashar, Maghrib)</string>
+    <string name="id_spelling_desc">仅适用于印尼语。</string>
+    <string name="custom_names_title">自定义礼拜名称</string>
+    <string name="custom_names_desc">留空可恢复预设名称。最多 20 个字符。长名称会在小部件上缩短显示。</string>
+    <string name="custom_names_reset">全部恢复为预设</string>
+
     <string name="widget_search_hint">搜索小部件选项</string>
     <string name="widget_search_empty">没有匹配的选项</string>
     <string name="drawer_open">打开菜单</string>

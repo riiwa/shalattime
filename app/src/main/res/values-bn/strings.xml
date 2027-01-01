@@ -182,6 +182,15 @@
     <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
     <string name="show_jumuah">শুক্রবারে জুমা দেখান</string>
     <string name="show_jumuah_desc">বন্ধ থাকলে শুক্রবারে জোহর দেখাবে (জুমা পুরুষদের জন্য ফরজ, নারীদের জন্য নয়)</string>
+    <!-- 0.0.10: Indonesian spelling + custom prayer names -->
+    <string name="id_spelling">নামাজের নামের বানান</string>
+    <string name="id_spelling_ebi">Baku (Zuhur, Asar, Magrib)</string>
+    <string name="id_spelling_kemenag">Kemenag (Dhuhur, Ashar, Maghrib)</string>
+    <string name="id_spelling_desc">শুধুমাত্র ইন্দোনেশীয় ভাষার জন্য।</string>
+    <string name="custom_names_title">কাস্টম নামাজের নাম</string>
+    <string name="custom_names_desc">প্রিসেট নামে ফিরতে খালি রাখুন। সর্বোচ্চ ২০ অক্ষর। লম্বা নাম উইজেটে ছোট করা হবে।</string>
+    <string name="custom_names_reset">সব প্রিসেটে ফেরান</string>
+
     <string name="widget_search_hint">উইজেট বিকল্পগুলি খুঁজুন</string>
     <string name="widget_search_empty">কোনো মিলে যাওয়া বিকল্প নেই</string>
     <string name="drawer_open">মেনু খুলুন</string>

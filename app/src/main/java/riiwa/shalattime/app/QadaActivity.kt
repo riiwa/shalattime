@@ -9,6 +9,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.TrackerStore
 
 /**
@@ -26,12 +27,14 @@ class QadaActivity : BaseActivity() {
     private val countViews = mutableMapOf<String, TextView>()
     private val historyViews = mutableMapOf<String, TextView>()
 
+    // 0.0.10: routed through PrayerLabels (single source of truth) so
+    // the spelling preset + custom names apply here too.
     private fun prayerName(key: String): String = when (key) {
-        "fajr" -> getString(R.string.prayer_fajr)
-        "dhuhr" -> getString(R.string.prayer_dhuhr)
-        "asr" -> getString(R.string.prayer_asr)
-        "maghrib" -> getString(R.string.prayer_maghrib)
-        "isha" -> getString(R.string.prayer_isha)
+        "fajr" -> PrayerLabels.name(this, Prayer.FAJR)
+        "dhuhr" -> PrayerLabels.name(this, Prayer.DHUHR)
+        "asr" -> PrayerLabels.name(this, Prayer.ASR)
+        "maghrib" -> PrayerLabels.name(this, Prayer.MAGHRIB)
+        "isha" -> PrayerLabels.name(this, Prayer.ISHA)
         "fast" -> getString(R.string.qada_fast)
         else -> key
     }

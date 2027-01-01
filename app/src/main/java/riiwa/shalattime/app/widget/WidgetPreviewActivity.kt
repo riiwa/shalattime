@@ -77,6 +77,7 @@ class WidgetPreviewActivity : BaseActivity() {
         setupPerElementFonts()
         setupClock()
         setupLabelLang()
+        setupIdSpelling()
         setupResetWidget()
         setupWidgetSearch()
         refreshPreview()
@@ -524,6 +525,32 @@ class WidgetPreviewActivity : BaseActivity() {
                 val v = options[pos]
                 if (v != prefs.widgetLabelLang) {
                     prefs.widgetLabelLang = v
+                    refreshPreview()
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
+    }
+
+    /**
+     * Indonesian spelling (0.0.10): EBI (Baku) vs Kemenag — the same
+     * pref as Settings, live preview refresh, no restart. The preview
+     * renders through the strip path, so it shows custom names too.
+     */
+    private fun setupIdSpelling() {
+        val sp = findViewById<Spinner>(R.id.spOptIdSpelling)
+        val options = listOf(WidgetLabels.SPELLING_EBI, WidgetLabels.SPELLING_KEMENAG)
+        val names = listOf(
+            getString(R.string.id_spelling_ebi),
+            getString(R.string.id_spelling_kemenag)
+        )
+        sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
+        sp.setSelection(options.indexOf(prefs.idSpelling).coerceAtLeast(0))
+        sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
+                val v = options[pos]
+                if (v != prefs.idSpelling) {
+                    prefs.idSpelling = v
                     refreshPreview()
                 }
             }

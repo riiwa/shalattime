@@ -200,6 +200,56 @@ class Prefs(context: Context) {
         get() = prefs.getString("app_language", "system") ?: "system"
         set(value) = prefs.edit().putString("app_language", value).apply()
 
+    // --- Indonesian spelling (0.0.10) ---
+    /** "ebi" (Baku/KBBI: Zuhur, Asar, Magrib) | "kemenag" (Dhuhur,
+     * Ashar, Maghrib). Default "ebi". Only applies when the effective
+     * language is Indonesian; all other languages ignore it.
+     * Switching spelling never wipes custom names (they are stored
+     * separately, per language, below). */
+    var idSpelling: String
+        get() = riiwa.shalattime.app.widget.WidgetLabels.normalizeSpelling(
+            prefs.getString("id_spelling", "ebi")
+        )
+        set(value) = prefs.edit().putString(
+            "id_spelling",
+            riiwa.shalattime.app.widget.WidgetLabels.normalizeSpelling(value)
+        ).apply()
+
+    // --- Custom prayer names (0.0.10) ---
+    //
+    // Stored PER effective language ("custom_name_<lang>_<prayer>"):
+    // an Indonesian custom name never leaks into Arabic, and
+    // switching app language shows that language's own custom names
+    // (usually none — the preset). Switching EBI/Kemenag never wipes
+    // them either: a custom name overrides the preset for that prayer
+    // only, untouched prayers keep following the preset. Clearing a
+    // custom name (empty field) removes its key, reverting that
+    // prayer to the preset. Length is capped by
+    // WidgetLabels.sanitizeCustomName (20 chars) at write time.
+    // Deliberately NOT touched by resetWidgetSettings(): these are
+    // language prefs, like appLanguage, not widget settings.
+    fun customPrayerName(lang: String, prayer: Prayer): String? =
+        riiwa.shalattime.app.widget.WidgetLabels.sanitizeCustomName(
+            prefs.getString("custom_name_${lang}_${prayer.name.lowercase()}", null)
+        )
+
+    fun setCustomPrayerName(lang: String, prayer: Prayer, raw: String?) {
+        val key = "custom_name_${lang}_${prayer.name.lowercase()}"
+        val clean = riiwa.shalattime.app.widget.WidgetLabels.sanitizeCustomName(raw)
+        if (clean == null) prefs.edit().remove(key).apply()
+        else prefs.edit().putString(key, clean).apply()
+    }
+
+    /** Remove every custom name for one language (the "Reset all to
+     * preset" action); other languages' custom names are untouched. */
+    fun resetCustomPrayerNames(lang: String) {
+        val editor = prefs.edit()
+        for (prayer in Prayer.values()) {
+            editor.remove("custom_name_${lang}_${prayer.name.lowercase()}")
+        }
+        editor.apply()
+    }
+
     // --- Online prayer times (Aladhan, opt-in) ---
     var onlineTimes: Boolean
         get() = prefs.getBoolean("online_times", false)

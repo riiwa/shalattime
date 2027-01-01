@@ -197,7 +197,12 @@ class StripWidget : AppWidgetProvider() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 val timeText = fmt.format(Date(time))
-                val labelText = WidgetLabels.label(labelLang, prayer)
+                // 0.0.10: same spelling + custom-name decision as the
+                // app (PrayerLabels) — no hardcoded ID spelling here.
+                val labelText = WidgetLabels.label(
+                    labelLang, prayer, prefs.idSpelling,
+                    prefs.customPrayerName(labelLang, prayer)
+                )
 
                 val timeRv = RemoteViews(
                     context.packageName,

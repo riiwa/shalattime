@@ -182,6 +182,15 @@
     <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
     <string name="show_jumuah">Cuma günü Cuma namazını göster</string>
     <string name="show_jumuah_desc">Kapalıyken Cuma günü Öğle gösterilir (Cuma namazı erkeklere farzdır, kadınlara değildir)</string>
+    <!-- 0.0.10: Indonesian spelling + custom prayer names -->
+    <string name="id_spelling">Namaz adlarının yazımı</string>
+    <string name="id_spelling_ebi">Baku (Zuhur, Asar, Magrib)</string>
+    <string name="id_spelling_kemenag">Kemenag (Dhuhur, Ashar, Maghrib)</string>
+    <string name="id_spelling_desc">Yalnızca Endonezya dili için.</string>
+    <string name="custom_names_title">Özel namaz adları</string>
+    <string name="custom_names_desc">Varsayılan ada dönmek için boş bırakın. En fazla 20 karakter. Uzun adlar widget\'ta kısaltılır.</string>
+    <string name="custom_names_reset">Tümünü varsayılana sıfırla</string>
+
     <string name="widget_search_hint">Widget seçeneklerinde ara</string>
     <string name="widget_search_empty">Eşleşen seçenek yok</string>
     <string name="drawer_open">Menüyü aç</string>

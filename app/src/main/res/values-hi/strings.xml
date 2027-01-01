@@ -182,6 +182,15 @@
     <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
     <string name="show_jumuah">शुक्रवार को जुम्मा दिखाएं</string>
     <string name="show_jumuah_desc">बंद होने पर शुक्रवार को ज़ुहर दिखेगा (जुम्मा पुरुषों पर फ़र्ज़ है, महिलाओं पर नहीं)</string>
+    <!-- 0.0.10: Indonesian spelling + custom prayer names -->
+    <string name="id_spelling">नमाज़ के नामों की वर्तनी</string>
+    <string name="id_spelling_ebi">Baku (Zuhur, Asar, Magrib)</string>
+    <string name="id_spelling_kemenag">Kemenag (Dhuhur, Ashar, Maghrib)</string>
+    <string name="id_spelling_desc">केवल इंडोनेशियाई भाषा के लिए।</string>
+    <string name="custom_names_title">कस्टम नमाज़ के नाम</string>
+    <string name="custom_names_desc">प्रीसेट नाम पर वापस जाने के लिए खाली छोड़ें। अधिकतम 20 अक्षर। लंबे नाम विजेट पर छोटे कर दिए जाते हैं।</string>
+    <string name="custom_names_reset">सभी को प्रीसेट पर रीसेट करें</string>
+
     <string name="widget_search_hint">विजेट विकल्प खोजें</string>
     <string name="widget_search_empty">कोई मेल खाता विकल्प नहीं</string>
     <string name="drawer_open">मेनू खोलें</string>

@@ -4,8 +4,12 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.text.Editable
+import android.text.InputFilter
+import android.text.TextWatcher
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
@@ -84,6 +88,7 @@ class SettingsActivity : BaseActivity() {
         setupNotifWidget()
         setupTestAlert()
         setupWidget()
+        setupCustomNames()
         setupSearch()
     }
 
@@ -486,6 +491,7 @@ class SettingsActivity : BaseActivity() {
             }
         }
         setupLanguage()
+        setupIdSpelling()
         setupCustomAccent()
 
         when (prefs.themeMode) {
@@ -544,6 +550,155 @@ class SettingsActivity : BaseActivity() {
                 }
             }
             override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
+    }
+
+    // --- Indonesian spelling (0.0.10: EBI/Baku vs Kemenag) ---
+    //
+    // Applies to Indonesian only (the helper says so); the choice
+    // flips Dhuhr/Asr/Maghrib between Zuhur/Asar/Magrib and
+    // Dhuhur/Ashar/Maghrib everywhere at once — app, strip, shade —
+    // via PrayerLabels/WidgetLabels, no restart of the app needed,
+    // just this screen's recreate (same as the language change).
+    // Switching spelling never wipes custom names: they override the
+    // preset per prayer and are stored separately, per language.
+    private fun setupIdSpelling() {
+        val sp = findViewById<Spinner>(R.id.spIdSpelling)
+        val options = listOf(WidgetLabels.SPELLING_EBI, WidgetLabels.SPELLING_KEMENAG)
+        val names = listOf(
+            getString(R.string.id_spelling_ebi),
+            getString(R.string.id_spelling_kemenag)
+        )
+        sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
+        sp.setSelection(options.indexOf(prefs.idSpelling).coerceAtLeast(0))
+        sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
+                val chosen = options[pos]
+                if (chosen != prefs.idSpelling) {
+                    prefs.idSpelling = chosen
+                    WidgetRefresh.updateAll(this@SettingsActivity)
+                    // The custom-name fields show preset names, which
+                    // just changed — recreate rebinds them (and the
+                    // default-alert names) from prefs. The fields
+                    // have isSaveEnabled=false, so recreate() cannot
+                    // restore a stale name over the fresh preset.
+                    recreate()
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
+    }
+
+    // --- Custom prayer names (0.0.10) ---
+    //
+    // One editable field per prayer, showing the current effective
+    // name; the hint is the preset for the current language +
+    // spelling. Editing overrides the preset for THAT prayer only;
+    // clearing the field removes the custom name and the preset
+    // returns. Custom names are stored PER effective language
+    // (custom_name_<lang>_<prayer> — see Prefs), so an Indonesian
+    // custom name never leaks into Arabic/English, and switching
+    // the app language shows that language's own custom names.
+    // "System" app language stores under the RESOLVED device
+    // language, never under "system" (PrayerLabels.effectiveLang).
+    // Max 20 chars (WidgetLabels.MAX_CUSTOM_NAME_LEN): enforced by
+    // the EditText maxLength filter AND by sanitizeCustomName on
+    // save, so the main rows (maxLines=1, ellipsize=end) and the
+    // strip cells (same) can never grow or overlap.
+    private val customNameFields = mutableMapOf<Prayer, EditText>()
+
+    private fun setupCustomNames() {
+        val container = findViewById<LinearLayout>(R.id.llCustomNames)
+        container.removeAllViews()
+        customNameFields.clear()
+        val lang = PrayerLabels.effectiveLang(this)
+        val density = resources.displayMetrics.density
+        for (prayer in Prayer.values()) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (4 * density).toInt() }
+            }
+            // Fixed canonical label (English prayer key) so the row
+            // is identifiable in every language.
+            val label = TextView(this).apply {
+                text = prayer.name.lowercase().replaceFirstChar { it.uppercase() }
+                textSize = 15f
+                layoutParams = LinearLayout.LayoutParams(
+                    (96 * density).toInt(),
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            }
+            val field = EditText(this).apply {
+                // Never restore a stale name across recreate(): the
+                // fields are always rebound from prefs in onCreate.
+                isSaveEnabled = false
+                isSingleLine = true
+                imeOptions = EditorInfo.IME_ACTION_DONE
+                filters = arrayOf(InputFilter.LengthFilter(WidgetLabels.MAX_CUSTOM_NAME_LEN))
+                layoutParams = LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+                )
+            }
+            var dirty = false
+            field.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                override fun afterTextChanged(s: Editable?) { dirty = true }
+            })
+            fun saveField() {
+                if (!dirty) return
+                val clean = WidgetLabels.sanitizeCustomName(field.text.toString())
+                val stored = prefs.customPrayerName(lang, prayer)
+                if (clean != stored) {
+                    prefs.setCustomPrayerName(lang, prayer, field.text.toString())
+                    WidgetRefresh.updateAll(this@SettingsActivity)
+                }
+                // Normalize the display: empty reverts to the preset,
+                // over-long input shows the truncated stored value.
+                // (setText fires the watcher, so dirty is cleared
+                // after it, not before.)
+                field.setText(PrayerLabels.name(this@SettingsActivity, prayer))
+                dirty = false
+            }
+            field.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) saveField() }
+            field.setOnEditorActionListener { _, actionId, _ ->
+                if (actionId == EditorInfo.IME_ACTION_DONE) {
+                    saveField()
+                    field.clearFocus()
+                    true
+                } else false
+            }
+            row.addView(label)
+            row.addView(field)
+            container.addView(row)
+            customNameFields[prayer] = field
+        }
+        refreshCustomNameFields()
+        findViewById<Button>(R.id.btnResetCustomNames).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.custom_names_title)
+                .setMessage(R.string.custom_names_reset)
+                .setPositiveButton(R.string.custom_names_reset) { _, _ ->
+                    prefs.resetCustomPrayerNames(PrayerLabels.effectiveLang(this))
+                    refreshCustomNameFields()
+                    WidgetRefresh.updateAll(this)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    /** Rebind every custom-name field: text = current effective name,
+     * hint = preset for the current language + spelling. */
+    private fun refreshCustomNameFields() {
+        val lang = PrayerLabels.effectiveLang(this)
+        for ((prayer, field) in customNameFields) {
+            field.hint = WidgetLabels.label(lang, prayer, prefs.idSpelling)
+            field.setText(PrayerLabels.name(this, prayer))
         }
     }
 
@@ -902,6 +1057,7 @@ class SettingsActivity : BaseActivity() {
         val search = findViewById<EditText>(R.id.etSearchSettings)
         val headerIds = listOf(
             R.id.tvHeaderLocation, R.id.tvHeaderMethod, R.id.tvHeaderAppearance,
+            R.id.tvHeaderCustomNames,
             R.id.tvHeaderFonts, R.id.tvHeaderOnline, R.id.tvHeaderAlarmSound,
             R.id.tvHeaderAsr, R.id.tvHeaderBattery, R.id.tvHeaderWidget,
             R.id.tvHeaderDefaults, R.id.tvHeaderNotif, R.id.tvHeaderDnd

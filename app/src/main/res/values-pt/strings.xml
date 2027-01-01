@@ -182,6 +182,15 @@
     <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
     <string name="show_jumuah">Mostrar Jumuah na sexta-feira</string>
     <string name="show_jumuah_desc">Se desativado, a sexta-feira mostra Dhuhr (Jumuah é obrigatório para os homens, não para as mulheres)</string>
+    <!-- 0.0.10: Indonesian spelling + custom prayer names -->
+    <string name="id_spelling">Ortografia dos nomes de oração</string>
+    <string name="id_spelling_ebi">Baku (Zuhur, Asar, Magrib)</string>
+    <string name="id_spelling_kemenag">Kemenag (Dhuhur, Ashar, Maghrib)</string>
+    <string name="id_spelling_desc">Somente para o idioma indonésio.</string>
+    <string name="custom_names_title">Nomes de oração personalizados</string>
+    <string name="custom_names_desc">Deixe vazio para restaurar o nome predefinido. Máx. 20 caracteres. Nomes longos são encurtados no widget.</string>
+    <string name="custom_names_reset">Repor tudo para o predefinido</string>
+
     <string name="widget_search_hint">Pesquisar opções do widget</string>
     <string name="widget_search_empty">Nenhuma opção correspondente</string>
     <string name="drawer_open">Abrir menu</string>

@@ -462,6 +462,15 @@
     <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
     <string name="show_jumuah">Tampilkan Jumat pada hari Jumat</string>
     <string name="show_jumuah_desc">Jika mati, hari Jumat menampilkan Zuhur (Jumat wajib bagi laki-laki, tidak bagi perempuan)</string>
+    <!-- 0.0.10: Indonesian spelling + custom prayer names -->
+    <string name="id_spelling">Ejaan nama salat</string>
+    <string name="id_spelling_ebi">Baku (Zuhur, Asar, Magrib)</string>
+    <string name="id_spelling_kemenag">Kemenag (Dhuhur, Ashar, Maghrib)</string>
+    <string name="id_spelling_desc">Berlaku untuk bahasa Indonesia saja.</string>
+    <string name="custom_names_title">Nama salat khusus</string>
+    <string name="custom_names_desc">Kosongkan untuk kembali ke nama bawaan. Maks. 20 karakter. Nama yang panjang akan dipotong di widget.</string>
+    <string name="custom_names_reset">Reset semua ke bawaan</string>
+
     <string name="widget_search_hint">Cari opsi widget</string>
     <string name="widget_search_empty">Tidak ada opsi yang cocok</string>
     <string name="drawer_open">Buka menu</string>

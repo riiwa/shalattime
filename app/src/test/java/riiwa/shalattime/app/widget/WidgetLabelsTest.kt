@@ -115,4 +115,125 @@ class WidgetLabelsTest {
         assertEquals("Isya", WidgetLabels.label("id", Prayer.ISHA))
         assertEquals("العشاء", WidgetLabels.label("ar", Prayer.ISHA))
     }
+
+    // --- 0.0.10: Indonesian spelling (EBI default, Kemenag option) ---
+
+    @Test
+    fun `default spelling is EBI on both surfaces`() {
+        // The default parameter is EBI, and the app path
+        // (PrayerLabels.name) delegates to this same table for "id",
+        // so the default is EBI in the app and on the strip alike.
+        assertEquals(WidgetLabels.SPELLING_EBI, WidgetLabels.normalizeSpelling(null))
+        assertEquals(WidgetLabels.SPELLING_EBI, WidgetLabels.normalizeSpelling("bogus"))
+        assertEquals("Zuhur", WidgetLabels.label("id", Prayer.DHUHR))
+        assertEquals("Zuhur", WidgetLabels.label("id", Prayer.DHUHR, WidgetLabels.SPELLING_EBI))
+        assertEquals("Asar", WidgetLabels.label("id", Prayer.ASR, WidgetLabels.SPELLING_EBI))
+        assertEquals("Magrib", WidgetLabels.label("id", Prayer.MAGHRIB, WidgetLabels.SPELLING_EBI))
+    }
+
+    @Test
+    fun `Kemenag spelling changes only Dhuhr Asr Maghrib`() {
+        assertEquals("Dhuhur", WidgetLabels.label("id", Prayer.DHUHR, WidgetLabels.SPELLING_KEMENAG))
+        assertEquals("Ashar", WidgetLabels.label("id", Prayer.ASR, WidgetLabels.SPELLING_KEMENAG))
+        assertEquals("Maghrib", WidgetLabels.label("id", Prayer.MAGHRIB, WidgetLabels.SPELLING_KEMENAG))
+        // The other six are identical in both spellings.
+        for (prayer in listOf(Prayer.IMSAK, Prayer.FAJR, Prayer.SUNRISE, Prayer.DUHA, Prayer.JUMUAH, Prayer.ISHA)) {
+            assertEquals(
+                "id/$prayer differs across spelling flip",
+                WidgetLabels.label("id", prayer, WidgetLabels.SPELLING_EBI),
+                WidgetLabels.label("id", prayer, WidgetLabels.SPELLING_KEMENAG)
+            )
+        }
+        assertEquals("Subuh", WidgetLabels.label("id", Prayer.FAJR, WidgetLabels.SPELLING_KEMENAG))
+        assertEquals("Isya", WidgetLabels.label("id", Prayer.ISHA, WidgetLabels.SPELLING_KEMENAG))
+    }
+
+    @Test
+    fun `Jumat is unchanged in both spellings`() {
+        assertEquals("Jumat", WidgetLabels.label("id", Prayer.JUMUAH, WidgetLabels.SPELLING_EBI))
+        assertEquals("Jumat", WidgetLabels.label("id", Prayer.JUMUAH, WidgetLabels.SPELLING_KEMENAG))
+    }
+
+    @Test
+    fun `non-Indonesian languages are unaffected by the spelling pref`() {
+        for (lang in listOf("en", "ar", "ms", "tr", "ur", "fa", "bn", "fr", "es", "pt", "ru", "zh", "hi", "de")) {
+            for (prayer in Prayer.values()) {
+                assertEquals(
+                    "$lang/$prayer differs across spelling flip",
+                    WidgetLabels.label(lang, prayer, WidgetLabels.SPELLING_EBI),
+                    WidgetLabels.label(lang, prayer, WidgetLabels.SPELLING_KEMENAG)
+                )
+            }
+        }
+        assertEquals("Dhuhr", WidgetLabels.label("en", Prayer.DHUHR, WidgetLabels.SPELLING_KEMENAG))
+        assertEquals("Zohor", WidgetLabels.label("ms", Prayer.DHUHR, WidgetLabels.SPELLING_KEMENAG))
+        assertEquals("الظهر", WidgetLabels.label("ar", Prayer.DHUHR, WidgetLabels.SPELLING_KEMENAG))
+    }
+
+    // --- 0.0.10: custom prayer names ---
+
+    @Test
+    fun `custom name overrides the preset for one prayer only`() {
+        assertEquals("Zhuhur", WidgetLabels.label("id", Prayer.DHUHR, customName = "Zhuhur"))
+        // Untouched prayers keep following the preset.
+        assertEquals("Asar", WidgetLabels.label("id", Prayer.ASR, customName = null))
+        assertEquals("Magrib", WidgetLabels.label("id", Prayer.MAGHRIB))
+        assertEquals("Subuh", WidgetLabels.label("id", Prayer.FAJR))
+    }
+
+    @Test
+    fun `custom name beats the preset in both spellings`() {
+        assertEquals("Zhuhur", WidgetLabels.label("id", Prayer.DHUHR, WidgetLabels.SPELLING_EBI, "Zhuhur"))
+        assertEquals("Zhuhur", WidgetLabels.label("id", Prayer.DHUHR, WidgetLabels.SPELLING_KEMENAG, "Zhuhur"))
+        // And a flip without a custom still lands on the preset.
+        assertEquals("Zuhur", WidgetLabels.label("id", Prayer.DHUHR, WidgetLabels.SPELLING_EBI, null))
+        assertEquals("Dhuhur", WidgetLabels.label("id", Prayer.DHUHR, WidgetLabels.SPELLING_KEMENAG, null))
+    }
+
+    @Test
+    fun `clearing a custom name reverts to the preset under both spellings`() {
+        // sanitize: empty / whitespace = no custom name (clear).
+        assertNull(WidgetLabels.sanitizeCustomName(null))
+        assertNull(WidgetLabels.sanitizeCustomName(""))
+        assertNull(WidgetLabels.sanitizeCustomName("   "))
+        // Blank custom falls back to the preset of the active spelling.
+        assertEquals("Zuhur", WidgetLabels.label("id", Prayer.DHUHR, WidgetLabels.SPELLING_EBI, ""))
+        assertEquals("Dhuhur", WidgetLabels.label("id", Prayer.DHUHR, WidgetLabels.SPELLING_KEMENAG, "   "))
+    }
+
+    @Test
+    fun `custom names are per-language, an ID custom never leaks into other languages`() {
+        // The per-language keying lives in Prefs
+        // (custom_name_<lang>_<prayer>): a caller resolving Arabic
+        // passes that language's own custom (null here), so the
+        // Arabic preset shows even when an Indonesian custom exists.
+        assertEquals("الظهر", WidgetLabels.label("ar", Prayer.DHUHR, customName = null))
+        assertEquals("Dhuhr", WidgetLabels.label("en", Prayer.DHUHR, customName = null))
+        assertEquals("Zohor", WidgetLabels.label("ms", Prayer.DHUHR, customName = null))
+        // An explicit custom for one language is honoured there.
+        assertEquals("Zhuhur", WidgetLabels.label("id", Prayer.DHUHR, customName = "Zhuhur"))
+    }
+
+    @Test
+    fun `custom name length cap 20 accepted 21 truncated`() {
+        val twenty = "A".repeat(20)
+        val twentyOne = "A".repeat(21)
+        assertEquals(20, WidgetLabels.sanitizeCustomName(twenty)!!.length)
+        assertEquals(twenty, WidgetLabels.sanitizeCustomName(twenty))
+        assertEquals(20, WidgetLabels.sanitizeCustomName(twentyOne)!!.length)
+        assertEquals(twenty, WidgetLabels.sanitizeCustomName(twentyOne))
+        assertEquals(WidgetLabels.MAX_CUSTOM_NAME_LEN, 20)
+        // The truncated value is what the label shows.
+        assertEquals(twenty, WidgetLabels.label("id", Prayer.DHUHR, customName = twentyOne))
+    }
+
+    @Test
+    fun `custom names are trimmed and control characters stripped`() {
+        assertEquals("Zhuhur", WidgetLabels.sanitizeCustomName("  Zhuhur  "))
+        assertEquals("AB", WidgetLabels.sanitizeCustomName("A\nB"))
+        assertEquals("AB", WidgetLabels.sanitizeCustomName("A\r\nB"))
+        assertEquals("AB", WidgetLabels.sanitizeCustomName("A\tB"))
+        assertNull(WidgetLabels.sanitizeCustomName("\n\t "))
+        assertEquals("AB", WidgetLabels.label("id", Prayer.DHUHR, customName = " A\nB "))
+    }
 }

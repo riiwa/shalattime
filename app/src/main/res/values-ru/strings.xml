@@ -182,6 +182,15 @@
     <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
     <string name="show_jumuah">Показывать Джуму в пятницу</string>
     <string name="show_jumuah_desc">Если выключено, в пятницу показывается Зухр (Джума обязательна для мужчин, но не для женщин)</string>
+    <!-- 0.0.10: Indonesian spelling + custom prayer names -->
+    <string name="id_spelling">Правописание названий молитв</string>
+    <string name="id_spelling_ebi">Baku (Zuhur, Asar, Magrib)</string>
+    <string name="id_spelling_kemenag">Kemenag (Dhuhur, Ashar, Maghrib)</string>
+    <string name="id_spelling_desc">Только для индонезийского языка.</string>
+    <string name="custom_names_title">Свои названия молитв</string>
+    <string name="custom_names_desc">Оставьте пустым, чтобы вернуться к предустановленному имени. Макс. 20 символов. Длинные названия сокращаются на виджете.</string>
+    <string name="custom_names_reset">Сбросить все к предустановленным</string>
+
     <string name="widget_search_hint">Поиск по параметрам виджета</string>
     <string name="widget_search_empty">Нет подходящих параметров</string>
     <string name="drawer_open">Открыть меню</string>

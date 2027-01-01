@@ -293,6 +293,27 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp" />
 
+        <!-- Prayer name spelling (0.0.10): EBI (Baku) vs Kemenag, Indonesian only -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/id_spelling"
+            android:textSize="16sp" />
+
+        <Spinner
+            android:id="@+id/spIdSpelling"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/id_spelling_desc"
+            android:textSize="13sp"
+            android:textColor="#888888"
+            android:layout_marginBottom="12dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -520,6 +541,42 @@
                 android:text="@string/size_large" />
 
         </RadioGroup>
+
+        <!-- Custom prayer names (0.0.10): one editable field per prayer,
+             showing the current effective name; empty reverts to preset.
+             Rows are built in code (setupCustomNames) so the hint always
+             shows the live preset for the current language + spelling. -->
+        <TextView
+            android:id="@+id/tvHeaderCustomNames"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/custom_names_title"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp"
+            android:textColor="?attr/colorPrimary"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/custom_names_desc"
+            android:textSize="13sp"
+            android:textColor="#888888"
+            android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:id="@+id/llCustomNames"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnResetCustomNames"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/custom_names_reset"
+            android:layout_marginBottom="24dp" />
 
         <TextView
             android:id="@+id/tvHeaderFonts"

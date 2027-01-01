@@ -182,6 +182,15 @@
     <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
     <string name="show_jumuah">جمعہ کے دن جمعہ دکھائیں</string>
     <string name="show_jumuah_desc">بند ہونے پر جمعہ کے دن ظہر دکھایا جائے گا (جمعہ مردوں پر فرض ہے، عورتوں پر نہیں)</string>
+    <!-- 0.0.10: Indonesian spelling + custom prayer names -->
+    <string name="id_spelling">نمازوں کے ناموں کی املا</string>
+    <string name="id_spelling_ebi">Baku (Zuhur, Asar, Magrib)</string>
+    <string name="id_spelling_kemenag">Kemenag (Dhuhur, Ashar, Maghrib)</string>
+    <string name="id_spelling_desc">صرف انڈونیشیائی زبان کے لیے۔</string>
+    <string name="custom_names_title">نمازوں کے حسب ضرورت نام</string>
+    <string name="custom_names_desc">پیش سیٹ نام پر واپس جانے کے لیے خالی چھوڑیں۔ زیادہ سے زیادہ 20 حروف۔ لمبے نام ویجٹ پر چھوٹے کر دیے جاتے ہیں۔</string>
+    <string name="custom_names_reset">سب کو پیش سیٹ پر ری سیٹ کریں</string>
+
     <string name="widget_search_hint">وجیٹ کے اختیارات تلاش کریں</string>
     <string name="widget_search_empty">کوئی مماثل اختیارات نہیں</string>
     <string name="drawer_open">مینو کھولیں</string>
