@@ -178,4 +178,12 @@
     <string name="wake_mosque">Mesquita próxima</string>
     <string name="wake_qibla">Qibla</string>
     <string name="wake_share">Partilhar</string>
+
+    <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
+    <string name="show_jumuah">Mostrar Jumuah na sexta-feira</string>
+    <string name="show_jumuah_desc">Se desativado, a sexta-feira mostra Dhuhr (Jumuah é obrigatório para os homens, não para as mulheres)</string>
+    <string name="widget_search_hint">Pesquisar opções do widget</string>
+    <string name="widget_search_empty">Nenhuma opção correspondente</string>
+    <string name="drawer_open">Abrir menu</string>
+    <string name="drawer_close">Fechar menu</string>
 </resources>

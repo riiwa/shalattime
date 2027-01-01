@@ -14,11 +14,15 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.GravityCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.drawerlayout.widget.DrawerLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.navigation.NavigationView
 import com.google.android.material.snackbar.Snackbar
 import riiwa.shalattime.app.data.CalculationMethods
 import riiwa.shalattime.app.data.DayTimes
@@ -33,6 +37,7 @@ import riiwa.shalattime.app.location.ResolvedLocation
 import riiwa.shalattime.app.notification.BatteryHelper
 import riiwa.shalattime.app.notification.PrayerAlarmManager
 import riiwa.shalattime.app.online.AladhanClient
+import riiwa.shalattime.app.widget.WidgetPreviewActivity
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -50,6 +55,7 @@ class MainActivity : BaseActivity() {
     private lateinit var tvNextTime: TextView
     private lateinit var tvNextCountdown: TextView
     private lateinit var rvPrayers: RecyclerView
+    private lateinit var drawerLayout: DrawerLayout
     private val handler = Handler(Looper.getMainLooper())
     private var prayerTimes = listOf<PrayerTime>()
     private var dayTimes: DayTimes? = null
@@ -121,35 +127,40 @@ class MainActivity : BaseActivity() {
         rvPrayers = findViewById(R.id.rvPrayers)
         rvPrayers.layoutManager = LinearLayoutManager(this)
 
-        findViewById<View>(R.id.btnQibla).setOnClickListener {
-            startActivity(Intent(this, QiblaActivity::class.java))
+        // Hamburger drawer (0.0.9): all menu/settings entry points
+        // live here now; the old rows of buttons are gone so the day
+        // fits on one screen.
+        drawerLayout = findViewById(R.id.drawerLayout)
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        setSupportActionBar(toolbar)
+        val toggle = androidx.appcompat.app.ActionBarDrawerToggle(
+            this, drawerLayout, toolbar,
+            R.string.drawer_open, R.string.drawer_close
+        )
+        drawerLayout.addDrawerListener(toggle)
+        toggle.syncState()
+        findViewById<NavigationView>(R.id.navView).setNavigationItemSelectedListener { item ->
+            drawerLayout.closeDrawer(GravityCompat.START)
+            when (item.itemId) {
+                R.id.nav_qibla -> startActivity(Intent(this, QiblaActivity::class.java))
+                R.id.nav_calendar -> startActivity(Intent(this, CalendarActivity::class.java))
+                R.id.nav_tasbih -> startActivity(Intent(this, TasbihActivity::class.java))
+                R.id.nav_duas -> startActivity(Intent(this, DuasActivity::class.java))
+                R.id.nav_settings -> startActivity(Intent(this, SettingsActivity::class.java))
+                R.id.nav_widget -> startActivity(Intent(this, WidgetPreviewActivity::class.java))
+                R.id.nav_more -> startActivity(Intent(this, MoreActivity::class.java))
+                R.id.nav_share -> shareDay()
+                R.id.nav_refresh -> refreshLocation()
+            }
+            true
         }
-        findViewById<View>(R.id.btnCalendar).setOnClickListener {
-            startActivity(Intent(this, CalendarActivity::class.java))
-        }
-        findViewById<View>(R.id.btnTasbih).setOnClickListener {
-            startActivity(Intent(this, TasbihActivity::class.java))
-        }
-        findViewById<View>(R.id.btnDuas).setOnClickListener {
-            startActivity(Intent(this, DuasActivity::class.java))
-        }
-        findViewById<View>(R.id.btnSettings).setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
-        }
-        findViewById<View>(R.id.btnMore).setOnClickListener {
-            startActivity(Intent(this, MoreActivity::class.java))
-        }
-        findViewById<View>(R.id.btnShare).setOnClickListener { shareDay() }
         // Tap the location → Settings (city picker); tap the countdown →
         // a Snackbar with the next prayer + countdown (original ClockFragment).
         tvLocation.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
-        // Refresh location on demand (0.0.5): ask for a fresh GPS fix,
-        // show "updating…" while waiting, fall back with a reason.
-        findViewById<View>(R.id.btnRefreshLocation).setOnClickListener {
-            refreshLocation()
-        }
+        // Refresh location on demand (0.0.5) now lives in the drawer
+        // (nav_refresh); the hero button is gone in 0.0.9.
         tvNextCountdown.setOnClickListener {
             if (prayerTimes.isEmpty()) return@setOnClickListener
             val next = prayerTimes[dayTimes?.nextIndex() ?: 0]
@@ -340,10 +351,12 @@ class MainActivity : BaseActivity() {
     private fun updateHijri(times: DayTimes) {
         val loc = location ?: return
         val indonesian = AppLocale.effectiveCode(prefs.appLanguage) == "id"
+        // 0.0.9: one combined date line so the hero stays short
+        // enough for the whole day to fit without scrolling.
         tvHijri.text = HijriDate.displayHijri(
             System.currentTimeMillis(), loc.tzId, times.maghrib,
             prefs.hijriShift, onlineHijri, indonesian, prefs.hijriRolloverMaghrib
-        )
+        ) + "  •  " + tvDate.text
     }
 
     private fun fetchOnline(loc: ResolvedLocation, today: Calendar) {
@@ -387,7 +400,7 @@ class MainActivity : BaseActivity() {
                     // 15°/15°), so apply the offline-engine delta between
                     // the user's angles and Kemenag on top of method 20.
                     val user = DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today, TimetableFile.load(this))
-                    val base = DayTimes.kemenagBase(loc.lat, loc.lon, loc.tzId, today)
+                    val base = DayTimes.kemenagBase(loc.lat, loc.lon, loc.tzId, today, prefs.showJumuah)
                     fajr += (user.fajr - base.fajr)
                     isha += (user.isha - base.isha)
                 }
@@ -395,7 +408,8 @@ class MainActivity : BaseActivity() {
                     fajr = fajr, sunrise = res.sunrise,
                     duha = res.sunrise + prefs.duhaOffsetMin * 60_000L,
                     dhuhr = res.dhuhr, asr = res.asr, maghrib = res.maghrib, isha = isha,
-                    isFriday = today.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
+                    isFriday = today.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY,
+                    showJumuah = prefs.showJumuah
                 )
                 val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
                     timeZone = TimeZone.getTimeZone(loc.tzId)
@@ -467,26 +481,12 @@ class MainActivity : BaseActivity() {
         // Denied: fall back to the manual city quietly, no nagging loop.
     }
 
-    /** Tint the nav buttons with the custom app accent (0.0.6) — the
-     * hero + next-prayer + current-prayer highlight already read it
-     * in onCreate / the adapter; the outlined buttons need an explicit
-     * stroke + text tint because the theme preset still owns their
-     * default color. */
+    /**
+     * Nav buttons are gone in 0.0.9 (drawer instead); the hero +
+     * next-prayer + current-prayer highlight already read the custom
+     * accent in onCreate / the adapter, so there is nothing to tint.
+     */
     private fun applyAppAccent() {
-        if (prefs.customAccentArgb == -1) return
-        val accent = ThemeHelper.accentColor(this, prefs)
-        for (id in listOf(
-            R.id.btnQibla, R.id.btnCalendar, R.id.btnTasbih, R.id.btnDuas,
-            R.id.btnShare
-        )) {
-            ThemeHelper.tintOutlinedButton(findViewById(id), accent)
-        }
-        // Settings/More are filled buttons (no outlined style): tint
-        // the fill, not just the text — otherwise they keep the preset
-        // green fill with accent text on top.
-        for (id in listOf(R.id.btnSettings, R.id.btnMore)) {
-            ThemeHelper.tintFilledButton(findViewById(id), accent)
-        }
     }
 
     private fun maybeAskBatteryExemption() {
@@ -533,17 +533,7 @@ class MainActivity : BaseActivity() {
         )
     }
 
-    private fun getPrayerName(prayer: Prayer): String = when (prayer) {
-        Prayer.IMSAK -> getString(R.string.prayer_imsak)
-        Prayer.FAJR -> getString(R.string.prayer_fajr)
-        Prayer.SUNRISE -> getString(R.string.prayer_sunrise)
-        Prayer.DUHA -> getString(R.string.prayer_duha)
-        Prayer.DHUHR -> getString(R.string.prayer_dhuhr)
-        Prayer.JUMUAH -> getString(R.string.prayer_jumuah)
-        Prayer.ASR -> getString(R.string.prayer_asr)
-        Prayer.MAGHRIB -> getString(R.string.prayer_maghrib)
-        Prayer.ISHA -> getString(R.string.prayer_isha)
-    }
+    private fun getPrayerName(prayer: Prayer): String = PrayerLabels.name(this, prayer)
 
     private fun formatCountdownHMS(ms: Long): String {
         if (ms < 0) return getString(R.string.past)
@@ -689,9 +679,10 @@ class MainActivity : BaseActivity() {
                 holder.time.setTextColor(colorPrimary)
                 holder.card.setCardBackgroundColor(colorPrimaryContainer)
                 holder.countdown.visibility = View.VISIBLE
-                holder.countdown.text = getString(
-                    R.string.time_until, formatCountdownHM(item.time - now)
-                )
+                // 0.0.9: bare "2h 23m" — the "in %s"/"dalam %s" prefix
+                // squeezed the prayer name into two lines on narrow
+                // screens in languages with long prefixes (ID "dalam").
+                holder.countdown.text = formatCountdownHM(item.time - now)
             } else {
                 holder.name.setTextColor(colorOnSurface)
                 holder.time.setTextColor(colorOnSurface)

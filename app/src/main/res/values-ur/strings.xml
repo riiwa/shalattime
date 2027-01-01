@@ -178,4 +178,12 @@
     <string name="wake_mosque">قریبی مسجد</string>
     <string name="wake_qibla">قبلہ</string>
     <string name="wake_share">شیئر</string>
+
+    <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
+    <string name="show_jumuah">جمعہ کے دن جمعہ دکھائیں</string>
+    <string name="show_jumuah_desc">بند ہونے پر جمعہ کے دن ظہر دکھایا جائے گا (جمعہ مردوں پر فرض ہے، عورتوں پر نہیں)</string>
+    <string name="widget_search_hint">وجیٹ کے اختیارات تلاش کریں</string>
+    <string name="widget_search_empty">کوئی مماثل اختیارات نہیں</string>
+    <string name="drawer_open">مینو کھولیں</string>
+    <string name="drawer_close">مینو بند کریں</string>
 </resources>

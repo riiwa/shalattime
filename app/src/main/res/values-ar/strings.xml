@@ -178,4 +178,12 @@
     <string name="wake_mosque">مسجد قريب</string>
     <string name="wake_qibla">القبلة</string>
     <string name="wake_share">مشاركة</string>
+
+    <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
+    <string name="show_jumuah">إظهار الجمعة يوم الجمعة</string>
+    <string name="show_jumuah_desc">عند الإيقاف، يعرض يوم الجمعة الظهر (الجمعة واجبة على الرجال، وليست واجبة على النساء)</string>
+    <string name="widget_search_hint">ابحث في خيارات الودجت</string>
+    <string name="widget_search_empty">لا توجد خيارات مطابقة</string>
+    <string name="drawer_open">فتح القائمة</string>
+    <string name="drawer_close">إغلاق القائمة</string>
 </resources>

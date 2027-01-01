@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ShalatTime</string>
+    <string name="drawer_open">Open menu</string>
+    <string name="drawer_close">Close menu</string>
+    <string name="widget_search_hint">Search widget options</string>
+    <string name="widget_search_empty">No matching options</string>
 
     <!-- Prayer names -->
     <string name="prayer_fajr">Fajr</string>
@@ -454,6 +458,10 @@
     <!-- 0.0.7: default alert set -->
     <string name="default_alert_prayers">Alert notification</string>
     <string name="default_alert_prayers_none">No prayers selected</string>
+
+    <!-- 0.0.9: Jumuah toggle -->
+    <string name="show_jumuah">Show Jumuah on Friday</string>
+    <string name="show_jumuah_desc">When off, Friday shows Dhuhr (Jumuah is obligatory for men, not for women)</string>
 
     <!-- 0.0.8: app language -->
     <string name="app_language">Language</string>

@@ -10,6 +10,7 @@ import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import riiwa.shalattime.app.PrayerLabels
 import riiwa.shalattime.app.R
 import riiwa.shalattime.app.data.Prayer
 import riiwa.shalattime.app.data.Prefs
@@ -136,15 +137,5 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         notificationManager.notify(prayer.ordinal, notification)
     }
 
-    private fun getPrayerName(context: Context, prayer: Prayer): String = when (prayer) {
-        Prayer.IMSAK -> context.getString(R.string.prayer_imsak)
-        Prayer.FAJR -> context.getString(R.string.prayer_fajr)
-        Prayer.SUNRISE -> context.getString(R.string.prayer_sunrise)
-        Prayer.DUHA -> context.getString(R.string.prayer_duha)
-        Prayer.DHUHR -> context.getString(R.string.prayer_dhuhr)
-        Prayer.JUMUAH -> context.getString(R.string.prayer_jumuah)
-        Prayer.ASR -> context.getString(R.string.prayer_asr)
-        Prayer.MAGHRIB -> context.getString(R.string.prayer_maghrib)
-        Prayer.ISHA -> context.getString(R.string.prayer_isha)
-    }
+    private fun getPrayerName(context: Context, prayer: Prayer): String = PrayerLabels.name(context, prayer)
 }

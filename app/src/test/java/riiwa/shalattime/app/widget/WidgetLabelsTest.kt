@@ -81,11 +81,38 @@ class WidgetLabelsTest {
     }
 
     @Test
-    fun `resolveLang obeys explicit widget choice over app language over system locale`() {
-        assertEquals("ar", WidgetLabels.resolveLang("ar", "zh", "id"))
+    fun `resolveLang obeys app language over widget choice over system locale`() {
+        assertEquals("zh", WidgetLabels.resolveLang("ar", "zh", "id"))
         assertEquals("zh", WidgetLabels.resolveLang("system", "zh", "id"))
         assertEquals("id", WidgetLabels.resolveLang("system", "system", "in"))
         assertEquals("ur", WidgetLabels.resolveLang("system", "ur", "en"))
         assertEquals("en", WidgetLabels.resolveLang("system", "system", "xx"))
+    }
+
+    @Test
+    fun `app language is the master for label sync 009`() {
+        // App set beats an explicit widget choice: widget and app stay in sync.
+        assertEquals("id", WidgetLabels.resolveLang("ar", "id", "en"))
+        assertEquals("ar", WidgetLabels.resolveLang("id", "ar", "en"))
+        assertEquals("tr", WidgetLabels.resolveLang("ar", "tr", "id"))
+        // App "system": the widget choice still applies, then the locale.
+        assertEquals("ar", WidgetLabels.resolveLang("ar", "system", "id"))
+        assertEquals("id", WidgetLabels.resolveLang("system", "system", "id"))
+        assertEquals("en", WidgetLabels.resolveLang("system", "system", "sv"))
+        assertEquals("en", WidgetLabels.resolveLang("system", "system", null))
+        // Unknown app value falls through to the widget choice.
+        assertEquals("ar", WidgetLabels.resolveLang("ar", "xx", "id"))
+    }
+
+    @Test
+    fun `Indonesian and Arabic Jumuah and Dhuhr labels`() {
+        assertEquals("Jumat", WidgetLabels.label("id", Prayer.JUMUAH))
+        assertEquals("Zuhur", WidgetLabels.label("id", Prayer.DHUHR))
+        assertEquals("الجمعة", WidgetLabels.label("ar", Prayer.JUMUAH))
+        assertEquals("الظهر", WidgetLabels.label("ar", Prayer.DHUHR))
+        assertEquals("Subuh", WidgetLabels.label("id", Prayer.FAJR))
+        assertEquals("الفجر", WidgetLabels.label("ar", Prayer.FAJR))
+        assertEquals("Isya", WidgetLabels.label("id", Prayer.ISHA))
+        assertEquals("العشاء", WidgetLabels.label("ar", Prayer.ISHA))
     }
 }

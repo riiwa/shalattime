@@ -67,8 +67,8 @@ class AlertPrayersTest {
             listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA),
             AlertPrayers.scheduledPrayers(false, effective)
         )
-        // Friday: Jumuah replaces Dhuhr — and Jumat is unchecked by
-        // default, so the Friday slot does NOT alert.
+        // Friday with showJumuah=true: Jumuah replaces Dhuhr — and Jumat
+        // is unchecked by default, so the Friday slot does NOT alert.
         assertEquals(
             listOf(Prayer.FAJR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA),
             AlertPrayers.scheduledPrayers(true, effective)
@@ -83,5 +83,18 @@ class AlertPrayersTest {
         )
         // Unchecking everything schedules nothing.
         assertTrue(AlertPrayers.scheduledPrayers(false) { false }.isEmpty())
+    }
+
+    @Test
+    fun `showJumuah OFF means Friday shows DHUHR for alerts`() {
+        val effective: (Prayer) -> Boolean = { p ->
+            AlertPrayers.effectiveAlertEnabled(p, true, false, AlertPrayers.DEFAULTS)
+        }
+        // effectiveIsFriday = false (showJumuah OFF): Friday shows DHUHR,
+        // and Dhuhr is checked by default, so the alert fires.
+        assertEquals(
+            listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA),
+            AlertPrayers.scheduledPrayers(false, effective)
+        )
     }
 }

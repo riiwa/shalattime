@@ -178,4 +178,12 @@
     <string name="wake_mosque">Masjid berdekatan</string>
     <string name="wake_qibla">Kiblat</string>
     <string name="wake_share">Kongsi</string>
+
+    <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
+    <string name="show_jumuah">Tunjukkan Jumaat pada hari Jumaat</string>
+    <string name="show_jumuah_desc">Jika dimatikan, hari Jumaat menunjukkan Zuhur (Jumaat wajib bagi lelaki, bukan bagi wanita)</string>
+    <string name="widget_search_hint">Cari pilihan widget</string>
+    <string name="widget_search_empty">Tiada pilihan yang sepadan</string>
+    <string name="drawer_open">Buka menu</string>
+    <string name="drawer_close">Tutup menu</string>
 </resources>

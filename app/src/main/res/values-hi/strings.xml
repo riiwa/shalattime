@@ -178,4 +178,12 @@
     <string name="wake_mosque">पास की मस्जिद</string>
     <string name="wake_qibla">क़िबला</string>
     <string name="wake_share">शेयर</string>
+
+    <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
+    <string name="show_jumuah">शुक्रवार को जुम्मा दिखाएं</string>
+    <string name="show_jumuah_desc">बंद होने पर शुक्रवार को ज़ुहर दिखेगा (जुम्मा पुरुषों पर फ़र्ज़ है, महिलाओं पर नहीं)</string>
+    <string name="widget_search_hint">विजेट विकल्प खोजें</string>
+    <string name="widget_search_empty">कोई मेल खाता विकल्प नहीं</string>
+    <string name="drawer_open">मेनू खोलें</string>
+    <string name="drawer_close">मेनू बंद करें</string>
 </resources>

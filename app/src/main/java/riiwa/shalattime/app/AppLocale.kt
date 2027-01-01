@@ -106,8 +106,22 @@ object AppLocale {
      */
     fun wrapContext(base: Context): Context {
         val stored = storedLanguage(base)
-        if (normalizeCode(stored) == "system") return base
+        if (normalizeCode(stored) == "system") {
+            // 0.0.9: reset any earlier override so "system" really means
+            // the device locale for Locale.getDefault() formatting too.
+            val device = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                base.resources.configuration.locales.get(0)
+            } else {
+                @Suppress("DEPRECATION") base.resources.configuration.locale
+            }
+            Locale.setDefault(device)
+            return base
+        }
         val locale = toLocale(stored)
+        // 0.0.9: make the app language the process default too, so
+        // Locale.getDefault() formatting (Gregorian date, month names,
+        // Geocoder) follows the app language instead of the device one.
+        Locale.setDefault(locale)
         val config = Configuration(base.resources.configuration)
         config.setLocale(locale)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {

@@ -3,12 +3,17 @@ package riiwa.shalattime.app.widget
 import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
+import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
@@ -17,6 +22,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import riiwa.shalattime.app.AppLocale
 import riiwa.shalattime.app.BaseActivity
+import riiwa.shalattime.app.PrayerLabels
 import riiwa.shalattime.app.R
 import riiwa.shalattime.app.ThemeHelper
 import riiwa.shalattime.app.data.Prayer
@@ -72,7 +78,77 @@ class WidgetPreviewActivity : BaseActivity() {
         setupClock()
         setupLabelLang()
         setupResetWidget()
+        setupWidgetSearch()
         refreshPreview()
+    }
+
+    /**
+     * Live search over the widget options (0.0.9, same pattern as the
+     * Settings search in 0.0.7). Sections are the runs of views under
+     * each header tagged `section:<key>` in the layout; a section
+     * stays visible when its header or any control text inside it
+     * contains the query (case-insensitive). Empty query shows all.
+     * The title, search field and live preview stay visible always.
+     */
+    private fun setupWidgetSearch() {
+        val search = findViewById<EditText>(R.id.etWidgetSearch)
+        val empty = findViewById<TextView>(R.id.tvWidgetSearchEmpty)
+        val root = findViewById<LinearLayout>(R.id.llOptionsRoot)
+        // Group root children into sections by tagged header.
+        val sections = mutableListOf<List<View>>()
+        var current = mutableListOf<View>()
+        var started = false
+        for (i in 0 until root.childCount) {
+            val child = root.getChildAt(i)
+            val tag = child.tag as? String
+            if (tag != null && tag.startsWith("section:")) {
+                if (started) sections.add(current)
+                current = mutableListOf(child)
+                started = true
+            } else if (started) {
+                current.add(child)
+            }
+        }
+        if (started) sections.add(current)
+        val resetBtn = findViewById<Button>(R.id.btnResetWidget)
+
+        fun haystack(view: View): String {
+            val sb = StringBuilder()
+            fun walk(v: View) {
+                if (v is TextView) sb.append(' ').append(v.text)
+                if (v is ViewGroup) {
+                    for (i in 0 until v.childCount) walk(v.getChildAt(i))
+                }
+            }
+            walk(view)
+            return sb.toString().lowercase()
+        }
+
+        fun applyFilter(query: String) {
+            val q = query.trim().lowercase()
+            var anyVisible = false
+            for (section in sections) {
+                val match = WidgetSearch.sectionMatches(
+                    section.map { haystack(it) }, query
+                )
+                for (v in section) v.visibility = if (match) View.VISIBLE else View.GONE
+                if (match) anyVisible = true
+            }
+            val resetMatch = q.isEmpty() ||
+                getString(R.string.reset_widget).lowercase().contains(q)
+            resetBtn.visibility = if (resetMatch) View.VISIBLE else View.GONE
+            if (resetMatch) anyVisible = true
+            empty.visibility = if (!anyVisible) View.VISIBLE else View.GONE
+            scroll.post { scroll.scrollTo(0, 0) }
+        }
+
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                applyFilter(s?.toString() ?: "")
+            }
+        })
     }
 
     /** Re-render the preview in place; keep the scroll position. */
@@ -275,17 +351,7 @@ class WidgetPreviewActivity : BaseActivity() {
         }
     }
 
-    private fun prayerName(prayer: Prayer): String = when (prayer) {
-        Prayer.IMSAK -> getString(R.string.prayer_imsak)
-        Prayer.FAJR -> getString(R.string.prayer_fajr)
-        Prayer.SUNRISE -> getString(R.string.prayer_sunrise)
-        Prayer.DUHA -> getString(R.string.prayer_duha)
-        Prayer.DHUHR -> getString(R.string.prayer_dhuhr)
-        Prayer.JUMUAH -> getString(R.string.prayer_jumuah)
-        Prayer.ASR -> getString(R.string.prayer_asr)
-        Prayer.MAGHRIB -> getString(R.string.prayer_maghrib)
-        Prayer.ISHA -> getString(R.string.prayer_isha)
-    }
+    private fun prayerName(prayer: Prayer): String = PrayerLabels.name(this, prayer)
 
     private fun setupTextSize() {
         val rg = findViewById<RadioGroup>(R.id.rgOptTextSize)

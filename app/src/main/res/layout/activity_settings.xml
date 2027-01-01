@@ -883,6 +883,22 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/default_alert_prayers"
+            android:layout_marginBottom="8dp" />
+
+        <!-- Jumuah toggle (0.0.9): show Jumuah or Dhuhr on Friday -->
+        <CheckBox
+            android:id="@+id/cbShowJumuah"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/show_jumuah" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/show_jumuah_desc"
+            android:textSize="14sp"
+            android:textColor="@android:color/darker_gray"
+            android:layout_marginStart="32dp"
             android:layout_marginBottom="24dp" />
 
         <TextView

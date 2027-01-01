@@ -8,9 +8,12 @@ import riiwa.shalattime.app.data.Prayer
  *
  * Pure, no Android dependency, so it is unit-testable.
  * Order matches the app language picker (Muslim-majority first).
- * Resolution chain:
- * 1. Explicit widget label-language choice (if != "system")
- * 2. App language choice (if != "system")
+ * Resolution chain (0.0.9 — app language is the master, so widget
+ * and app display names stay in sync):
+ * 1. App language choice (if != "system")
+ * 2. Explicit widget label-language choice (only when the app
+ *    language is "system" — a per-widget override for users who
+ *    keep the app itself on the device language)
  * 3. Device locale language
  * 4. English fallback
  */
@@ -36,12 +39,12 @@ object WidgetLabels {
     fun resolveLang(stored: String?, localeLanguage: String?): String =
         resolveLang(stored, appLanguage = null, localeLanguage = localeLanguage)
 
-    /** Resolve stored widget choice + app language + device language (0.0.8). */
+    /** Resolve stored widget choice + app language + device language (0.0.9: app first). */
     fun resolveLang(stored: String?, appLanguage: String?, localeLanguage: String?): String {
-        val explicit = normalize(stored)
-        if (explicit != null) return explicit
         val fromApp = normalize(appLanguage)
         if (fromApp != null) return fromApp
+        val explicit = normalize(stored)
+        if (explicit != null) return explicit
         val fromLocale = normalize(localeLanguage)
         if (fromLocale != null) return fromLocale
         return "en"

@@ -128,15 +128,5 @@ class PrayerSettingsActivity : BaseActivity() {
         else -> getString(R.string.sound_default)
     }
 
-    private fun prayerName(prayer: Prayer): String = when (prayer) {
-        Prayer.IMSAK -> getString(R.string.prayer_imsak)
-        Prayer.FAJR -> getString(R.string.prayer_fajr)
-        Prayer.SUNRISE -> getString(R.string.prayer_sunrise)
-        Prayer.DUHA -> getString(R.string.prayer_duha)
-        Prayer.DHUHR -> getString(R.string.prayer_dhuhr)
-        Prayer.JUMUAH -> getString(R.string.prayer_jumuah)
-        Prayer.ASR -> getString(R.string.prayer_asr)
-        Prayer.MAGHRIB -> getString(R.string.prayer_maghrib)
-        Prayer.ISHA -> getString(R.string.prayer_isha)
-    }
+    private fun prayerName(prayer: Prayer): String = PrayerLabels.name(this, prayer)
 }

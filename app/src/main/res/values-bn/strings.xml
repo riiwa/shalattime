@@ -178,4 +178,12 @@
     <string name="wake_mosque">নিকটস্থ মসজিদ</string>
     <string name="wake_qibla">কিবলা</string>
     <string name="wake_share">শেয়ার</string>
+
+    <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
+    <string name="show_jumuah">শুক্রবারে জুমা দেখান</string>
+    <string name="show_jumuah_desc">বন্ধ থাকলে শুক্রবারে জোহর দেখাবে (জুমা পুরুষদের জন্য ফরজ, নারীদের জন্য নয়)</string>
+    <string name="widget_search_hint">উইজেট বিকল্পগুলি খুঁজুন</string>
+    <string name="widget_search_empty">কোনো মিলে যাওয়া বিকল্প নেই</string>
+    <string name="drawer_open">মেনু খুলুন</string>
+    <string name="drawer_close">মেনু বন্ধ করুন</string>
 </resources>

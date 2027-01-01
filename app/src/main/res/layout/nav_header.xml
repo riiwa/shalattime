@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawer header (0.0.9): app name + tagline, green container. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="?attr/colorPrimaryContainer"
+    android:padding="16dp">
+
+    <!-- 0.0.9: explicit spacer — NavigationView's inset handling
+         overrides the header's XML paddingTop at runtime, so the title
+         was drawn under the (translucent) status bar. A spacer View
+         cannot be overridden. 24dp clears the ~24dp status bar. -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="24dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textColor="?attr/colorOnPrimaryContainer" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/next_prayer"
+        android:textSize="12sp"
+        android:textAllCaps="true"
+        android:textColor="?attr/colorOnPrimaryContainer" />
+
+</LinearLayout>

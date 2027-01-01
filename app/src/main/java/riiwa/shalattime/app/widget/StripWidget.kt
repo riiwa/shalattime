@@ -96,10 +96,7 @@ class StripWidget : AppWidgetProvider() {
             val systemLang = Locale.getDefault().language
             val labelLang = WidgetLabels.resolveLang(prefs.widgetLabelLang, prefs.appLanguage, systemLang)
             val hijri = loadHijri(locCtx, prefs, today, times, labelLang)
-            val rtl = AppLocale.isRtl(
-                if (prefs.widgetLabelLang != "system") prefs.widgetLabelLang else prefs.appLanguage,
-                systemLang
-            )
+            val rtl = AppLocale.isRtl(labelLang, systemLang)
             val sdk = Build.VERSION.SDK_INT
 
             val headerFont = WidgetStripFont.resolveFont(prefs.widgetFontHeader, prefs.widgetFont)
@@ -276,7 +273,8 @@ class StripWidget : AppWidgetProvider() {
                     duha = prefs.cachedSunrise + prefs.duhaOffsetMin * 60_000L,
                     dhuhr = prefs.cachedDhuhr, asr = prefs.cachedAsr,
                     maghrib = prefs.cachedMaghrib, isha = prefs.cachedIsha,
-                    isFriday = today.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
+                    isFriday = today.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY,
+                    showJumuah = prefs.showJumuah
                 )
             }
             return DayTimes.offline(prefs, loc.lat, loc.lon, loc.tzId, today, TimetableFile.load(context))

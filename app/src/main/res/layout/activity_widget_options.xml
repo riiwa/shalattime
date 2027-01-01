@@ -14,18 +14,40 @@
     android:fillViewport="true">
 
     <LinearLayout
+        android:id="@+id/llOptionsRoot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="12dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_options_title"
-            android:textSize="20sp"
+            android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="8dp" />
+
+        <EditText
+            android:id="@+id/etWidgetSearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/widget_search_hint"
+            android:inputType="text"
+            android:imeOptions="actionSearch"
+            android:background="@drawable/search_bg"
+            android:padding="10dp"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tvWidgetSearchEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_search_empty"
+            android:textSize="14sp"
+            android:gravity="center"
+            android:padding="16dp"
+            android:visibility="gone" />
 
         <FrameLayout
             android:id="@+id/previewBackdrop"
@@ -33,7 +55,7 @@
             android:layout_height="wrap_content"
             android:background="#000000"
             android:padding="8dp"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="10dp">
 
             <FrameLayout
                 android:id="@+id/previewContainer"
@@ -46,7 +68,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_background"
-            android:textSize="16sp"
+            android:tag="section:background"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -76,7 +99,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:max="100"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="10dp" />
 
         <!-- Widget colors (0.0.7): three separate pickers replace the
              single widget color — text, background, highlight. Each row
@@ -86,7 +109,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_text_color"
-            android:textSize="16sp"
+            android:tag="section:text_color"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -95,12 +119,12 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="8dp">
 
             <View
                 android:id="@+id/vwTextColorSwatch"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_margin="2dp" />
 
             <TextView
@@ -126,7 +150,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_bg_color"
-            android:textSize="16sp"
+            android:tag="section:bg_color"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -135,12 +160,12 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="8dp">
 
             <View
                 android:id="@+id/vwBgColorSwatch"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_margin="2dp" />
 
             <TextView
@@ -166,7 +191,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_highlight_color"
-            android:textSize="16sp"
+            android:tag="section:highlight_color"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -175,12 +201,12 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="10dp">
 
             <View
                 android:id="@+id/vwHighlightColorSwatch"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_margin="2dp" />
 
             <TextView
@@ -206,7 +232,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_highlight"
-            android:textSize="16sp"
+            android:tag="section:highlight"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -215,7 +242,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="10dp">
 
             <RadioButton android:id="@+id/rbHlgCurrent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_hlg_current" />
             <RadioButton android:id="@+id/rbHlgNext" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_hlg_next" />
@@ -226,7 +253,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_date_format"
-            android:textSize="16sp"
+            android:tag="section:date_format"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -235,7 +263,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="10dp">
 
             <RadioButton android:id="@+id/rbDf0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_df_hijri" />
             <RadioButton android:id="@+id/rbDf1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_df_weekday_hijri" />
@@ -250,7 +278,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_show"
-            android:textSize="16sp"
+            android:tag="section:show"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -278,13 +307,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/show_location"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="10dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/text_size"
-            android:textSize="16sp"
+            android:tag="section:text_size"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -293,7 +323,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="10dp">
 
             <RadioButton android:id="@+id/rbSizeSmall" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="0dp" android:maxLines="1" android:ellipsize="end" android:text="@string/size_small" />
             <RadioButton android:id="@+id/rbSizeMedium" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="0dp" android:maxLines="1" android:ellipsize="end" android:text="@string/size_medium" />
@@ -305,7 +335,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/clock_format"
-            android:textSize="16sp"
+            android:tag="section:clock"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -314,7 +345,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="10dp">
 
             <RadioButton android:id="@+id/rbClock24" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="0dp" android:maxLines="1" android:ellipsize="end" android:text="@string/clock_24h" />
             <RadioButton android:id="@+id/rbClock12" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minWidth="0dp" android:maxLines="1" android:ellipsize="end" android:text="@string/clock_12h" />
@@ -325,7 +356,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_font"
-            android:textSize="16sp"
+            android:tag="section:font"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -348,7 +380,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_font_weight"
-            android:textSize="16sp"
+            android:tag="section:font_weight"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -357,7 +390,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="10dp">
 
             <RadioButton android:id="@+id/rbWeightDefault" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_default" />
             <RadioButton android:id="@+id/rbWeightBold" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_bold" />
@@ -370,7 +403,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_font_times_title"
-            android:textSize="16sp"
+            android:tag="section:font_times"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -398,7 +432,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_font_labels_title"
-            android:textSize="16sp"
+            android:tag="section:font_labels"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -426,7 +461,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_font_header_title"
-            android:textSize="16sp"
+            android:tag="section:font_header"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -441,7 +477,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="10dp">
 
             <RadioButton android:id="@+id/rbWeightHeaderInherit" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_follow_global" />
             <RadioButton android:id="@+id/rbWeightHeaderDefault" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/widget_weight_default_regular" />
@@ -454,7 +490,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_label_lang"
-            android:textSize="16sp"
+            android:tag="section:label_lang"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
 
@@ -462,7 +499,7 @@
             android:id="@+id/spOptLabelLang"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="10dp" />
 
         <Button
             android:id="@+id/btnResetWidget"

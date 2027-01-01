@@ -251,17 +251,7 @@ class CalendarActivity : BaseActivity() {
         }
     }
 
-    private fun prayerName(prayer: riiwa.shalattime.app.data.Prayer): String = when (prayer) {
-        riiwa.shalattime.app.data.Prayer.IMSAK -> getString(R.string.prayer_imsak)
-        riiwa.shalattime.app.data.Prayer.FAJR -> getString(R.string.prayer_fajr)
-        riiwa.shalattime.app.data.Prayer.SUNRISE -> getString(R.string.prayer_sunrise)
-        riiwa.shalattime.app.data.Prayer.DUHA -> getString(R.string.prayer_duha)
-        riiwa.shalattime.app.data.Prayer.DHUHR -> getString(R.string.prayer_dhuhr)
-        riiwa.shalattime.app.data.Prayer.JUMUAH -> getString(R.string.prayer_jumuah)
-        riiwa.shalattime.app.data.Prayer.ASR -> getString(R.string.prayer_asr)
-        riiwa.shalattime.app.data.Prayer.MAGHRIB -> getString(R.string.prayer_maghrib)
-        riiwa.shalattime.app.data.Prayer.ISHA -> getString(R.string.prayer_isha)
-    }
+    private fun prayerName(prayer: riiwa.shalattime.app.data.Prayer): String = PrayerLabels.name(this, prayer)
 
     inner class CalendarAdapter(
         private val cells: List<Cell>,

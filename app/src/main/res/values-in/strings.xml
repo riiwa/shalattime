@@ -458,4 +458,12 @@
     <string name="widget_font_header_title">Font &amp; ketebalan header</string>
     <string name="widget_weight_default_bold">Default (tebal)</string>
     <string name="widget_weight_default_regular">Default (biasa)</string>
+
+    <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
+    <string name="show_jumuah">Tampilkan Jumat pada hari Jumat</string>
+    <string name="show_jumuah_desc">Jika mati, hari Jumat menampilkan Zuhur (Jumat wajib bagi laki-laki, tidak bagi perempuan)</string>
+    <string name="widget_search_hint">Cari opsi widget</string>
+    <string name="widget_search_empty">Tidak ada opsi yang cocok</string>
+    <string name="drawer_open">Buka menu</string>
+    <string name="drawer_close">Tutup menu</string>
 </resources>

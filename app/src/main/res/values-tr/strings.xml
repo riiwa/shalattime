@@ -178,4 +178,12 @@
     <string name="wake_mosque">Yakın cami</string>
     <string name="wake_qibla">Kıble</string>
     <string name="wake_share">Paylaş</string>
+
+    <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
+    <string name="show_jumuah">Cuma günü Cuma namazını göster</string>
+    <string name="show_jumuah_desc">Kapalıyken Cuma günü Öğle gösterilir (Cuma namazı erkeklere farzdır, kadınlara değildir)</string>
+    <string name="widget_search_hint">Widget seçeneklerinde ara</string>
+    <string name="widget_search_empty">Eşleşen seçenek yok</string>
+    <string name="drawer_open">Menüyü aç</string>
+    <string name="drawer_close">Menüyü kapat</string>
 </resources>

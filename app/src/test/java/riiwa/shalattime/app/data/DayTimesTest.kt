@@ -30,10 +30,32 @@ class DayTimesTest {
 
     @Test
     fun `Friday swaps Dhuhr for Jumuah in both lists`() {
-        val friday = day.copy(isFriday = true)
+        val friday = day.copy(isFriday = true, showJumuah = true)
         assertEquals(Prayer.JUMUAH, friday.list()[4].prayer)
         assertEquals(Prayer.JUMUAH, friday.stripList()[3].prayer)
         assertEquals(Prayer.DHUHR, day.stripList()[3].prayer)
+    }
+
+    @Test
+    fun `showJumuah OFF means Friday shows DHUHR not Jumuah`() {
+        val fridayWithoutJumuah = day.copy(isFriday = true, showJumuah = false)
+        assertEquals(Prayer.DHUHR, fridayWithoutJumuah.list()[4].prayer)
+        assertEquals(Prayer.DHUHR, fridayWithoutJumuah.stripList()[3].prayer)
+    }
+
+    @Test
+    fun `showJumuah ON means Friday shows JUMUAH`() {
+        val fridayWithJumuah = day.copy(isFriday = true, showJumuah = true)
+        assertEquals(Prayer.JUMUAH, fridayWithJumuah.list()[4].prayer)
+        assertEquals(Prayer.JUMUAH, fridayWithJumuah.stripList()[3].prayer)
+    }
+
+    @Test
+    fun `non-Friday always shows DHUHR regardless of showJumuah`() {
+        val nonFridayJumuahOn = day.copy(isFriday = false, showJumuah = true)
+        assertEquals(Prayer.DHUHR, nonFridayJumuahOn.list()[4].prayer)
+        val nonFridayJumuahOff = day.copy(isFriday = false, showJumuah = false)
+        assertEquals(Prayer.DHUHR, nonFridayJumuahOff.list()[4].prayer)
     }
 
     @Test
@@ -70,7 +92,7 @@ class DayTimesTest {
         assertEquals(4, day.nextIndex(t(5, 50))) // between Sunrise and Duha → Dhuhr
         assertEquals(7, day.nextIndex(t(18, 10))) // just after Maghrib → Isha
         assertEquals(1, day.nextIndex(t(19, 27))) // just after Isha → tomorrow's Fajr
-        val friday = day.copy(isFriday = true)
+        val friday = day.copy(isFriday = true, showJumuah = true)
         assertEquals(4, friday.nextIndex(t(10, 0))) // Friday: the Jumuah slot
         assertEquals(Prayer.JUMUAH, friday.list()[friday.nextIndex(t(10, 0))].prayer)
     }

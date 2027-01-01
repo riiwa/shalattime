@@ -280,6 +280,19 @@ Full code comparison: `references/COMPARISON.md`.
 | `dzikirqu-android` — https://github.com/dzikirqu/dzikirqu-android | GPL-3.0 | Candidate only; nothing taken (see AlfaazPlus note). |
 | `NoorUlHuda` — https://github.com/mirfatif/NoorUlHuda | AGPL-3.0 | Candidate only; nothing taken. |
 
+### 3.7 0.0.9 references — modern UI patterns
+
+| Repo | License | What was taken |
+|---|---|---|
+| `Mihrab` — https://github.com/OmarMohamedGalal/Mihrab | No license found | Pattern only: one hero card (countdown + progress + Hijri/Gregorian + location chip) above a single-column compact prayer list; pill bottom bar; Glance widgets (not adopted — minSdk/heavy, RemoteViews kept). No code copied (unlicensed — reference only). |
+| `MuslimSalat` — https://github.com/MuslimSalat/muslimsalat-android | Apache License 2.0 | Pattern only: today screen with grouped settings / bottom-sheet pickers, adaptive nav, RemoteViews widget, Ramadan mode. No code copied. |
+| `SyamsunK` — https://github.com/insanansharyrasul/syamsunk | MIT | Pattern only: minimalist no-scroll main screen, exact alarms + OEM battery guide. No code copied. |
+| `Tampo` — https://github.com/MaD-BoY-XD/Tampo | MIT | Pattern only: multiple home layouts, alarm-health screen. No code copied. |
+| `Hayya` — https://github.com/dev-Aatif/Hayya | License unclear (stated as such) | Pattern only: Glance widgets, Quick Strip pips, compact countdown. No code copied (license unclear — reference only). |
+| `MihrabHQ` — https://github.com/MihrabHQ/Mihrab | AGPL-3.0 | Pattern only: minimal layout, per-widget options. No code copied (AGPL — patterns only, per the standing rule); its Sky gradient was explicitly NOT adopted. |
+
+Shared pattern adopted from the six: one compact hero card + a single-column dense list fits a whole day without scrolling. None of the six uses a drawer (all use bottom nav); the hamburger drawer in 0.0.9 is the user's explicit request, overriding that pattern. No Material You dynamic color as default, no gradient hero, no 3-card grid, no Glance.
+
 ---
 
 ## 4. Libraries (shipped in the APK)

@@ -238,6 +238,16 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean("battery_asked", false)
         set(value) = prefs.edit().putBoolean("battery_asked", value).apply()
 
+    // --- Jumuah / Dhuhr on Friday (0.0.9) ---
+    /**
+     * Show Jumuah on Friday (default false, 0.0.9).
+     * When OFF, Friday shows DHUHR (Jumuah is obligatory for men, not for women).
+     * When ON, Friday shows Jumuah as in 0.0.7/0.0.8.
+     */
+    var showJumuah: Boolean
+        get() = prefs.getBoolean("show_jumuah", false)
+        set(value) = prefs.edit().putBoolean("show_jumuah", value).apply()
+
     // --- Hijri date ---
     /** User day-shift for the calculated Hijri date: -1, 0 or +1. */
     var hijriShift: Int

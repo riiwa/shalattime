@@ -88,7 +88,7 @@ object TimetableFile {
         rows.firstOrNull { it.year == year && it.month == month && it.day == day }
 
     /** Build a [DayTimes] from a file row (Imsak = Fajr − 10 min). */
-    fun toDayTimes(row: Row, duhaOffsetMin: Int, tzId: String, date: Calendar): DayTimes {
+    fun toDayTimes(row: Row, duhaOffsetMin: Int, tzId: String, date: Calendar, showJumuah: Boolean = false): DayTimes {
         val base = Calendar.getInstance(TimeZone.getTimeZone(tzId)).apply {
             set(row.year, row.month - 1, row.day, 0, 0, 0)
             set(Calendar.MILLISECOND, 0)
@@ -106,7 +106,8 @@ object TimetableFile {
             duha = sunrise + duhaOffsetMin * 60_000L,
             dhuhr = at(row.dhuhrMin), asr = at(row.asrMin),
             maghrib = at(row.maghribMin), isha = at(row.ishaMin),
-            isFriday = date.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
+            isFriday = date.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY,
+            showJumuah = showJumuah
         )
     }
 

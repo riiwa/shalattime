@@ -178,4 +178,12 @@
     <string name="wake_mosque">附近清真寺</string>
     <string name="wake_qibla">朝向</string>
     <string name="wake_share">分享</string>
+
+    <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
+    <string name="show_jumuah">周五显示主麻</string>
+    <string name="show_jumuah_desc">关闭时，周五显示晌礼（主麻对男性是主命，对女性不是）</string>
+    <string name="widget_search_hint">搜索小部件选项</string>
+    <string name="widget_search_empty">没有匹配的选项</string>
+    <string name="drawer_open">打开菜单</string>
+    <string name="drawer_close">关闭菜单</string>
 </resources>

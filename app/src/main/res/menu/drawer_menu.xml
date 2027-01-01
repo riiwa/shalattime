@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hamburger drawer menu (0.0.9): every main-screen entry point
+     that used to be a row of buttons, plus widget options and
+     refresh-location. Order matches the old button rows. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_qibla"
+        android:title="@string/qibla" />
+    <item
+        android:id="@+id/nav_calendar"
+        android:title="@string/calendar" />
+    <item
+        android:id="@+id/nav_tasbih"
+        android:title="@string/tasbih" />
+    <item
+        android:id="@+id/nav_duas"
+        android:title="@string/duas" />
+    <item
+        android:id="@+id/nav_settings"
+        android:title="@string/settings" />
+    <item
+        android:id="@+id/nav_widget"
+        android:title="@string/widget_options_title" />
+    <item
+        android:id="@+id/nav_more"
+        android:title="@string/more" />
+    <item
+        android:id="@+id/nav_share"
+        android:title="@string/share_button" />
+    <item
+        android:id="@+id/nav_refresh"
+        android:title="@string/refresh_location" />
+</menu>

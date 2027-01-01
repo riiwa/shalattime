@@ -535,6 +535,10 @@ class SettingsActivity : BaseActivity() {
                 val chosen = codes[pos]
                 if (chosen != AppLocale.normalizeCode(prefs.appLanguage)) {
                     prefs.appLanguage = chosen
+                    // 0.0.9: the search query is in the old language — a
+                    // stale query can hide every section after recreate
+                    // (e.g. "Language" matches nothing in Indonesian).
+                    findViewById<EditText>(R.id.etSearchSettings)?.setText("")
                     WidgetRefresh.updateAll(this@SettingsActivity)
                     recreate()
                 }
@@ -771,17 +775,7 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
-    private fun prayerName(prayer: Prayer): String = when (prayer) {
-        Prayer.IMSAK -> getString(R.string.prayer_imsak)
-        Prayer.FAJR -> getString(R.string.prayer_fajr)
-        Prayer.SUNRISE -> getString(R.string.prayer_sunrise)
-        Prayer.DUHA -> getString(R.string.prayer_duha)
-        Prayer.DHUHR -> getString(R.string.prayer_dhuhr)
-        Prayer.JUMUAH -> getString(R.string.prayer_jumuah)
-        Prayer.ASR -> getString(R.string.prayer_asr)
-        Prayer.MAGHRIB -> getString(R.string.prayer_maghrib)
-        Prayer.ISHA -> getString(R.string.prayer_isha)
-    }
+    private fun prayerName(prayer: Prayer): String = PrayerLabels.name(this, prayer)
 
     private fun soundLabel(sound: String): String = when (sound) {
         "adhan" -> getString(R.string.sound_adhan)
@@ -1030,6 +1024,16 @@ class SettingsActivity : BaseActivity() {
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
+        }
+
+        // Jumuah toggle (0.0.9): show Jumuah or Dhuhr on Friday
+        val cbShowJumuah = findViewById<CheckBox>(R.id.cbShowJumuah)
+        cbShowJumuah.isChecked = prefs.showJumuah
+        cbShowJumuah.setOnCheckedChangeListener { _, v ->
+            prefs.showJumuah = v
+            PrayerAlarmManager.scheduleAllAlarms(this)
+            WidgetRefresh.updateAll(this)
+            OngoingNotification.update(this)
         }
     }
 

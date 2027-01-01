@@ -178,4 +178,12 @@
     <string name="wake_mosque">مسجد نزدیک</string>
     <string name="wake_qibla">قبله</string>
     <string name="wake_share">اشتراک</string>
+
+    <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
+    <string name="show_jumuah">نمایش جمعه در روز جمعه</string>
+    <string name="show_jumuah_desc">در صورت خاموش بودن، روز جمعه ظهر نمایش داده می‌شود (نماز جمعه بر مردان واجب است، نه بر زنان)</string>
+    <string name="widget_search_hint">جستجو در گزینه‌های ویجت</string>
+    <string name="widget_search_empty">گزینه‌ای مطابقت ندارد</string>
+    <string name="drawer_open">باز کردن منو</string>
+    <string name="drawer_close">بستن منو</string>
 </resources>

@@ -57,9 +57,13 @@ object AlertPrayers {
      * Which prayers get an alert alarm (0.0.7): the five fard prayers,
      * with Jumuah in the Dhuhr slot on Friday. [effective] is
      * [Prefs.effectiveAlertEnabled] (or a test double).
+     * 
+     * 0.0.9: [effectiveIsFriday] = isFriday && showJumuah. When
+     * showJumuah is OFF, Friday shows DHUHR (the Dhuhr entry controls
+     * alerts). When ON, it shows JUMUAH (the Jumuah entry controls them).
      */
-    fun scheduledPrayers(isFriday: Boolean, effective: (Prayer) -> Boolean): List<Prayer> {
-        val dhuhrSlot = if (isFriday) Prayer.JUMUAH else Prayer.DHUHR
+    fun scheduledPrayers(effectiveIsFriday: Boolean, effective: (Prayer) -> Boolean): List<Prayer> {
+        val dhuhrSlot = if (effectiveIsFriday) Prayer.JUMUAH else Prayer.DHUHR
         return listOf(Prayer.FAJR, dhuhrSlot, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)
             .filter { effective(it) }
     }

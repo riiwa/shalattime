@@ -178,4 +178,12 @@
     <string name="wake_mosque">Nahe Moschee</string>
     <string name="wake_qibla">Qibla</string>
     <string name="wake_share">Teilen</string>
+
+    <!-- 0.0.9: Jumuah toggle (model-drafted, not human-verified) -->
+    <string name="show_jumuah">Jumuah am Freitag anzeigen</string>
+    <string name="show_jumuah_desc">Wenn deaktiviert, zeigt der Freitag Dhuhr (Jumuah ist für Männer Pflicht, nicht für Frauen)</string>
+    <string name="widget_search_hint">Widget-Optionen durchsuchen</string>
+    <string name="widget_search_empty">Keine passenden Optionen</string>
+    <string name="drawer_open">Menü öffnen</string>
+    <string name="drawer_close">Menü schließen</string>
 </resources>
