@@ -337,6 +337,9 @@ SHA, so the old password cannot be treated as purged. Versions after 0.0.10
 use the new key (created 2027-01-01). The signing certificate changed, so
 moving from 0.0.10 or earlier to a post-rotation version requires
 uninstall + reinstall; a direct update will fail signature verification.
+Note: the keystore is PKCS12, which ignores a distinct key password — so
+`KEY_PASSWORD` must equal `KEYSTORE_PASSWORD` (a mismatched key password
+fails the CI signing step with `BadPaddingException`).
 
 ### Verify an APK
 ```bash
